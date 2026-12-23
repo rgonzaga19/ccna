@@ -1,0 +1,81 @@
+[
+  {
+    "id": "t-static-route",
+    "topicId": "3.2",
+    "title": "Remote LAN unreachable: mask, shutdown, and default route",
+    "type": "troubleshoot",
+    "difficulty": 2,
+    "summary": "Hosts on the R1 LAN cannot reach the remote server network. Find and fix all faults on R1.",
+    "objective": "R1 has a LAN on Gi0/0 (192.168.1.0/24) and a WAN link on Gi0/1 (10.0.0.0/30) to R2 (10.0.0.2). The remote LAN is 192.168.2.0/24 behind R2.\n\nSymptom: PCs on the R1 LAN cannot reach 192.168.2.0/24.\n\nUse show ip interface brief, show ip route, and show running-config on R1. Find and fix ALL faults on R1:\n- Gi0/0 must use the /24 mask.\n- Gi0/1 must be up.\n- R1 needs a default route to 10.0.0.2.",
+    "devices": [
+      {
+        "name": "R1",
+        "kind": "router",
+        "interfaces": [
+          "Gi0/0",
+          "Gi0/1"
+        ]
+      },
+      {
+        "name": "R2",
+        "kind": "router",
+        "interfaces": [
+          "Gi0/0",
+          "Gi0/1"
+        ]
+      },
+      {
+        "name": "SW1",
+        "kind": "switch",
+        "interfaces": [
+          "Gi0/1",
+          "Gi0/2"
+        ]
+      }
+    ],
+    "links": [
+      [
+        "R1:Gi0/0",
+        "SW1:Gi0/1"
+      ],
+      [
+        "R1:Gi0/1",
+        "R2:Gi0/1"
+      ]
+    ],
+    "startingConfigs": {
+      "R1": "hostname R1\ninterface Gi0/0\n ip address 192.168.1.1 255.255.255.128\ninterface Gi0/1\n shutdown\n ip address 10.0.0.1 255.255.255.252",
+      "R2": "hostname R2\ninterface Gi0/0\n ip address 192.168.2.1 255.255.255.0\ninterface Gi0/1\n ip address 10.0.0.2 255.255.255.252",
+      "SW1": "hostname SW1"
+    },
+    "solutionConfigs": {
+      "R1": "interface Gi0/0\n ip address 192.168.1.1 255.255.255.0\ninterface Gi0/1\n no shutdown\nip route 0.0.0.0 0.0.0.0 10.0.0.2"
+    },
+    "expectedEndState": [
+      {
+        "device": "R1",
+        "type": "ip-address",
+        "interface": "Gi0/0",
+        "ip": "192.168.1.1",
+        "mask": "255.255.255.0"
+      },
+      {
+        "device": "R1",
+        "type": "interface-up",
+        "interface": "Gi0/1"
+      },
+      {
+        "device": "R1",
+        "type": "default-route",
+        "nextHop": "10.0.0.2"
+      }
+    ],
+    "fault": "R1 Gi0/0 uses 255.255.255.128 instead of 255.255.255.0, Gi0/1 is shut down, and R1 has no default route to 10.0.0.2.",
+    "hints": [
+      "Check interface status and the routing table first.",
+      "Gi0/0 has a /25 mask instead of /24. Gi0/1 is administratively down. The routing table has no gateway of last resort.",
+      "interface Gi0/0\n ip address 192.168.1.1 255.255.255.0\nexit\ninterface Gi0/1\n no shutdown\nexit\nip route 0.0.0.0 0.0.0.0 10.0.0.2"
+    ],
+    "reviewed": false
+  }
+]

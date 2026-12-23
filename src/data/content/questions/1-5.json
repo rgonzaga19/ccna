@@ -1,0 +1,343 @@
+[
+  {
+    "id": "q-1.5-01",
+    "topicId": "1.5",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "Which three channels are non-overlapping in the North American 2.4 GHz band with 20 MHz channels?",
+    "options": [
+      { "id": "a", "text": "1, 2, 3" },
+      { "id": "b", "text": "1, 6, 11" },
+      { "id": "c", "text": "1, 5, 9" },
+      { "id": "d", "text": "3, 6, 9" }
+    ],
+    "answer": "b",
+    "explanation": "Channels 1, 6, and 11 are spaced five channels apart, so their 20 MHz signals do not overlap. This is the standard 2.4 GHz channel plan in North America.",
+    "whyWrong": {
+      "a": "Channels 1, 2, and 3 overlap heavily and cause adjacent-channel interference.",
+      "c": "Channels 1, 5, and 9 are only four channels apart, so adjacent channels still overlap.",
+      "d": "Channels 3, 6, and 9 overlap and also miss the preferred 1/6/11 plan."
+    },
+    "tags": ["wireless", "channels", "bands"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.5-02",
+    "topicId": "1.5",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "An office has APs on 2.4 GHz channels 1, 4, and 8. Users on all APs report slow Wi-Fi. What is the main problem?",
+    "options": [
+      { "id": "a", "text": "The channels overlap, causing adjacent-channel interference" },
+      { "id": "b", "text": "2.4 GHz cannot support more than one AP" },
+      { "id": "c", "text": "The APs need a /64 prefix" },
+      { "id": "d", "text": "WPA3 only works on channel 11" }
+    ],
+    "answer": "a",
+    "explanation": "Channels 1, 4, and 8 are too close together. Their 20 MHz signals partially overlap and create adjacent-channel interference, which lowers throughput for every client. Use channels 1, 6, and 11, or move APs to 5 GHz.",
+    "whyWrong": {
+      "b": "2.4 GHz supports many APs, but only three non-overlapping 20 MHz channels in North America.",
+      "c": "IPv6 prefix size is unrelated to Wi-Fi interference.",
+      "d": "WPA3 is a security standard and does not depend on channel 11."
+    },
+    "tags": ["scenario", "wireless", "channels", "interference"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.5-03",
+    "topicId": "1.5",
+    "type": "multi",
+    "difficulty": 1,
+    "stem": "Which two are advantages of 5 GHz Wi-Fi over 2.4 GHz? (Choose two.)",
+    "options": [
+      { "id": "a", "text": "More non-overlapping channels" },
+      { "id": "b", "text": "Usually less interference from non-Wi-Fi devices" },
+      { "id": "c", "text": "Better wall penetration" },
+      { "id": "d", "text": "Longer range at the same power" },
+      { "id": "e", "text": "It needs fewer access points to cover a large site" }
+    ],
+    "answer": ["a", "b"],
+    "explanation": "5 GHz has many more channels than 2.4 GHz and is less crowded by microwaves, Bluetooth, and cordless phones. Its downsides are shorter range and weaker wall penetration.",
+    "whyWrong": {
+      "c": "Higher frequency signals lose more energy in walls. 2.4 GHz penetrates walls better.",
+      "d": "Higher frequency means more free-space loss, so 5 GHz has shorter range at the same power.",
+      "e": "Shorter range usually means more access points, not fewer."
+    },
+    "tags": ["wireless", "bands"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.5-04",
+    "topicId": "1.5",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "Which legacy wireless security protocol uses TKIP and is deprecated because it is weak?",
+    "options": [
+      { "id": "a", "text": "WPA (with TKIP)" },
+      { "id": "b", "text": "WPA2-Personal (with AES-CCMP)" },
+      { "id": "c", "text": "WPA3-Personal (with SAE)" },
+      { "id": "d", "text": "OWE" }
+    ],
+    "answer": "a",
+    "explanation": "The original WPA used TKIP (based on RC4) as a temporary fix for WEP. TKIP is deprecated and should be avoided. Use WPA2 with AES-CCMP or WPA3 with SAE.",
+    "whyWrong": {
+      "b": "WPA2 with AES-CCMP is strong and still widely used.",
+      "c": "WPA3 with SAE is the current standard and is stronger than WPA2.",
+      "d": "OWE (Opportunistic Wireless Encryption) is a WPA3 feature for encrypted open networks."
+    },
+    "tags": ["wireless", "security"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.5-05",
+    "topicId": "1.5",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "A small office wants to move from WPA2-Personal to WPA3-Personal. Which method does WPA3 use to protect the passphrase exchange?",
+    "options": [
+      { "id": "a", "text": "SAE (Simultaneous Authentication of Equals)" },
+      { "id": "b", "text": "TKIP" },
+      { "id": "c", "text": "WEP" },
+      { "id": "d", "text": "A pre-shared key sent in the clear" }
+    ],
+    "answer": "a",
+    "explanation": "WPA3-Personal replaces the WPA2 PSK handshake with SAE (Dragonfly). SAE resists offline dictionary attacks and gives forward secrecy even when the passphrase is weak.",
+    "whyWrong": {
+      "b": "TKIP is a deprecated WPA encryption method, not the WPA3 handshake.",
+      "c": "WEP is an old broken encryption method.",
+      "d": "Sending a key in the clear would remove all security and is not part of WPA3."
+    },
+    "tags": ["scenario", "wireless", "security"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.5-06",
+    "topicId": "1.5",
+    "type": "fillblank",
+    "difficulty": 1,
+    "stem": "WPA2 uses the ____ encryption cipher, which is based on AES.",
+    "options": [],
+    "answer": "CCMP",
+    "acceptedAnswers": ["AES-CCMP", "AES"],
+    "explanation": "WPA2 uses CCMP (Counter Mode with Cipher Block Chaining Message Authentication Code Protocol) with AES. It replaced the weaker TKIP used by original WPA.",
+    "whyWrong": {},
+    "tags": ["wireless", "security"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.5-07",
+    "topicId": "1.5",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "A user on AP-2F reports dropped video calls. Based on this client output, what is the most likely cause?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified WLAN controller client summary",
+      "content": "WLC# show wireless client summary (simplified)\nMAC Address       AP Name   Protocol   RSSI      SNR    Retries   State\n00:0c:29:1a:2b:3c AP-2F     11ac       -78 dBm   12 dB  42%       Associated\n\nNearby APs on 2.4 GHz: AP-2F channel 6 (utilization 88%)\nClient capabilities: 5 GHz supported (not connected)"
+    },
+    "options": [
+      { "id": "a", "text": "Weak signal and high retries caused by poor RF coverage and interference" },
+      { "id": "b", "text": "The client has the wrong DNS server" },
+      { "id": "c", "text": "The client is in the wrong VLAN" },
+      { "id": "d", "text": "The WPA3 passphrase expired" }
+    ],
+    "answer": "a",
+    "explanation": "RSSI -78 dBm with SNR 12 dB is a weak, noisy connection, and 42% retries shows many frames are failing. The client is on a crowded 2.4 GHz channel 6 even though it supports 5 GHz. Move the client to 5 GHz, add coverage, or reduce interference on channel 6.",
+    "whyWrong": {
+      "b": "DNS problems affect name resolution, not RF retries or dropped calls.",
+      "c": "A VLAN mismatch would block traffic, not cause retries and low SNR.",
+      "d": "WPA3 passphrases do not expire. A wrong key would stop association, not lower SNR."
+    },
+    "tags": ["exhibit", "wireless", "rf", "interference"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.5-08",
+    "topicId": "1.5",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "A site survey shows this 2.4 GHz channel use. Which change will most reduce co-channel interference?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified site survey",
+      "content": "2.4 GHz channel utilization:\n  Channel 1 : 12%\n  Channel 6 : 91%\n  Channel 11: 9%\n\nAccess points currently using channel 6: AP-A, AP-B, AP-C (all high power)\nClients report slow Wi-Fi in the area covered by these three APs."
+    },
+    "options": [
+      { "id": "a", "text": "Move some APs from channel 6 to channels 1 and 11 and lower power where coverage overlaps" },
+      { "id": "b", "text": "Move all APs to channel 3 to spread them out" },
+      { "id": "c", "text": "Raise transmit power on all three APs to overpower noise" },
+      { "id": "d", "text": "Move all APs to channel 12" }
+    ],
+    "answer": "a",
+    "explanation": "All three APs share channel 6, so they compete (co-channel interference). Spread them across the non-overlapping channels 1, 6, and 11 and reduce power so cells do not overlap too much.",
+    "whyWrong": {
+      "b": "Channel 3 overlaps with channels 1 and 6, which adds adjacent-channel interference.",
+      "c": "More power on the same channel makes the contention area larger and can make co-channel interference worse.",
+      "d": "Channel 12 is not a standard channel in the North American 2.4 GHz plan and still overlaps channel 11."
+    },
+    "tags": ["exhibit", "wireless", "channels", "interference"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.5-09",
+    "topicId": "1.5",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "A warehouse needs long-range Wi-Fi that passes through racks and walls. Which band is generally the better choice for range and penetration?",
+    "options": [
+      { "id": "a", "text": "2.4 GHz" },
+      { "id": "b", "text": "5 GHz" },
+      { "id": "c", "text": "6 GHz" },
+      { "id": "d", "text": "60 GHz" }
+    ],
+    "answer": "a",
+    "explanation": "Lower frequency radio waves attenuate less in walls and other obstacles, so 2.4 GHz gives longer range and better penetration than 5 GHz or 6 GHz. The trade-off is fewer channels and more interference.",
+    "whyWrong": {
+      "b": "5 GHz has shorter range and weaker penetration at the same power.",
+      "c": "6 GHz (Wi-Fi 6E) is even higher frequency, so its range and penetration are lower.",
+      "d": "60 GHz (WiGig) has very short range and cannot pass through walls."
+    },
+    "tags": ["scenario", "wireless", "bands", "rf"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.5-10",
+    "topicId": "1.5",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "Two clients show RSSI values of -50 dBm and -80 dBm. Which statement is true?",
+    "options": [
+      { "id": "a", "text": "-50 dBm is the stronger signal because it is closer to 0" },
+      { "id": "b", "text": "-80 dBm is the stronger signal because the number is larger" },
+      { "id": "c", "text": "Both values mean the same signal strength" },
+      { "id": "d", "text": "RSSI is measured in meters" }
+    ],
+    "answer": "a",
+    "explanation": "RSSI is measured in dBm on a negative scale. Values closer to 0 are stronger. -50 dBm is a strong signal; -80 dBm is weak and close to the noise floor.",
+    "whyWrong": {
+      "b": "The minus sign makes -80 a smaller power level than -50. Larger absolute numbers mean weaker signals.",
+      "c": "A 30 dB difference is 1000 times more power, so the values are not equal.",
+      "d": "dBm is a power unit relative to 1 milliwatt, not a distance unit."
+    },
+    "tags": ["wireless", "rf"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.5-11",
+    "topicId": "1.5",
+    "type": "multi",
+    "difficulty": 1,
+    "stem": "Which three are common sources of RF interference in the 2.4 GHz band? (Choose three.)",
+    "options": [
+      { "id": "a", "text": "Microwave ovens" },
+      { "id": "b", "text": "Bluetooth devices" },
+      { "id": "c", "text": "Cordless phones" },
+      { "id": "d", "text": "Fiber-optic patch cords" },
+      { "id": "e", "text": "Spanning-tree BPDUs" }
+    ],
+    "answer": ["a", "b", "c"],
+    "explanation": "Microwave ovens, Bluetooth, and many cordless phones share the 2.4 GHz ISM band with Wi-Fi. They raise the noise floor and cause retries. Fiber cables and BPDUs do not radiate 2.4 GHz RF.",
+    "whyWrong": {
+      "d": "Fiber carries light, not radio signals, and does not cause RF interference.",
+      "e": "BPDUs are Layer 2 Ethernet frames. They are not a source of RF interference."
+    },
+    "tags": ["wireless", "interference"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.5-12",
+    "topicId": "1.5",
+    "type": "fillblank",
+    "difficulty": 1,
+    "stem": "In North America, the three non-overlapping 2.4 GHz channels are 1, 6, and ____.",
+    "options": [],
+    "answer": "11",
+    "acceptedAnswers": ["channel 11"],
+    "explanation": "The 2.4 GHz band has 11 channels in the US. Channels 1, 6, and 11 are the only three 20 MHz channels that do not overlap.",
+    "whyWrong": {},
+    "tags": ["wireless", "channels"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.5-13",
+    "topicId": "1.5",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "A guest network must stay open (no shared password) but the company wants to encrypt guest traffic. Which WPA3 feature provides encryption without a shared passphrase?",
+    "options": [
+      { "id": "a", "text": "OWE (Opportunistic Wireless Encryption)" },
+      { "id": "b", "text": "SAE" },
+      { "id": "c", "text": "TKIP" },
+      { "id": "d", "text": "802.1X with EAP-TLS" }
+    ],
+    "answer": "a",
+    "explanation": "OWE (also called Enhanced Open) gives each client a unique encrypted session on an open network without a passphrase. SAE is for WPA3-Personal and needs a passphrase; 802.1X needs credentials.",
+    "whyWrong": {
+      "b": "SAE is the WPA3-Personal passphrase handshake and requires a shared key.",
+      "c": "TKIP is a deprecated encryption method from original WPA.",
+      "d": "802.1X with EAP-TLS needs certificates and user identity, so it is not an open network."
+    },
+    "tags": ["scenario", "wireless", "security"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.5-14",
+    "topicId": "1.5",
+    "type": "dragdrop",
+    "difficulty": 1,
+    "stem": "Order these Wi-Fi security protocols from oldest to newest.",
+    "options": [
+      { "id": "a", "text": "WEP" },
+      { "id": "b", "text": "WPA" },
+      { "id": "c", "text": "WPA2" },
+      { "id": "d", "text": "WPA3" }
+    ],
+    "answer": ["a", "b", "c", "d"],
+    "explanation": "WEP came first and is broken. WPA was a temporary replacement with TKIP. WPA2 introduced AES-CCMP. WPA3 adds SAE and OWE, and is the current standard.",
+    "whyWrong": {},
+    "tags": ["dragdrop", "wireless", "security"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.5-15",
+    "topicId": "1.5",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "A laptop cannot join the Corp SSID. Based on this controller output, what is the cause?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified WLAN controller output",
+      "content": "WLC# show wlan summary (simplified)\nWLAN ID  SSID    Security Policy     VLAN\n1        Corp    WPA2-PSK (AES)      10\n2        Guest   WPA2-PSK (AES)      20\n\nWLC# show client detail (simplified)\nClient MAC: 00:0c:29:1a:2b:3c\nSSID: Corp\nStatus: Authentication failed (wrong pre-shared key)\nRetries: 4\nNearby SSIDs visible to client: Corp, Guest"
+    },
+    "options": [
+      { "id": "a", "text": "The laptop has the wrong WPA2 pre-shared key for Corp" },
+      { "id": "b", "text": "The laptop is on the wrong 2.4 GHz channel" },
+      { "id": "c", "text": "The Corp SSID is not broadcast" },
+      { "id": "d", "text": "The Guest VLAN is down" }
+    ],
+    "answer": "a",
+    "explanation": "The client sees Corp and reaches authentication, but the controller rejects the pre-shared key. Re-enter the correct WPA2 passphrase in the laptop's saved Corp profile.",
+    "whyWrong": {
+      "b": "A channel mismatch would show as poor signal or no association, not an authentication failure with a wrong key message.",
+      "c": "The client sees the Corp SSID, so it is not hidden from this client.",
+      "d": "The Guest VLAN does not affect the Corp WLAN."
+    },
+    "tags": ["exhibit", "wireless", "security", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  }
+]

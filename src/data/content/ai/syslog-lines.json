@@ -1,0 +1,79 @@
+[
+  {
+    "kind": "syslog-line",
+    "id": "sl-01",
+    "topicId": "5.6",
+    "line": "*Mar  1 00:00:23.763: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/1, changed state to down",
+    "reviewed": false
+  },
+  {
+    "kind": "syslog-line",
+    "id": "sl-02",
+    "topicId": "5.6",
+    "line": "%SYS-5-CONFIG_I: Configured from console by console",
+    "reviewed": false
+  },
+  {
+    "kind": "syslog-line",
+    "id": "sl-03",
+    "topicId": "5.6",
+    "line": "*Mar  1 00:01:12.431: %LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to down",
+    "reviewed": false
+  },
+  {
+    "kind": "syslog-line",
+    "id": "sl-04",
+    "topicId": "5.6",
+    "line": "*Mar  1 00:03:05.117: %CDP-4-DUPLEX_MISMATCH: duplex mismatch discovered on FastEthernet0/1 (not half duplex), with R1 FastEthernet0/0 (half duplex).",
+    "reviewed": false
+  },
+  {
+    "kind": "syslog-line",
+    "id": "sl-05",
+    "topicId": "5.6",
+    "line": "*Mar  1 00:05:44.902: %OSPF-5-ADJCHG: Process 1, Nbr 2.2.2.2 on GigabitEthernet0/0 from LOADING to FULL, Loading Done",
+    "reviewed": false
+  },
+  {
+    "kind": "syslog-line",
+    "id": "sl-06",
+    "topicId": "5.6",
+    "line": "Jan 12 09:14:22 R1 %SEC-6-IPACCESSLOGP: list 100 denied tcp 192.168.1.10(52144) -> 10.1.0.10(80), 1 packet",
+    "reviewed": false
+  },
+  {
+    "kind": "syslog-line",
+    "id": "sl-07",
+    "topicId": "5.6",
+    "line": "*Mar  1 00:08:10.004: %SYS-2-MALLOCFAIL: Memory allocation of 1024 bytes failed from 0x21A2B3C, pool Processor, alignment 0",
+    "reviewed": false
+  },
+  {
+    "kind": "syslog-line",
+    "id": "sl-08",
+    "topicId": "5.6",
+    "line": "*Mar  1 00:09:55.310: %SYS-3-CPUHOG: Task is running for (2010)msecs, more than (2000)msecs, process = OSPF Router",
+    "reviewed": false
+  },
+  {
+    "kind": "syslog-line",
+    "id": "sl-09",
+    "topicId": "5.6",
+    "line": "*Mar  1 00:10:31.200: %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on GigabitEthernet0/1 (1), with SW2 GigabitEthernet0/1 (99).",
+    "reviewed": false
+  },
+  {
+    "kind": "syslog-line",
+    "id": "sl-10",
+    "topicId": "5.6",
+    "line": "*Mar  1 00:12:47.021: %DHCPD-4-PING_CONFLICT: DHCP address conflict: client 0011.2233.4455 is using 192.168.1.50.",
+    "reviewed": false
+  },
+  {
+    "kind": "syslog-line",
+    "id": "sl-11",
+    "topicId": "5.6",
+    "line": "*Mar  1 00:14:02.550: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/1, changed state to up",
+    "reviewed": false
+  }
+]

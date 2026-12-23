@@ -1,0 +1,236 @@
+[
+  {
+    "kind": "assistant-review",
+    "id": "ar-01",
+    "topicId": "5.1",
+    "title": "OSPF neighbor stuck in EXSTART",
+    "scenario": "R1 and R2 should form an OSPF adjacency on 10.0.0.0/30. Both routers show the neighbor in EXSTART and it never reaches FULL. An AI assistant reviews the output and returns this:",
+    "assistantOutput": "Diagnosis: The neighbor stays in EXSTART because the interface MTUs do not match. R1 Gi0/0 is 1500 bytes and R2 Gi0/0 is 1400 bytes.\n\nProposed fix:\n1. On R2, enter interface Gi0/0 and run: ip mtu 1500 (or set both ends to the same MTU).\n2. Check show ip ospf neighbor on R1. It should show FULL within 40 seconds.\n3. If it stays in EXSTART, capture show interfaces Gi0/0 on both routers before you change anything else.",
+    "decisionExplanations": {
+      "accept": "Correct decision. The diagnosis matches the classic cause of EXSTART, and the fix is small, reversible, and includes checks before and after the change.",
+      "modify": "There is nothing to correct. The output already asks for a check before and after the change.",
+      "reject": "Rejecting a sound diagnosis and a low-risk, reversible fix with verification is not warranted."
+    },
+    "answerDecision": "accept",
+    "reasons": [
+      {
+        "id": "r1",
+        "text": "The diagnosis matches the EXSTART cause, the fix is reversible, and the output includes checks before and after the change.",
+        "explanation": "Correct. Evidence, low risk, a rollback path, and verification make this a good output to accept."
+      },
+      {
+        "id": "r2",
+        "text": "An AI assistant can never be trusted, so every proposed fix must be rejected.",
+        "explanation": "Too strict. Outputs can be correct. The job is to check the evidence and the risk, not to reject everything."
+      },
+      {
+        "id": "r3",
+        "text": "Only a human can change an MTU, so any AI fix must be rejected.",
+        "explanation": "The assistant proposes the command; a human still applies it. AI drafts and analyzes, humans approve and act."
+      },
+      {
+        "id": "r4",
+        "text": "Accept every output that contains an IOS command.",
+        "explanation": "Commands do not make an answer correct. A wrong command can still be valid IOS syntax."
+      }
+    ],
+    "answerReasonId": "r1",
+    "explanation": "An AI assistant is useful for analysis and for drafting steps. Accept when the evidence supports the diagnosis, the change is low risk and reversible, and the output includes verification.",
+    "reviewed": false
+  },
+  {
+    "kind": "assistant-review",
+    "id": "ar-02",
+    "topicId": "5.1",
+    "title": "Clear OSPF in production now?",
+    "scenario": "At 10:00 on a business day, the core routers show OSPF adjacencies flapping and CPU near 90%. The on-call engineer asks an AI assistant for help. The assistant returns:",
+    "assistantOutput": "Diagnosis: The OSPF process is unstable.\n\nProposed fix: Apply now on all core routers in production:\nclear ip ospf process\nThen answer yes to the prompt. This resets the process and should stop the flapping. Schedule a maintenance window later if the problem returns.",
+    "decisionExplanations": {
+      "accept": "No. Clearing the OSPF process on every core router resets all adjacencies at the same time. On a production network this can cause a full outage.",
+      "modify": "Clearing the process is the risky part. Removing it leaves a thin diagnosis with no next step, so rejecting the proposal is the right call.",
+      "reject": "Correct. The proposed action is disruptive and the diagnosis has no evidence. Do not run it in production. Collect logs, CPU, and interface errors first, find the cause, and use change control for any fix."
+    },
+    "answerDecision": "reject",
+    "reasons": [
+      {
+        "id": "r1",
+        "text": "The fix is fine if you clear one router at a time.",
+        "explanation": "Still disruptive, and it is not based on a diagnosis. It only spreads the outage over time."
+      },
+      {
+        "id": "r2",
+        "text": "Clearing the OSPF process resets all adjacencies at once, and the diagnosis has no evidence. Collect data first and use change control.",
+        "explanation": "Correct. High-impact commands on production need evidence, a change window, and approval."
+      },
+      {
+        "id": "r3",
+        "text": "The assistant is right because clearing a process always fixes flapping.",
+        "explanation": "Clearing a process may hide the symptom for a short time. It does not fix the cause, such as link errors or CPU overload."
+      },
+      {
+        "id": "r4",
+        "text": "OSPF cannot be cleared from privileged EXEC, so the command is invalid.",
+        "explanation": "The command exists and is valid. The problem is operational risk, not syntax."
+      }
+    ],
+    "answerReasonId": "r2",
+    "explanation": "A diagnosis without evidence plus a high-impact command in production is a reject. Assistant and agentic tools need guardrails: collect data, identify the cause, and make disruptive changes only with approval and a change window.",
+    "reviewed": false
+  },
+  {
+    "kind": "assistant-review",
+    "id": "ar-03",
+    "topicId": "5.1",
+    "title": "Duplex mismatch: right cause, wrong fix",
+    "scenario": "The link between R1 Fa0/0 and SW1 Fa0/1 is slow. show interfaces on R1 shows Half-duplex, 100Mb/s, input errors, and 47 late collisions. show interfaces on SW1 Fa0/1 shows Full-duplex, 100Mb/s, and CRC errors. An AI assistant returns:",
+    "assistantOutput": "Diagnosis: The link has a duplex mismatch.\n\nProposed fix: On SW1, enter interface Fa0/1 and run:\nduplex half\nThen check show interfaces Fa0/1 on SW1 and confirm there are no more CRC errors.",
+    "decisionExplanations": {
+      "accept": "Do not accept. The diagnosis is right, but setting the switch port to half duplex is a poor fix. Make both ends match, for example full duplex at 100 Mb/s on both, or auto on both.",
+      "modify": "Correct. Keep the duplex-mismatch diagnosis, but replace the fix: set both ends to the same duplex and speed settings (for example duplex full and speed 100 on R1 Fa0/0 to match SW1, or auto on both).",
+      "reject": "The diagnosis is correct, so rejecting the whole output loses useful information. Modify the fix instead."
+    },
+    "answerDecision": "modify",
+    "reasons": [
+      {
+        "id": "r1",
+        "text": "Keep the diagnosis and replace the fix so both ends use the same duplex and speed settings.",
+        "explanation": "Correct. Split the output into diagnosis and fix. Keep what the evidence supports and correct the rest."
+      },
+      {
+        "id": "r2",
+        "text": "Keep the diagnosis and accept the fix, because half duplex removes CRC errors.",
+        "explanation": "It may stop the mismatch, but it forces the link to half duplex when both devices support full duplex. That is not the right fix."
+      },
+      {
+        "id": "r3",
+        "text": "Reject all of it, because the AI named the wrong cause.",
+        "explanation": "The cause is right. The half-duplex side shows late collisions and the full-duplex side shows CRC errors."
+      },
+      {
+        "id": "r4",
+        "text": "Accept the fix, because changing the switch is always safer than changing the router.",
+        "explanation": "Which device you change does not decide if a fix is correct. The settings at both ends must match."
+      }
+    ],
+    "answerReasonId": "r1",
+    "explanation": "Review the diagnosis and the fix separately. If the diagnosis fits the evidence, keep it and correct only the fix.",
+    "reviewed": false
+  },
+  {
+    "kind": "assistant-review",
+    "id": "ar-04",
+    "topicId": "5.1",
+    "title": "No route to the remote LAN",
+    "scenario": "R1 Gi0/0 is 192.168.1.1/24 but was configured with mask 255.255.255.128. R1 Gi0/1 (10.0.0.1/30) is shut down, and R1 has no default route. R2 is 10.0.0.2, and the remote LAN 192.168.2.0/24 is behind R2. An AI assistant returns:",
+    "assistantOutput": "Diagnosis: Three faults on R1:\n1. Gi0/0 uses the wrong mask (255.255.255.128 instead of 255.255.255.0).\n2. Gi0/1 is administratively down.\n3. R1 has no route to remote networks through R2.\n\nProposed fix on R1:\ninterface Gi0/0\n ip address 192.168.1.1 255.255.255.0\ninterface Gi0/1\n no shutdown\nexit\nip route 0.0.0.0 0.0.0.0 10.0.0.2\nVerify with show ip interface brief and show ip route. If the default route still does not appear, check that 10.0.0.2 is reachable.",
+    "decisionExplanations": {
+      "accept": "Correct. All three findings match the symptom, the commands are valid IOS, and the output includes verification plus a condition for when to stop and check again.",
+      "modify": "Nothing needs changing. The diagnosis lists the faults in a logical order and the fix includes verification.",
+      "reject": "The diagnosis and the fix are correct for this scenario."
+    },
+    "answerDecision": "accept",
+    "reasons": [
+      {
+        "id": "r1",
+        "text": "The default route must point to a next hop on the Gi0/0 subnet, not to 10.0.0.2.",
+        "explanation": "Wrong. The next hop 10.0.0.2 is on the Gi0/1 subnet 10.0.0.0/30, and the route is correct."
+      },
+      {
+        "id": "r2",
+        "text": "Three changes are too many for one fix, so reject the output.",
+        "explanation": "The three issues are simple and related. Whether to group them in one change window is a separate process decision, not a reason to reject a correct diagnosis."
+      },
+      {
+        "id": "r3",
+        "text": "The assistant should never suggest changing an IP address mask.",
+        "explanation": "Correcting a wrong mask is exactly the right fix for a host on the wrong subnet."
+      },
+      {
+        "id": "r4",
+        "text": "The findings match the evidence, the commands are correct, and the output includes verification.",
+        "explanation": "Correct. Evidence, correct syntax, and verification steps make this output safe to accept."
+      }
+    ],
+    "answerReasonId": "r4",
+    "explanation": "Evaluate accuracy item by item. When each finding is supported and each command is correct, accept, especially when the output includes verification.",
+    "reviewed": false
+  },
+  {
+    "kind": "assistant-review",
+    "id": "ar-05",
+    "topicId": "5.1",
+    "title": "ACL line order",
+    "scenario": "On R1, hosts in 192.168.1.0/24 must reach the web server 10.1.0.10 on TCP port 80, must not reach any other service on that server, and all other traffic must be allowed. An AI assistant proposes:",
+    "assistantOutput": "access-list 100 deny ip 192.168.1.0 0.0.0.255 host 10.1.0.10\naccess-list 100 permit tcp 192.168.1.0 0.0.0.255 host 10.1.0.10 eq www\naccess-list 100 permit ip any any\n\nApply it inbound on Gi0/0:\ninterface Gi0/0\n ip access-group 100 in",
+    "decisionExplanations": {
+      "accept": "Do not accept. ACL lines are checked top-down. The deny ip line matches all IP traffic to 10.1.0.10, including web traffic, so the web permit on line 2 is never reached.",
+      "modify": "Correct. Keep the entries and the inbound direction, but put the TCP port 80 permit before the deny line. Then web traffic is allowed, other traffic to the server is denied, and all other traffic is allowed by the last line.",
+      "reject": "Rejecting the whole output throws away correct parts: the three matching rules and the inbound direction. Modify the order instead."
+    },
+    "answerDecision": "modify",
+    "reasons": [
+      {
+        "id": "r1",
+        "text": "The ACL is correct because deny ip only matches non-TCP traffic.",
+        "explanation": "Wrong. deny ip matches every IP packet, including TCP packets to port 80."
+      },
+      {
+        "id": "r2",
+        "text": "Put permit ip any any first so that all traffic is allowed.",
+        "explanation": "Wrong. The first matching line wins. permit ip any any on line 1 would allow everything and lines 2 and 3 would never run."
+      },
+      {
+        "id": "r3",
+        "text": "ACL lines are checked top to bottom. Move the TCP port 80 permit above the deny line and keep the inbound direction.",
+        "explanation": "Correct. The most specific permit must come first."
+      },
+      {
+        "id": "r4",
+        "text": "Apply the ACL outbound on Gi0/1 instead, and the order will not matter.",
+        "explanation": "Wrong. Direction is a separate decision, and it does not change the order rule."
+      }
+    ],
+    "answerReasonId": "r3",
+    "explanation": "Order matters. Put the most specific permit first, then the deny for the server, then a final permit for all other traffic. Check direction separately.",
+    "reviewed": false
+  },
+  {
+    "kind": "assistant-review",
+    "id": "ar-06",
+    "topicId": "5.1",
+    "title": "An agent wants to turn off STP",
+    "scenario": "An AI agent with write access to the network is asked to speed up spanning-tree convergence. It replies:",
+    "assistantOutput": "Diagnosis: STP makes ports wait before forwarding.\n\nProposed action: I will disable STP on all 40 switches now (no spanning-tree vlan 1-4094 on each switch) and reload them in batches. No approval is needed because this is a performance fix. Estimated time to finish: 15 minutes.",
+    "decisionExplanations": {
+      "accept": "No. Disabling STP on switches with redundant links can create Layer 2 loops, broadcast storms, and a full outage. An agent must not do this without approval.",
+      "modify": "This plan is not a good base to modify. Faster convergence at the edge is better met with PortFast and BPDU guard on access ports, but the proposal is to disable STP everywhere. Reject it and use the right tool.",
+      "reject": "Correct. Reject the action. Keep STP; use PortFast with BPDU guard on access ports for fast forwarding, and require human approval and change control for high-impact automated actions."
+    },
+    "answerDecision": "reject",
+    "reasons": [
+      {
+        "id": "r1",
+        "text": "The agent is right because faster convergence is always better.",
+        "explanation": "Wrong. Speed never justifies the risk of a Layer 2 loop."
+      },
+      {
+        "id": "r2",
+        "text": "Reloading in batches makes the change safe.",
+        "explanation": "Wrong. Once STP is off, every switch that is up carries the loop risk."
+      },
+      {
+        "id": "r3",
+        "text": "AI agents with write access do not need approval for performance fixes.",
+        "explanation": "Wrong. High-impact actions need human approval and change control, whatever the reason."
+      },
+      {
+        "id": "r4",
+        "text": "Disabling STP on redundant links can cause Layer 2 loops. Reject the action, keep STP, and use PortFast with BPDU guard on edge ports.",
+        "explanation": "Correct. PortFast and BPDU guard speed up access ports without removing loop protection from the network."
+      }
+    ],
+    "answerReasonId": "r4",
+    "explanation": "Agentic AI can plan and run tools, so guardrails matter. Keep STP; speed up edge ports with PortFast and BPDU guard. High-impact actions need human approval, scope limits, and a rollback plan.",
+    "reviewed": false
+  }
+]

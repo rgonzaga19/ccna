@@ -1,0 +1,336 @@
+[
+  {
+    "id": "q-1.6-01",
+    "topicId": "1.6",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "Which Windows command shows the full IP configuration, including DNS servers, DHCP status, and physical address?",
+    "options": [
+      { "id": "a", "text": "`ipconfig`" },
+      { "id": "b", "text": "`ipconfig /all`" },
+      { "id": "c", "text": "`ping`" },
+      { "id": "d", "text": "`netstat -an`" }
+    ],
+    "answer": "b",
+    "explanation": "`ipconfig /all` shows addresses, masks, gateway, DNS servers, MAC address, DHCP status, and lease details. Plain `ipconfig` shows only the basic addresses.",
+    "whyWrong": {
+      "a": "Plain `ipconfig` leaves out DNS servers, MAC address, and DHCP details.",
+      "c": "`ping` tests reachability to a host; it does not list configuration.",
+      "d": "`netstat -an` lists active network connections, not IP configuration."
+    },
+    "tags": ["command", "windows"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.6-02",
+    "topicId": "1.6",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "A Windows PC shows this configuration and cannot reach any other device. What is the most likely cause?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified ipconfig output",
+      "content": "C:\\> ipconfig /all\n\n   Description . . . . . . . . . . . : Realtek PCIe GbE Family Controller\n   Physical Address. . . . . . . . . : 00-0C-29-1A-2B-3C\n   DHCP Enabled. . . . . . . . . . . : Yes\n   Autoconfiguration Enabled . . . . : Yes\n   Autoconfiguration IPv4 Address. . : 169.254.23.8(Preferred)\n   Subnet Mask . . . . . . . . . . . : 255.255.0.0\n   Default Gateway . . . . . . . . . :\n   DNS Servers . . . . . . . . . . . :\n   DHCP Server . . . . . . . . . . . :"
+    },
+    "options": [
+      { "id": "a", "text": "The PC did not get a DHCP reply and assigned itself an APIPA address" },
+      { "id": "b", "text": "The PC has the wrong DNS server configured" },
+      { "id": "c", "text": "The PC's NIC driver is missing" },
+      { "id": "d", "text": "The PC has a duplicate IP address" }
+    ],
+    "answer": "a",
+    "explanation": "169.254.23.8 is an APIPA (link-local) address. Windows uses it when DHCP fails, so there is no gateway or DNS. Check the cable, switch port VLAN, DHCP server, and relay. Use `ipconfig /release` and `ipconfig /renew` after the fix.",
+    "whyWrong": {
+      "b": "The DNS fields are empty because the PC never received DHCP options. The root cause is the missing DHCP reply.",
+      "c": "The adapter is listed with a MAC address and has an IP configuration, so the driver is working.",
+      "d": "A duplicate IP would show a conflict warning, not an APIPA fallback address."
+    },
+    "tags": ["exhibit", "dhcp", "apipa", "windows"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.6-03",
+    "topicId": "1.6",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "On a Linux laptop, which command shows interface IP addresses and link state?",
+    "options": [
+      { "id": "a", "text": "`ip addr`" },
+      { "id": "b", "text": "`ipconfig`" },
+      { "id": "c", "text": "`tracert`" },
+      { "id": "d", "text": "`arp -a`" }
+    ],
+    "answer": "a",
+    "explanation": "`ip addr` (or the short form `ip a`) shows each interface, its flags (UP, LOWER_UP), MAC address, and IPv4/IPv6 addresses. Modern Linux distributions prefer the `ip` command over the older `ifconfig`.",
+    "whyWrong": {
+      "b": "`ipconfig` is a Windows command (and an older macOS command). Linux uses `ip addr` or `ifconfig`.",
+      "c": "`tracert` is a Windows path-tracing command; Linux uses `traceroute`.",
+      "d": "`arp -a` shows the ARP cache, not interface IP addresses or link state."
+    },
+    "tags": ["command", "linux"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.6-04",
+    "topicId": "1.6",
+    "type": "fillblank",
+    "difficulty": 1,
+    "stem": "Which Windows command releases the current DHCP lease on all adapters?",
+    "options": [],
+    "answer": "ipconfig /release",
+    "acceptedAnswers": ["ipconfig/release"],
+    "explanation": "`ipconfig /release` drops the current DHCP lease. Then `ipconfig /renew` asks the DHCP server for a new lease. Use `ipconfig /release6` for IPv6 DHCP when needed.",
+    "whyWrong": {},
+    "tags": ["command", "windows", "dhcp"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.6-05",
+    "topicId": "1.6",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "A Linux user can reach other hosts on the local LAN but cannot reach the internet. Based on this output, what is missing?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified Linux terminal output",
+      "content": "$ ip addr show eth0\n2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 state UP\n    inet 192.168.1.50/24 brd 192.168.1.255 scope global eth0\n\n$ ip route\n192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.50\n\n$ ping 8.8.8.8\nconnect: Network is unreachable"
+    },
+    "options": [
+      { "id": "a", "text": "A default route (default gateway) is missing from the routing table" },
+      { "id": "b", "text": "The eth0 interface is down" },
+      { "id": "c", "text": "The IP address 192.168.1.50 is invalid" },
+      { "id": "d", "text": "The DNS server has the wrong address" }
+    ],
+    "answer": "a",
+    "explanation": "`ip route` shows only the local 192.168.1.0/24 route. There is no `default via 192.168.1.1` route, so the kernel has no path to 8.8.8.8 and returns Network is unreachable. Add the default route or fix DHCP.",
+    "whyWrong": {
+      "b": "The interface shows UP and LOWER_UP, so it has a link and is enabled.",
+      "c": "192.168.1.50/24 is a valid host address in the LAN.",
+      "d": "DNS is not used to ping 8.8.8.8 by IP address, and the error is no route, not name resolution failure."
+    },
+    "tags": ["exhibit", "linux", "routing", "gateway"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.6-06",
+    "topicId": "1.6",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "A macOS user can reach websites by IP address but not by name. Other devices on the same Wi-Fi work. What should you check on the Mac first?",
+    "options": [
+      { "id": "a", "text": "The DNS server settings for the active network service" },
+      { "id": "b", "text": "The Mac's MAC address" },
+      { "id": "c", "text": "The Wi-Fi channel width" },
+      { "id": "d", "text": "The Mac's subnet mask" }
+    ],
+    "answer": "a",
+    "explanation": "IP connectivity works, so the problem is name resolution. Check the DNS servers configured for the active Wi-Fi/Ethernet service, test with `nslookup` or `dig`, and renew the DHCP lease or set the correct DNS servers.",
+    "whyWrong": {
+      "b": "A wrong MAC address would block connectivity entirely, not only name resolution.",
+      "c": "Channel width affects speed and range, not DNS.",
+      "d": "A wrong subnet mask would affect local routing by IP; pings by IP to internet hosts already work."
+    },
+    "tags": ["scenario", "macos", "dns"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.6-07",
+    "topicId": "1.6",
+    "type": "multi",
+    "difficulty": 2,
+    "stem": "Which two commands can show wireless SSID and signal information? (Choose two.)",
+    "options": [
+      { "id": "a", "text": "`netsh wlan show interfaces` on Windows" },
+      { "id": "b", "text": "`iw dev` on Linux" },
+      { "id": "c", "text": "`ipconfig /release` on Windows" },
+      { "id": "d", "text": "`route print` on Windows" },
+      { "id": "e", "text": "`arp -a` on macOS" }
+    ],
+    "answer": ["a", "b"],
+    "explanation": "`netsh wlan show interfaces` reports the connected SSID, signal percentage, radio type, channel, and authentication on Windows. `iw dev` (and `iw dev wlan0 link`) shows wireless interface and link details on Linux.",
+    "whyWrong": {
+      "c": "`ipconfig /release` drops a DHCP lease and does not show wireless signal data.",
+      "d": "`route print` shows the IPv4 routing table.",
+      "e": "`arp -a` shows the ARP cache, not Wi-Fi signal information."
+    },
+    "tags": ["command", "wireless", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.6-08",
+    "topicId": "1.6",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "A Linux laptop shows `state DOWN` and `NO-CARRIER` on its wired interface. The cable is plugged in, and the switch port works for another laptop. What is the most likely cause?",
+    "options": [
+      { "id": "a", "text": "A physical fault in the cable, the laptop NIC, or the laptop's port" },
+      { "id": "b", "text": "A wrong DNS server" },
+      { "id": "c", "text": "A missing default route" },
+      { "id": "d", "text": "An IPv6 prefix mismatch" }
+    ],
+    "answer": "a",
+    "explanation": "NO-CARRIER means the NIC sees no link signal at Layer 1. Since the switch port works with another laptop, suspect the cable, the laptop's NIC, or the adapter setting (for example, the interface is disabled or forced to a wrong speed).",
+    "whyWrong": {
+      "b": "DNS settings only matter after the link is up and an IP address is assigned.",
+      "c": "A missing default route breaks off-subnet traffic, but the interface would still show LOWER_UP and have an IP address.",
+      "d": "IPv6 prefix settings do not stop the Ethernet link from coming up."
+    },
+    "tags": ["scenario", "linux", "wired", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.6-09",
+    "topicId": "1.6",
+    "type": "fillblank",
+    "difficulty": 1,
+    "stem": "The 169.254.0.0/16 address range that Windows uses when DHCP fails is called ____.",
+    "options": [],
+    "answer": "APIPA",
+    "acceptedAnswers": ["Automatic Private IP Addressing", "link-local", "autoconfiguration"],
+    "explanation": "APIPA stands for Automatic Private IP Addressing. A host with an APIPA address can talk only to other hosts on the same link that also use APIPA, and it has no default gateway.",
+    "whyWrong": {},
+    "tags": ["addressing", "dhcp"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.6-10",
+    "topicId": "1.6",
+    "type": "dragdrop",
+    "difficulty": 2,
+    "stem": "Order the steps to troubleshoot a client that has no internet access, from first to last.",
+    "options": [
+      { "id": "a", "text": "Check the link and IP address (`ipconfig /all` or `ip a`)" },
+      { "id": "b", "text": "Ping the default gateway" },
+      { "id": "c", "text": "Test DNS resolution with `nslookup` or `dig`" },
+      { "id": "d", "text": "Trace the path with `tracert` or `traceroute`" }
+    ],
+    "answer": ["a", "b", "c", "d"],
+    "explanation": "Start with the local link and address, then test the first hop (gateway). If the gateway works, test name resolution, then trace the path beyond the gateway to find where packets stop.",
+    "whyWrong": {},
+    "tags": ["dragdrop", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.6-11",
+    "topicId": "1.6",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "A Windows PC cannot reach the gateway. Based on these outputs, what is wrong?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified command output",
+      "content": "C:\\> ipconfig\n\n   IPv4 Address. . . . . . . . . . . : 192.168.1.50\n   Subnet Mask . . . . . . . . . . . : 255.255.255.0\n   Default Gateway . . . . . . . . . : 192.168.2.1\n\nC:\\> ping 192.168.2.1\nPinging 192.168.2.1 with 32 bytes of data:\nReply from 192.168.1.50: Destination host unreachable.\nDestination host unreachable."
+    },
+    "options": [
+      { "id": "a", "text": "The default gateway is outside the PC's subnet (192.168.1.0/24)" },
+      { "id": "b", "text": "The PC needs a longer subnet mask" },
+      { "id": "c", "text": "The gateway is down, and the PC is configured correctly" },
+      { "id": "d", "text": "The PC has an APIPA address" }
+    ],
+    "answer": "a",
+    "explanation": "The PC is 192.168.1.50/24, so its local subnet is 192.168.1.0/24. The gateway 192.168.2.1 is in a different subnet, so the PC treats it as off-subnet and cannot ARP for it. Change the gateway to a 192.168.1.x address, such as 192.168.1.1.",
+    "whyWrong": {
+      "b": "A longer mask would make the subnet smaller and still not include 192.168.2.1.",
+      "c": "The error comes from the PC itself (192.168.1.50 says host unreachable) because the gateway is not on its subnet.",
+      "d": "The address is 192.168.1.50, not 169.254.x.x."
+    },
+    "tags": ["exhibit", "gateway", "addressing", "windows"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.6-12",
+    "topicId": "1.6",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "A user can ping 192.168.1.1 and 8.8.8.8, but browsing to google.com fails. `nslookup google.com` times out. What is the likely fault?",
+    "options": [
+      { "id": "a", "text": "The client cannot reach its configured DNS server" },
+      { "id": "b", "text": "The default gateway is down" },
+      { "id": "c", "text": "The client has an APIPA address" },
+      { "id": "d", "text": "The client's Ethernet cable is broken" }
+    ],
+    "answer": "a",
+    "explanation": "Pings to the gateway and to 8.8.8.8 succeed, so IP routing works. Name resolution fails, which points to the DNS server setting, the DNS server itself, or a firewall that blocks DNS. Check the configured DNS servers and test with a different resolver.",
+    "whyWrong": {
+      "b": "Ping to 8.8.8.8 succeeded, so traffic is leaving through the gateway.",
+      "c": "The client has a routable 192.168.1.x address and working connectivity.",
+      "d": "A broken cable would stop the pings too."
+    },
+    "tags": ["scenario", "dns", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.6-13",
+    "topicId": "1.6",
+    "type": "multi",
+    "difficulty": 1,
+    "stem": "Which two commands can test or view DNS resolution? (Choose two.)",
+    "options": [
+      { "id": "a", "text": "`nslookup example.com`" },
+      { "id": "b", "text": "`dig example.com`" },
+      { "id": "c", "text": "`arp -a`" },
+      { "id": "d", "text": "`netsh wlan show profiles`" },
+      { "id": "e", "text": "`ipconfig /release`" }
+    ],
+    "answer": ["a", "b"],
+    "explanation": "`nslookup` works on Windows, macOS, and Linux. `dig` is a detailed DNS query tool common on macOS and Linux. Both query DNS servers for a name and show the answer.",
+    "whyWrong": {
+      "c": "`arp -a` shows the local ARP cache of IP-to-MAC mappings.",
+      "d": "`netsh wlan show profiles` lists saved Wi-Fi profiles.",
+      "e": "`ipconfig /release` drops the DHCP lease."
+    },
+    "tags": ["command", "dns"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.6-14",
+    "topicId": "1.6",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "A wireless Windows laptop cannot see the corporate SSID, but phones can. The laptop sees other SSIDs nearby. What should you check first?",
+    "options": [
+      { "id": "a", "text": "The laptop's wireless adapter band support and driver (for example, 5 GHz-only SSID with a 2.4 GHz-only adapter)" },
+      { "id": "b", "text": "The laptop's default gateway" },
+      { "id": "c", "text": "The laptop's DNS server" },
+      { "id": "d", "text": "The laptop's subnet mask" }
+    ],
+    "answer": "a",
+    "explanation": "If the laptop sees other SSIDs, the radio works. Check whether the corporate SSID is on a band the adapter supports (5 GHz or 6 GHz) and whether the driver is current. Also check for a hidden SSID or a blocked network in the saved profile.",
+    "whyWrong": {
+      "b": "The gateway is used after association; the laptop cannot even see the SSID.",
+      "c": "DNS is used after association and does not affect visible SSIDs.",
+      "d": "The subnet mask is assigned after the laptop joins the network."
+    },
+    "tags": ["scenario", "wireless", "windows", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.6-15",
+    "topicId": "1.6",
+    "type": "fillblank",
+    "difficulty": 1,
+    "stem": "Which Linux command shows the IPv4 routing table, including the default route?",
+    "options": [],
+    "answer": "ip route",
+    "acceptedAnswers": ["route -n", "netstat -rn", "ip r"],
+    "explanation": "`ip route` shows routes, including `default via <gateway> dev <interface>`. If no default route is listed, the host cannot send traffic to other networks.",
+    "whyWrong": {},
+    "tags": ["command", "linux", "routing"],
+    "source": "original",
+    "reviewed": false
+  }
+]

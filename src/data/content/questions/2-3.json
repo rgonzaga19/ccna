@@ -1,0 +1,459 @@
+[
+  {
+    "id": "q-2.3-01",
+    "topicId": "2.3",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "A network admin needs to discover directly connected Cisco devices on a new switch without enabling extra protocols. Which protocol works by default for this?",
+    "options": [
+      { "id": "a", "text": "CDP" },
+      { "id": "b", "text": "LLDP" },
+      { "id": "c", "text": "STP" },
+      { "id": "d", "text": "LLDP-MED" }
+    ],
+    "answer": "a",
+    "explanation": "Cisco Discovery Protocol (CDP) is Cisco proprietary and enabled by default on Cisco IOS devices. It sends periodic advertisements about the device and its ports to directly connected neighbors.",
+    "whyWrong": {
+      "b": "LLDP is the open standard (IEEE 802.1AB) but is disabled by default on Cisco IOS; you must enable it with `lldp run`.",
+      "c": "STP prevents Layer 2 loops; it does not report neighbor device details.",
+      "d": "LLDP-MED is an extension of LLDP for devices such as IP phones and also needs LLDP enabled."
+    },
+    "tags": ["scenario", "cdp"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.3-02",
+    "topicId": "2.3",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "Which global configuration command enables LLDP on a Cisco switch?",
+    "options": [
+      { "id": "a", "text": "`cdp run`" },
+      { "id": "b", "text": "`lldp run`" },
+      { "id": "c", "text": "`lldp enable`" },
+      { "id": "d", "text": "`no lldp receive`" }
+    ],
+    "answer": "b",
+    "explanation": "`lldp run` enables LLDP globally. LLDP is disabled by default on Cisco IOS. After you enable it, `show lldp neighbors` shows neighbor information.",
+    "whyWrong": {
+      "a": "`cdp run` enables Cisco Discovery Protocol, not LLDP.",
+      "c": "There is no global `lldp enable` command; the command is `lldp run`.",
+      "d": "`no lldp receive` disables receiving LLDP on an interface."
+    },
+    "tags": ["command", "lldp", "config"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.3-03",
+    "topicId": "2.3",
+    "type": "fillblank",
+    "difficulty": 1,
+    "stem": "Which command lists directly connected neighbors and the local port each one is learned on, in a short table?",
+    "options": [],
+    "answer": "show cdp neighbors",
+    "acceptedAnswers": [],
+    "explanation": "`show cdp neighbors` lists each neighbor's device ID, the local interface, holdtime, capabilities, platform, and the neighbor's remote port ID. Use `show cdp neighbors detail` for IP addresses and versions.",
+    "whyWrong": {},
+    "tags": ["command", "cdp", "verify"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.3-04",
+    "topicId": "2.3",
+    "type": "fillblank",
+    "difficulty": 1,
+    "stem": "Which global configuration command turns LLDP on for the whole switch?",
+    "options": [],
+    "answer": "lldp run",
+    "acceptedAnswers": [],
+    "explanation": "`lldp run` enables LLDP globally on Cisco IOS. LLDP is off by default. You can then tune it per interface with `lldp transmit` and `lldp receive`.",
+    "whyWrong": {},
+    "tags": ["command", "lldp", "config"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.3-05",
+    "topicId": "2.3",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "The network diagram says: SW1 Gi1/0/1 connects to SW2 Gi0/1. Based on this CDP output from SW1, what should you do?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified show output",
+      "content": "SW1# show cdp neighbors\nCapability Codes: R - Router, S - Switch, I - IGMP\n\nDevice ID    Local Intrfce   Holdtme   Capability   Platform           Port ID\nSW2          Gig 1/0/1       162       S I          WS-C2960-24TT      Gig 0/2\nSW3          Gig 1/0/2       148       S I          WS-C2960-24TT      Gig 0/1"
+    },
+    "options": [
+      { "id": "a", "text": "Update the diagram: SW1 Gi1/0/1 connects to SW2 Gi0/2, not Gi0/1" },
+      { "id": "b", "text": "Replace the cable between SW1 and SW2" },
+      { "id": "c", "text": "Reload SW2 to refresh CDP" },
+      { "id": "d", "text": "Change Gi1/0/1 to an access port" }
+    ],
+    "answer": "a",
+    "explanation": "CDP reports the live neighbor port as SW2 Gi0/2. The diagram says Gi0/1, so the documentation is wrong. Validate the change with the on-call network owner, then correct the diagram. If the physical link really should be Gi0/1, move the cable and update the docs after.",
+    "whyWrong": {
+      "b": "The link is up and CDP receives neighbor data, so the cable works.",
+      "c": "CDP data is already current enough to show a consistent neighbor. A reload does not fix the diagram.",
+      "d": "The port mode does not change which physical port is connected to SW2."
+    },
+    "tags": ["exhibit", "cdp", "validate", "documentation"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.3-06",
+    "topicId": "2.3",
+    "type": "multi",
+    "difficulty": 1,
+    "stem": "Which three details can `show cdp neighbors detail` show about a neighbor? (Choose three.)",
+    "options": [
+      { "id": "a", "text": "The neighbor's management IP address" },
+      { "id": "b", "text": "The neighbor's platform and IOS version" },
+      { "id": "c", "text": "The neighbor's native VLAN" },
+      { "id": "d", "text": "The neighbor's full routing table" },
+      { "id": "e", "text": "The neighbor's running configuration" }
+    ],
+    "answer": ["a", "b", "c"],
+    "explanation": "CDP detail includes the neighbor's IP address, platform, IOS version, capabilities, holdtime, and native VLAN. It does not send the routing table or the running configuration.",
+    "whyWrong": {
+      "d": "CDP advertisements do not include the routing table.",
+      "e": "CDP does not send the configuration file. Use device management access for that."
+    },
+    "tags": ["cdp", "verify"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.3-07",
+    "topicId": "2.3",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "A technician runs `show lldp neighbors` on a Cisco switch and gets no output, but `show cdp neighbors` works. What is the most likely reason?",
+    "options": [
+      { "id": "a", "text": "LLDP is disabled by default on Cisco IOS and was not enabled with `lldp run`" },
+      { "id": "b", "text": "LLDP only works on routers, not switches" },
+      { "id": "c", "text": "The device must be rebooted after enabling LLDP" },
+      { "id": "d", "text": "CDP and LLDP cannot both run on the same switch" }
+    ],
+    "answer": "a",
+    "explanation": "Cisco IOS enables CDP by default and disables LLDP by default. Configure `lldp run` globally and confirm the neighboring device also sends LLDP. Then `show lldp neighbors` shows the neighbors.",
+    "whyWrong": {
+      "b": "LLDP works on switches, routers, APs, and many other devices.",
+      "c": "`lldp run` takes effect immediately. No reboot is needed.",
+      "d": "CDP and LLDP can run at the same time on the same interface."
+    },
+    "tags": ["scenario", "lldp", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.3-08",
+    "topicId": "2.3",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "You need the management IP address of the neighbor on Gi0/2 to open SSH to it. Which field in this LLDP detail output gives the address?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified show output",
+      "content": "SW1# show lldp neighbors detail\n------------------------------------------------\nLocal Port id: GigabitEthernet0/2\nChassis id: 001c.57aa.bb01\nPort id: GigabitEthernet0/2\nPort Description: to-core\nSystem Name: Core-SW1\nSystem Description: Cisco IOS Software, C2960 Software\nTime remaining: 105 seconds\nSystem Capabilities: B,R\nEnabled Capabilities: B,R\nManagement Addresses:\n    IP: 10.0.0.2\n------------------------------------------------"
+    },
+    "options": [
+      { "id": "a", "text": "Management Addresses (IP: 10.0.0.2)" },
+      { "id": "b", "text": "Chassis id (001c.57aa.bb01)" },
+      { "id": "c", "text": "Port id (GigabitEthernet0/2)" },
+      { "id": "d", "text": "System Description (Cisco IOS Software, C2960 Software)" }
+    ],
+    "answer": "a",
+    "explanation": "The Management Addresses field lists the IP address the neighbor uses for management, here 10.0.0.2. The chassis ID is a MAC-like identifier, and the port ID is the neighbor port on the link.",
+    "whyWrong": {
+      "b": "The chassis ID identifies the device hardware but is not the management IP address.",
+      "c": "The Port id is the interface name on the neighbor, not an IP address.",
+      "d": "The system description gives the platform and software version, not an IP address."
+    },
+    "tags": ["exhibit", "lldp", "verify"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.3-09",
+    "topicId": "2.3",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "A security policy says a switch must not send device information to untrusted user PCs on edge ports. Which action fits?",
+    "options": [
+      { "id": "a", "text": "Disable CDP and LLDP transmit on those edge interfaces" },
+      { "id": "b", "text": "Enable LLDP-MED on all PC ports" },
+      { "id": "c", "text": "Change the native VLAN to 1" },
+      { "id": "d", "text": "Enable PortFast on the uplink ports" }
+    ],
+    "answer": "a",
+    "explanation": "Use `no cdp enable` and `no lldp transmit` on interfaces that face untrusted hosts. Keep CDP/LLDP on trusted device-to-device links so documentation and troubleshooting still work.",
+    "whyWrong": {
+      "b": "LLDP-MED advertises even more information and is for devices such as phones, not a way to hide information from PCs.",
+      "c": "The native VLAN setting does not control CDP or LLDP advertisements.",
+      "d": "PortFast controls STP convergence and does not hide device information."
+    },
+    "tags": ["scenario", "cdp", "lldp", "security"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.3-10",
+    "topicId": "2.3",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "Which command shows full CDP details for all neighbors, including IP addresses and IOS versions?",
+    "options": [
+      { "id": "a", "text": "`show cdp neighbors detail`" },
+      { "id": "b", "text": "`show cdp interface`" },
+      { "id": "c", "text": "`show cdp traffic`" },
+      { "id": "d", "text": "`show lldp neighbors`" }
+    ],
+    "answer": "a",
+    "explanation": "`show cdp neighbors detail` (or `show cdp entry *`) adds the neighbor's IP address, IOS version, platform, native VLAN, and holdtime to the summary data.",
+    "whyWrong": {
+      "b": "`show cdp interface` shows CDP timers and status per local interface, not neighbor details.",
+      "c": "`show cdp traffic` shows CDP packet counters.",
+      "d": "`show lldp neighbors` shows LLDP neighbors, not CDP details."
+    },
+    "tags": ["command", "cdp", "verify"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.3-11",
+    "topicId": "2.3",
+    "type": "multi",
+    "difficulty": 2,
+    "stem": "Which three statements about LLDP are true? (Choose three.)",
+    "options": [
+      { "id": "a", "text": "It is an IEEE standard (802.1AB)" },
+      { "id": "b", "text": "It is disabled by default on Cisco IOS" },
+      { "id": "c", "text": "It can discover neighbors from different vendors" },
+      { "id": "d", "text": "It is Cisco proprietary" },
+      { "id": "e", "text": "It uses TCP port 22 for advertisements" }
+    ],
+    "answer": ["a", "b", "c"],
+    "explanation": "LLDP is the vendor-neutral IEEE 802.1AB discovery protocol. Cisco IOS disables it by default (`lldp run` enables it). Because it is a standard, it works between Cisco and non-Cisco devices.",
+    "whyWrong": {
+      "d": "CDP is Cisco proprietary, not LLDP.",
+      "e": "LLDP uses Layer 2 Ethernet frames. TCP port 22 is SSH and has nothing to do with LLDP."
+    },
+    "tags": ["lldp"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.3-12",
+    "topicId": "2.3",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "A trunk between SW1 and SW2 works for tagged VLANs, but a warning appears in the log. Based on this CDP detail output from SW1, what does it show?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified show output",
+      "content": "SW1# show cdp neighbors detail\n-------------------------\nDevice ID: SW2\nEntry address(es):\n  IP address: 10.0.0.2\nPlatform: cisco WS-C2960-24TT, Capabilities: Switch IGMP\nInterface: GigabitEthernet0/1, Port ID (outgoing port): GigabitEthernet0/1\nNative VLAN: 99\nDuplex: full\n\nSW1# show interfaces trunk\nPort        Mode         Encapsulation  Status        Native vlan\nGi0/1       on           802.1q         trunking      1"
+    },
+    "options": [
+      { "id": "a", "text": "There is a native VLAN mismatch: SW1 uses VLAN 1 and SW2 uses VLAN 99 on the trunk" },
+      { "id": "b", "text": "The trunk is using the wrong encapsulation" },
+      { "id": "c", "text": "SW2 is connected on the wrong port" },
+      { "id": "d", "text": "The link is running at half duplex" }
+    ],
+    "answer": "a",
+    "explanation": "CDP detail shows the neighbor's native VLAN (99), while SW1's trunk uses native VLAN 1. Untagged traffic from one side lands in the other VLAN. Match the native VLAN on both ends of the trunk; the best practice is an unused VLAN.",
+    "whyWrong": {
+      "b": "The trunk is 802.1q, which is correct for the link.",
+      "c": "Both sides report Gi0/1, so the port mapping matches.",
+      "d": "SW2 reports full duplex. The issue shown is the native VLAN value."
+    },
+    "tags": ["exhibit", "cdp", "native-vlan", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.3-13",
+    "topicId": "2.3",
+    "type": "dragdrop",
+    "difficulty": 2,
+    "stem": "Order the steps to validate the documented uplink port of a switch, from first to last.",
+    "options": [
+      { "id": "a", "text": "Read the documented peer port from the topology diagram" },
+      { "id": "b", "text": "Run `show cdp neighbors` on the local switch" },
+      { "id": "c", "text": "Compare the live neighbor port with the diagram" },
+      { "id": "d", "text": "Correct the diagram or cabling, then check again" }
+    ],
+    "answer": ["a", "b", "c", "d"],
+    "explanation": "Start with what the documentation claims, get the live neighbor data from CDP or LLDP, compare the two, and fix whichever is wrong. Recheck after the fix so the documentation stays accurate.",
+    "whyWrong": {},
+    "tags": ["dragdrop", "cdp", "validate"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.3-14",
+    "topicId": "2.3",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "A Cisco switch connects to a non-Cisco router. `show cdp neighbors` does not list the router, but `show lldp neighbors` does. Why?",
+    "options": [
+      { "id": "a", "text": "CDP is Cisco proprietary, while LLDP is an open standard the router also uses" },
+      { "id": "b", "text": "LLDP has a longer distance limit than CDP" },
+      { "id": "c", "text": "CDP only works on access ports" },
+      { "id": "d", "text": "The router is too far away for CDP" }
+    ],
+    "answer": "a",
+    "explanation": "CDP only runs on Cisco devices. LLDP (IEEE 802.1AB) is supported by many vendors, so it can discover the non-Cisco router. LLDP must be enabled on the Cisco switch with `lldp run` first.",
+    "whyWrong": {
+      "b": "Both protocols work only on directly connected links; distance is not the difference.",
+      "c": "CDP works on trunks, routed ports, and access ports.",
+      "d": "Both protocols are link-local; distance beyond the direct link is not the issue."
+    },
+    "tags": ["scenario", "cdp", "lldp"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.3-15",
+    "topicId": "2.3",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "Which command shows LLDP neighbors learned by a Cisco switch?",
+    "options": [
+      { "id": "a", "text": "`show lldp neighbors`" },
+      { "id": "b", "text": "`show cdp neighbors`" },
+      { "id": "c", "text": "`show lldp traffic`" },
+      { "id": "d", "text": "`show mac address-table`" }
+    ],
+    "answer": "a",
+    "explanation": "`show lldp neighbors` lists LLDP neighbors and their local/remote ports. Add `detail` for IP addresses, system description, and capabilities.",
+    "whyWrong": {
+      "b": "`show cdp neighbors` shows CDP neighbors, not LLDP neighbors.",
+      "c": "`show lldp traffic` shows LLDP frame counters.",
+      "d": "`show mac address-table` shows MAC-to-port mappings."
+    },
+    "tags": ["command", "lldp", "verify"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.3-16",
+    "topicId": "2.3",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "What are the default CDP advertisement timer and holdtime?",
+    "options": [
+      { "id": "a", "text": "Send every 60 seconds, holdtime 180 seconds" },
+      { "id": "b", "text": "Send every 30 seconds, holdtime 120 seconds" },
+      { "id": "c", "text": "Send every 180 seconds, holdtime 60 seconds" },
+      { "id": "d", "text": "Send every 10 seconds, holdtime 40 seconds" }
+    ],
+    "answer": "a",
+    "explanation": "CDP sends advertisements every 60 seconds and keeps a neighbor for 180 seconds after the last advertisement. 30/120 are the LLDP defaults; 10/40 are the OSPF hello/dead timers.",
+    "whyWrong": {
+      "b": "30 seconds and 120 seconds are the default LLDP timer and holdtime.",
+      "c": "The two values are reversed: the timer is 60 and the holdtime is 180.",
+      "d": "10 and 40 seconds are OSPF hello and dead timers, not CDP timers."
+    },
+    "tags": ["cdp", "timers"],
+    "source": "original",
+    "sourceRefs": ["Cisco CDP, LLDP, MAC, and UDLD Configuration Guide: https://www.cisco.com/c/en/us/td/docs/switches/lan/c9000/lyr2-fwd/cdp-lldp-mac-udld/cdp-lldp-mac-udld-configuration-guide/c-configure-cdp.html"],
+    "reviewed": false
+  },
+  {
+    "id": "q-2.3-17",
+    "topicId": "2.3",
+    "type": "fillblank",
+    "difficulty": 2,
+    "stem": "Which interface configuration command disables CDP on one untrusted edge port?",
+    "options": [],
+    "answer": "no cdp enable",
+    "acceptedAnswers": [],
+    "explanation": "`no cdp enable` under the interface stops CDP on that port only. `no cdp run` disables CDP for the whole device.",
+    "whyWrong": {},
+    "tags": ["cdp", "security", "command"],
+    "source": "original",
+    "sourceRefs": ["Cisco CDP, LLDP, MAC, and UDLD Configuration Guide: https://www.cisco.com/c/en/us/td/docs/switches/lan/c9000/lyr2-fwd/cdp-lldp-mac-udld/cdp-lldp-mac-udld-configuration-guide/c-configure-cdp.html"],
+    "reviewed": false
+  },
+  {
+    "id": "q-2.3-18",
+    "topicId": "2.3",
+    "type": "exhibit",
+    "difficulty": 3,
+    "stem": "The network diagram says SW1 Gi0/2 connects to SW2 Gi0/2. Based on this LLDP detail output from SW1, what should you do?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified show lldp neighbors detail output on SW1",
+      "content": "SW1# show lldp neighbors detail\n------------------------------------------------\nLocal Intf: Gi0/2\nChassis id: 0011.2233.4455\nPort id: Gi0/0\nPort Description: GigabitEthernet0/0\nSystem Name: R1\nSystem Description: Cisco IOS XE Software, Version 17.12\nSystem Capabilities: B,R\nManagement Address: 10.0.0.1\n------------------------------------------------"
+    },
+    "options": [
+      { "id": "a", "text": "The documentation is wrong or the cable moved: Gi0/2 connects to router R1 on R1 Gi0/0, not to SW2. Check the cabling and update the diagram." },
+      { "id": "b", "text": "LLDP is broken; run `no lldp run` and check CDP instead." },
+      { "id": "c", "text": "R1 is a switch, so the diagram is correct." },
+      { "id": "d", "text": "The management address 10.0.0.1 is SW2's address, so the link matches the diagram." }
+    ],
+    "answer": "a",
+    "explanation": "The LLDP detail for local Gi0/2 shows System Name R1 with router capabilities (R) and management address 10.0.0.1. That does not match the diagram (SW2 Gi0/2). Verify the cable and the port description, then fix the link or update the documentation.",
+    "whyWrong": {
+      "b": "The presence of the LLDP entry proves LLDP is working on Gi0/2.",
+      "c": "Capabilities include R (router), and the system name is R1. It is a router, not SW2.",
+      "d": "The output does not identify the neighbor as SW2. The device name and capabilities point to router R1."
+    },
+    "tags": ["exhibit", "lldp", "documentation"],
+    "source": "original",
+    "sourceRefs": ["Cisco CDP, LLDP, MAC, and UDLD Configuration Guide (LLDP): https://www.cisco.com/c/en/us/td/docs/switches/lan/c9000/lyr2-fwd/cdp-lldp-mac-udld/cdp-lldp-mac-udld-configuration-guide/c-configure-lldp.html"],
+    "reviewed": false
+  },
+  {
+    "id": "q-2.3-19",
+    "topicId": "2.3",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "Which three statements about CDP and LLDP are true? (Choose three.)",
+    "options": [
+      { "id": "a", "text": "CDP is enabled by default on Cisco devices, while LLDP is disabled by default on Cisco IOS and IOS XE switches." },
+      { "id": "b", "text": "Both protocols discover only directly connected neighbors." },
+      { "id": "c", "text": "Both operate at Layer 2 and advertise device identity and port information." },
+      { "id": "d", "text": "Both protocols exchange routes between routers." },
+      { "id": "e", "text": "CDP can discover a non-Cisco router if you enable it." }
+    ],
+    "answer": ["a", "b", "c"],
+    "explanation": "CDP is Cisco proprietary and on by default; LLDP is IEEE 802.1AB and needs `lldp run` on Cisco IOS and IOS XE switches. Both are Layer 2 discovery protocols for directly connected neighbors only, and both advertise device and port information.",
+    "whyWrong": {
+      "d": "They are discovery protocols at Layer 2. They do not exchange routes.",
+      "e": "CDP only discovers Cisco devices. Use LLDP for devices from other vendors."
+    },
+    "tags": ["cdp", "lldp"],
+    "source": "original",
+    "sourceRefs": ["Cisco CDP, LLDP, MAC, and UDLD Configuration Guide: https://www.cisco.com/c/en/us/td/docs/switches/lan/c9000/lyr2-fwd/cdp-lldp-mac-udld/cdp-lldp-mac-udld-configuration-guide/c-configure-cdp.html", "Cisco CDP, LLDP, MAC, and UDLD Configuration Guide (LLDP): https://www.cisco.com/c/en/us/td/docs/switches/lan/c9000/lyr2-fwd/cdp-lldp-mac-udld/cdp-lldp-mac-udld-configuration-guide/c-configure-lldp.html"],
+    "reviewed": false
+  },
+  {
+    "id": "q-2.3-20",
+    "topicId": "2.3",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "A security policy forbids CDP and LLDP on all user-facing access ports. Which interface commands meet the policy on Gi1/0/10?",
+    "options": [
+      { "id": "a", "text": "`no cdp enable`, `no lldp transmit` and `no lldp receive`" },
+      { "id": "b", "text": "`no cdp run` and `no lldp run` in global configuration only" },
+      { "id": "c", "text": "`cdp enable` and `lldp transmit`" },
+      { "id": "d", "text": "`switchport mode access` only" }
+    ],
+    "answer": "a",
+    "explanation": "`no cdp enable` disables CDP on the interface. `no lldp transmit` and `no lldp receive` disable LLDP sending and receiving on the interface. The global commands in option b would disable discovery on the whole switch, including uplinks used for documentation.",
+    "whyWrong": {
+      "b": "The policy is for user-facing access ports only. Global `no cdp run` and `no lldp run` would turn discovery off on uplinks too.",
+      "c": "These commands enable CDP and LLDP transmit, which is the opposite of the policy.",
+      "d": "Access mode alone does not stop CDP or LLDP."
+    },
+    "tags": ["scenario", "cdp", "lldp", "security"],
+    "source": "original",
+    "sourceRefs": ["Cisco CDP, LLDP, MAC, and UDLD Configuration Guide: https://www.cisco.com/c/en/us/td/docs/switches/lan/c9000/lyr2-fwd/cdp-lldp-mac-udld/cdp-lldp-mac-udld-configuration-guide/c-configure-cdp.html"],
+    "reviewed": false
+  }
+]

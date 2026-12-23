@@ -1,0 +1,462 @@
+[
+  {
+    "id": "q-2.2-01",
+    "topicId": "2.2",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "Which interface command assigns a Cisco IP phone to VLAN 20 on an access port?",
+    "options": [
+      { "id": "a", "text": "`switchport access vlan 20`" },
+      { "id": "b", "text": "`switchport voice vlan 20`" },
+      { "id": "c", "text": "`switchport trunk native vlan 20`" },
+      { "id": "d", "text": "`switchport mode voice`" }
+    ],
+    "answer": "b",
+    "explanation": "`switchport voice vlan 20` tells the switch to mark the attached Cisco phone's traffic with VLAN 20, usually using CDP or LLDP-MED. The PC behind the phone stays in the access VLAN configured with `switchport access vlan`.",
+    "whyWrong": {
+      "a": "`switchport access vlan 20` puts the attached PC's untagged traffic in VLAN 20; it does not assign the phone's tagged voice traffic.",
+      "c": "`switchport trunk native vlan 20` is for trunk ports and untagged trunk traffic.",
+      "d": "There is no `switchport mode voice` interface mode."
+    },
+    "tags": ["config", "voice"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.2-02",
+    "topicId": "2.2",
+    "type": "fillblank",
+    "difficulty": 1,
+    "stem": "Which interface command puts the Cisco IP phone on the port into voice VLAN 30?",
+    "options": [],
+    "answer": "switchport voice vlan 30",
+    "acceptedAnswers": [],
+    "explanation": "`switchport voice vlan 30` creates a voice VLAN for the phone while the data VLAN for the PC stays as the access VLAN. The port still appears as an access port in `show interfaces switchport`, with Voice VLAN 30.",
+    "whyWrong": {},
+    "tags": ["command", "voice", "config"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.2-03",
+    "topicId": "2.2",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "A Cisco IP phone and a PC share one switch port. The PC sends untagged traffic; the phone tags voice traffic. How should the port be configured?",
+    "options": [
+      { "id": "a", "text": "An access port with a data VLAN (`switchport access vlan`) and a voice VLAN (`switchport voice vlan`)" },
+      { "id": "b", "text": "A routed port with an IP address" },
+      { "id": "c", "text": "A trunk port that allows all VLANs" },
+      { "id": "d", "text": "An access port with only `switchport access vlan 20`" }
+    ],
+    "answer": "a",
+    "explanation": "The standard Cisco IP phone port is an access port that also has a voice VLAN. The PC uses the untagged access VLAN; the phone tags its voice frames with the voice VLAN. CDP or LLDP-MED tells the phone which voice VLAN to use.",
+    "whyWrong": {
+      "b": "A routed port carries one subnet and has no voice VLAN concept.",
+      "c": "A full trunk would work technically but exposes all VLANs and is not the standard phone port design. Use an access port plus voice VLAN.",
+      "d": "Only an access VLAN gives the phone and PC the same VLAN and does not separate voice traffic."
+    },
+    "tags": ["scenario", "voice", "config"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.2-04",
+    "topicId": "2.2",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "Which PoE standard provides up to about 30 W at the power sourcing equipment (PoE+)?",
+    "options": [
+      { "id": "a", "text": "802.3af (PoE)" },
+      { "id": "b", "text": "802.3at (PoE+)" },
+      { "id": "c", "text": "802.3bt (PoE++)" },
+      { "id": "d", "text": "802.1Q" }
+    ],
+    "answer": "b",
+    "explanation": "802.3at (PoE+) provides up to about 30 W at the PSE and about 25.5 W at the powered device. 802.3af gives about 15.4 W; 802.3bt gives 60 W or more.",
+    "whyWrong": {
+      "a": "802.3af (PoE) provides up to about 15.4 W at the PSE.",
+      "c": "802.3bt (PoE++) provides 60 W (Type 3) or 90 W (Type 4) at the PSE.",
+      "d": "802.1Q is VLAN tagging, not a PoE standard."
+    },
+    "tags": ["poe", "standards"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.2-05",
+    "topicId": "2.2",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "A new access point is plugged into Gi1/0/3 and does not power up. Based on this `show power inline` output, why?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified show output",
+      "content": "SW1# show power inline\nModule   Available     Used     Remaining\n         (Watts)     (Watts)    (Watts)\n------------------------------------------------\n1        370.0        370.0       0.0\n\nInterface  Admin  Oper   Power   Device       Class  Max\nGi1/0/1    auto   on     15.4    IP Phone     3      30.0\nGi1/0/2    auto   on     30.0    AP           5      30.0\nGi1/0/3    auto   off     0.0    n/a          n/a    30.0"
+    },
+    "options": [
+      { "id": "a", "text": "The switch has no PoE power budget left (0.0 W remaining)" },
+      { "id": "b", "text": "Gi1/0/3 is administratively down with `no power inline`" },
+      { "id": "c", "text": "The AP needs 802.3af and the port supports only 802.3bt" },
+      { "id": "d", "text": "PoE requires a trunk port" }
+    ],
+    "answer": "a",
+    "explanation": "The switch can supply 370 W and all 370 W are already used, leaving 0 W. Gi1/0/3 cannot power the AP until power is freed (for example, disable PoE on an unused port) or a larger power supply/budget is added.",
+    "whyWrong": {
+      "b": "The Admin column says `auto`, so the port is allowed to supply power. It has no power budget to give.",
+      "c": "Higher PoE standards are backward compatible. The issue is the total power budget.",
+      "d": "PoE is independent of trunking. Access ports commonly power phones and APs."
+    },
+    "tags": ["exhibit", "poe", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.2-06",
+    "topicId": "2.2",
+    "type": "multi",
+    "difficulty": 2,
+    "stem": "You are configuring switch ports for desktop PCs. Which three settings fit an edge access port? (Choose three.)",
+    "options": [
+      { "id": "a", "text": "`spanning-tree portfast`" },
+      { "id": "b", "text": "`spanning-tree bpduguard enable`" },
+      { "id": "c", "text": "`switchport port-security`" },
+      { "id": "d", "text": "`switchport mode trunk`" },
+      { "id": "e", "text": "`switchport mode dynamic auto`" }
+    ],
+    "answer": ["a", "b", "c"],
+    "explanation": "Desktop ports do not connect to other switches, so PortFast is safe and BPDU guard protects against a rogue switch or loop. Port security limits which MAC address can use the port. Trunks and DTP belong on switch-to-switch uplinks.",
+    "whyWrong": {
+      "d": "A trunk carries multiple VLANs and is used for uplinks, APs, or servers with VLANs, not a single desktop.",
+      "e": "Dynamic auto could negotiate a trunk with a rogue device and belongs on uplinks, not edge PC ports."
+    },
+    "tags": ["scenario", "edge-ports", "config"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.2-07",
+    "topicId": "2.2",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "An AP connects to a switch port set as an access port in VLAN 10. Users can join the AP's management SSID, but not the corporate SSID mapped to VLAN 20. What is the fix?",
+    "options": [
+      { "id": "a", "text": "Make the AP switch port a trunk that carries VLAN 10 (native) and VLAN 20" },
+      { "id": "b", "text": "Add `switchport voice vlan 20` to the AP port" },
+      { "id": "c", "text": "Put the AP in VLAN 20 as an access port and drop VLAN 10" },
+      { "id": "d", "text": "Disable CDP on the AP port" }
+    ],
+    "answer": "a",
+    "explanation": "An AP with several SSIDs needs to carry several VLANs to the switch. Configure the switch port as an 802.1Q trunk, with the AP management VLAN as native (untagged) and the SSID VLANs tagged and allowed. On the controller or AP switchport, set the matching VLANs.",
+    "whyWrong": {
+      "b": "`switchport voice vlan` is for IP phones, not AP SSID VLANs.",
+      "c": "Moving the AP to VLAN 20 would fix one SSID but break the management SSID and any other SSIDs.",
+      "d": "CDP helps the AP learn its configuration in some designs; disabling it does not carry VLAN 20."
+    },
+    "tags": ["scenario", "ap", "trunk", "vlan"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.2-08",
+    "topicId": "2.2",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "A Cisco IP phone on Gi1/0/5 cannot place calls on voice VLAN 20, but the PC behind the phone works on VLAN 10. Based on this switchport output, what is missing?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified show output",
+      "content": "SW1# show interfaces Gi1/0/5 switchport\nName: Gi1/0/5\nSwitchport: Enabled\nAdministrative Mode: static access\nOperational Mode: static access\nAdministrative Trunking Encapsulation: dot1q\nAccess Mode VLAN: 10 (DATA)\nTrunking Native Mode VLAN: 1 (default)\nVoice VLAN: none\nAppliance trust: none"
+    },
+    "options": [
+      { "id": "a", "text": "Add `switchport voice vlan 20` to Gi1/0/5" },
+      { "id": "b", "text": "Change the access VLAN to 20" },
+      { "id": "c", "text": "Change the port to a trunk" },
+      { "id": "d", "text": "Add `switchport nonegotiate`" }
+    ],
+    "answer": "a",
+    "explanation": "The port is a correct data access port for VLAN 10, but the Voice VLAN line says none. Configure `switchport voice vlan 20` so the switch tells the phone (with CDP/LLDP-MED) to tag its voice traffic with VLAN 20.",
+    "whyWrong": {
+      "b": "Changing the access VLAN to 20 would move the PC to VLAN 20 and still leave no voice VLAN for the phone.",
+      "c": "The standard phone port is an access port with a voice VLAN. A full trunk is unnecessary and less secure.",
+      "d": "`switchport nonegotiate` disables DTP. It does not create a voice VLAN."
+    },
+    "tags": ["exhibit", "voice", "config", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.2-09",
+    "topicId": "2.2",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "A virtualized server runs 5 VMs in VLANs 10, 20, and 30 and connects to one switch port. How should the port be configured?",
+    "options": [
+      { "id": "a", "text": "A trunk carrying VLANs 10, 20, and 30, with the host vSwitch tagging VM frames" },
+      { "id": "b", "text": "An access port in VLAN 10 only" },
+      { "id": "c", "text": "A routed port with an IP address" },
+      { "id": "d", "text": "An access port with a voice VLAN" }
+    ],
+    "answer": "a",
+    "explanation": "A virtualized host with VMs in several VLANs uses a trunk from the host to the switch. Each VM's port group sets its VLAN ID, and the hypervisor tags frames with 802.1Q. The switch trunk must allow all of those VLANs.",
+    "whyWrong": {
+      "b": "An access port in VLAN 10 can carry only one VLAN, so VMs in VLANs 20 and 30 would fail.",
+      "c": "A routed port carries one Layer 3 interface and does not pass tagged VLANs for several VMs.",
+      "d": "A voice VLAN is for IP phones, not server virtualization."
+    },
+    "tags": ["scenario", "vm", "trunk", "server"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.2-10",
+    "topicId": "2.2",
+    "type": "fillblank",
+    "difficulty": 1,
+    "stem": "Which interface command allows the switch to supply PoE to a device automatically (the usual default setting)?",
+    "options": [],
+    "answer": "power inline auto",
+    "acceptedAnswers": [],
+    "explanation": "`power inline auto` lets the port detect a powered device and supply power if the switch has enough budget. `power inline never` disables PoE; `power inline static` reserves power. Most platforms default to auto.",
+    "whyWrong": {},
+    "tags": ["command", "poe", "config"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.2-11",
+    "topicId": "2.2",
+    "type": "multi",
+    "difficulty": 1,
+    "stem": "Which three devices typically receive power from a switch PoE port? (Choose three.)",
+    "options": [
+      { "id": "a", "text": "Cisco IP phone" },
+      { "id": "b", "text": "Wireless access point" },
+      { "id": "c", "text": "IP security camera" },
+      { "id": "d", "text": "Desktop tower PC" },
+      { "id": "e", "text": "Core switch" }
+    ],
+    "answer": ["a", "b", "c"],
+    "explanation": "PoE powers low-power edge devices: IP phones, wireless APs, IP cameras, and some IoT sensors. Desktop PCs and core switches draw far more power than a PoE port can supply.",
+    "whyWrong": {
+      "d": "A desktop tower needs hundreds of watts and uses its own power supply.",
+      "e": "Core switches use their own power supplies and power multiple PoE devices."
+    },
+    "tags": ["poe", "edge-ports"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.2-12",
+    "topicId": "2.2",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "Which command shows PoE status, power used, and the remaining power budget?",
+    "options": [
+      { "id": "a", "text": "`show power inline`" },
+      { "id": "b", "text": "`show interfaces switchport`" },
+      { "id": "c", "text": "`show vlan brief`" },
+      { "id": "d", "text": "`show spanning-tree`" }
+    ],
+    "answer": "a",
+    "explanation": "`show power inline` lists available, used, and remaining power, plus per-port admin/oper state, power draw, device type, and class.",
+    "whyWrong": {
+      "b": "`show interfaces switchport` shows VLAN and trunk settings, not power budget.",
+      "c": "`show vlan brief` shows VLANs and their access ports.",
+      "d": "`show spanning-tree` shows STP topology and port states."
+    },
+    "tags": ["command", "poe", "verify"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.2-13",
+    "topicId": "2.2",
+    "type": "dragdrop",
+    "difficulty": 2,
+    "stem": "Order the interface configuration steps for a desktop PC connected behind a Cisco IP phone.",
+    "options": [
+      { "id": "a", "text": "`switchport mode access`" },
+      { "id": "b", "text": "`switchport access vlan 10` (data VLAN for the PC)" },
+      { "id": "c", "text": "`switchport voice vlan 20` (voice VLAN for the phone)" },
+      { "id": "d", "text": "`spanning-tree portfast` and `spanning-tree bpduguard enable`" }
+    ],
+    "answer": ["a", "b", "c", "d"],
+    "explanation": "Set the port to access mode, assign the data VLAN and the voice VLAN, then add edge protections: PortFast so the phone and PC do not wait for STP convergence, and BPDU guard to block rogue switches.",
+    "whyWrong": {},
+    "tags": ["dragdrop", "voice", "config"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.2-14",
+    "topicId": "2.2",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "A printer on Gi1/0/8 gets no IP address. `show interfaces status` shows the port `err-disabled`, and the log says `%SPANTREE-2-BLOCK_BPDUGUARD`. What happened?",
+    "options": [
+      { "id": "a", "text": "The port received a BPDU, so BPDU guard shut it down; a rogue switch or loop is likely connected" },
+      { "id": "b", "text": "The printer's DHCP lease expired" },
+      { "id": "c", "text": "The port needs a voice VLAN" },
+      { "id": "d", "text": "PoE was disabled on the port" }
+    ],
+    "answer": "a",
+    "explanation": "BPDU guard err-disables a port when it receives a BPDU, which should never happen on a PC/printer edge port. Find and remove the unauthorized switch or loop, then recover the port (`shutdown` / `no shutdown` or errdisable recovery).",
+    "whyWrong": {
+      "b": "A DHCP problem would not err-disable the switch port.",
+      "c": "A voice VLAN is for phones, not printers, and missing it would not trigger BPDU guard.",
+      "d": "A non-PoE printer does not need PoE. Its link is disabled by STP protection, not power."
+    },
+    "tags": ["scenario", "edge-ports", "bpduguard", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.2-15",
+    "topicId": "2.2",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "An IoT camera must be isolated in VLAN 50 and the port must allow only the camera's MAC address. Which port configuration fits?",
+    "options": [
+      { "id": "a", "text": "Access port in VLAN 50 with port security enabled" },
+      { "id": "b", "text": "Trunk port with all VLANs allowed" },
+      { "id": "c", "text": "Voice VLAN 50 with port security" },
+      { "id": "d", "text": "Routed port with an IP address" }
+    ],
+    "answer": "a",
+    "explanation": "Set `switchport mode access`, `switchport access vlan 50`, and enable `switchport port-security` with the camera's MAC address (sticky learning or a static entry). Use PortFast and BPDU guard on this edge port as well.",
+    "whyWrong": {
+      "b": "A trunk with all VLANs allows the camera to reach many VLANs and does not isolate it.",
+      "c": "`switchport voice vlan` is for phones and does not set the camera's data VLAN 50.",
+      "d": "A routed port is a Layer 3 interface and does not act as an access port in VLAN 50."
+    },
+    "tags": ["scenario", "iot", "port-security", "config"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.2-16",
+    "topicId": "2.2",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "A virtualized server runs VMs in VLANs 10, 20 and 30 on one switch port. The port is a trunk with `switchport trunk allowed vlan 10,20`. VMs in VLAN 30 have no connectivity. What is the fix?",
+    "options": [
+      { "id": "a", "text": "Add VLAN 30 to `switchport trunk allowed vlan` on the port and make sure VLAN 30 exists on the switch" },
+      { "id": "b", "text": "Change the port to an access port in VLAN 30" },
+      { "id": "c", "text": "Set the native VLAN to 30" },
+      { "id": "d", "text": "Set `power inline auto` on the port" }
+    ],
+    "answer": "a",
+    "explanation": "A trunk forwards only the VLANs in its allowed list. Add VLAN 30 to the allowed list and make sure the VLAN exists in the switch VLAN database.",
+    "whyWrong": {
+      "b": "An access port carries one VLAN only. The server needs VLANs 10, 20 and 30.",
+      "c": "The native VLAN is for untagged traffic. The server tags VLAN 30 frames, so it must be in the allowed list.",
+      "d": "PoE supplies power to powered devices. A virtualized server does not need PoE for VLAN traffic."
+    },
+    "tags": ["scenario", "virtualized-host", "trunk", "troubleshoot"],
+    "source": "original",
+    "sourceRefs": ["Cisco Catalyst 9300 VLAN Configuration Guide (trunks): https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/26-x/configuration_guide/vlan/b_26x_vlan_9300_cg/configuring_vlan_trunks.html"],
+    "reviewed": false
+  },
+  {
+    "id": "q-2.2-17",
+    "topicId": "2.2",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "A firewall appliance connects to a switch port and needs a routed point-to-point link with address 10.99.0.2/30. Which port configuration fits?",
+    "options": [
+      { "id": "a", "text": "`no switchport` and `ip address 10.99.0.2 255.255.255.252`" },
+      { "id": "b", "text": "`switchport mode access` and `switchport access vlan 99`" },
+      { "id": "c", "text": "`switchport mode trunk` and `switchport trunk native vlan 99`" },
+      { "id": "d", "text": "`switchport voice vlan 99` only" }
+    ],
+    "answer": "a",
+    "explanation": "A routed port is a Layer 3 interface: run `no switchport`, then assign the IP address and `no shutdown`. This fits a firewall or router appliance that needs an L3 link.",
+    "whyWrong": {
+      "b": "An access port is Layer 2. It does not take an IP address for routing in this way.",
+      "c": "A trunk carries VLAN tags from other switches. A firewall on a point-to-point L3 link needs a routed port.",
+      "d": "A voice VLAN is for IP phones, not for a routed link to an appliance."
+    },
+    "tags": ["appliance", "l2-l3", "config"],
+    "source": "original",
+    "sourceRefs": ["Cisco Catalyst 9200 Interface Characteristics Guide: https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9200/software/release/26-x/configuration_guide/int_hw/b_26x_int_and_hw_9200_cg/configuring_interface_characteristics.html"],
+    "reviewed": false
+  },
+  {
+    "id": "q-2.2-18",
+    "topicId": "2.2",
+    "type": "exhibit",
+    "difficulty": 3,
+    "stem": "A new access point is connected to Gi1/0/3 and does not power up. Based on these outputs, what is the cause?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified show outputs on SW1",
+      "content": "SW1# show power inline GigabitEthernet1/0/3\nInterface Admin  Oper       Power   Device              Class Max\nGi1/0/3   off    off        0.0     n/a                 n/a    30.0\n\nSW1# show running-config interface GigabitEthernet1/0/3\ninterface GigabitEthernet1/0/3\n switchport mode access\n switchport access vlan 10\n power inline never"
+    },
+    "options": [
+      { "id": "a", "text": "PoE is disabled on the port by `power inline never`; change it to `power inline auto`." },
+      { "id": "b", "text": "The switch has no PoE support at all; buy a new switch." },
+      { "id": "c", "text": "The AP is in VLAN 10, so it must use an access port without PoE." },
+      { "id": "d", "text": "The AP needs `switchport voice vlan` to receive power." }
+    ],
+    "answer": "a",
+    "explanation": "`show power inline` shows Admin off and Oper off. The interface config shows `power inline never`, so SW1 supplies no power on Gi1/0/3. Change it to `power inline auto` so the switch detects the AP and supplies PoE.",
+    "whyWrong": {
+      "b": "The Max column shows 30.0 W available for the port, so the port supports PoE.",
+      "c": "The VLAN assignment does not control PoE. The AP needs power before it can join the network.",
+      "d": "Voice VLAN is for Cisco IP phones and does not enable PoE."
+    },
+    "tags": ["exhibit", "poe", "troubleshoot"],
+    "source": "original",
+    "sourceRefs": ["Cisco Catalyst 9300 Interface and Hardware Guide (PoE): https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/26-x/configuration_guide/int_hw/b_26x_int_and_hw_9300_cg/configuring_poe.html"],
+    "reviewed": false
+  },
+  {
+    "id": "q-2.2-19",
+    "topicId": "2.2",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "A port has `switchport port-security` with `switchport port-security violation restrict`. A frame arrives from a MAC address that is not in the secure list. What happens?",
+    "options": [
+      { "id": "a", "text": "The switch drops the frame, logs a message and increases the security violation counter; the port stays up." },
+      { "id": "b", "text": "The switch err-disables the port." },
+      { "id": "c", "text": "The switch forwards the frame but sends a log message." },
+      { "id": "d", "text": "The switch drops the frame without any log or counter." }
+    ],
+    "answer": "a",
+    "explanation": "In restrict mode, port security drops frames from unknown MAC addresses, logs a violation and increases the counter. The port stays up. Shutdown mode (default) err-disables the port; protect mode drops silently.",
+    "whyWrong": {
+      "b": "Err-disabled state happens in the default shutdown mode, not in restrict mode.",
+      "c": "Port security never forwards traffic from an unknown MAC address in restrict mode.",
+      "d": "That describes protect mode, which does not log or count the violation."
+    },
+    "tags": ["port-security"],
+    "source": "original",
+    "sourceRefs": ["Cisco Catalyst 9300 VLAN Configuration Guide: https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/26-x/configuration_guide/vlan/b_26x_vlan_9300_cg/configuring_vlans.html"],
+    "reviewed": false
+  },
+  {
+    "id": "q-2.2-20",
+    "topicId": "2.2",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "A Cisco IP phone works on Gi1/0/6, but the PC connected to the phone's PC port cannot reach the network. `show interfaces switchport` shows static access mode, access VLAN 20 and voice VLAN 10. The design puts PCs in VLAN 10 and phones in VLAN 20. What is the fix?",
+    "options": [
+      { "id": "a", "text": "Swap the VLANs: `switchport access vlan 10` and `switchport voice vlan 20`." },
+      { "id": "b", "text": "Change the port to trunk mode with all VLANs allowed." },
+      { "id": "c", "text": "Set the access VLAN to 1 and keep voice VLAN 10." },
+      { "id": "d", "text": "Add `power inline never` to the port." }
+    ],
+    "answer": "a",
+    "explanation": "The access VLAN carries untagged PC traffic and the voice VLAN carries tagged phone traffic. They are swapped on this port, so the PC lands in VLAN 20 and the phone in VLAN 10. Set access VLAN 10 and voice VLAN 20.",
+    "whyWrong": {
+      "b": "A phone-plus-PC port is designed as an access port with a voice VLAN. A full trunk is not needed for this host setup.",
+      "c": "PCs must be in VLAN 10, not VLAN 1, and the phone needs voice VLAN 20.",
+      "d": "`power inline never` removes power from the phone. It does not fix the VLAN mismatch."
+    },
+    "tags": ["scenario", "voice", "troubleshoot"],
+    "source": "original",
+    "sourceRefs": ["Cisco Catalyst 9300 VLAN Configuration Guide (Voice VLANs): https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/26-x/configuration_guide/vlan/b_26x_vlan_9300_cg/configuring_voice_vlans.html"],
+    "reviewed": false
+  }
+]

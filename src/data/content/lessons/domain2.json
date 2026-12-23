@@ -1,0 +1,404 @@
+[
+  {
+    "id": "lesson-2.1",
+    "topicId": "2.1",
+    "title": "Configure infrastructure connectivity",
+    "examFocus": "The verb is **configure**. You must configure Layer 2 and Layer 3 interfaces, 802.1Q trunks, an LACP EtherChannel and an SVI. Verify each part with show commands: `show ip interface brief`, `show interfaces trunk`, `show etherchannel summary` and `show vlan brief`.",
+    "explanation": "**Layer 2 and Layer 3 interfaces (2.1.a).** A switch port is a Layer 2 port by default: it forwards frames by MAC address inside a VLAN. Use `switchport mode access` to make an access port, or `switchport mode trunk` to make a trunk. A routed port is a Layer 3 interface: run `no switchport`, then give it an IP address with `ip address` and `no shutdown`.\n\n**802.1Q trunks (2.1.b).** A trunk carries several VLANs between switches, a switch and a router, or a switch and a server. 802.1Q inserts a 4-byte tag with the VLAN ID. The **native VLAN** is sent untagged and defaults to VLAN 1. Limit VLANs with `switchport trunk allowed vlan 10,20`. Set the native VLAN on both ends with `switchport trunk native vlan 99`. A mismatch causes the `%CDP-4-NATIVE_VLAN_MISMATCH` warning. Trunk negotiation uses DTP: `dynamic auto` waits, `dynamic desirable` asks, `trunk` is permanent. Use `switchport nonegotiate` to stop DTP frames.\n\n**LACP and EtherChannel (2.1.c).** EtherChannel bundles up to 8 active links (LACP allows 16 with 8 in standby) into one logical port-channel. LACP is IEEE 802.3ad with channel-group modes `active` and `passive`; at least one side must be `active`. PAgP is Cisco proprietary with modes `desirable` and `auto`. Member ports must match on speed, duplex, access/trunk mode, allowed VLANs and native VLAN. Configure the port-channel and member interfaces with the same settings, and use `show etherchannel summary` to check flags such as P (bundled) and S (suspended).\n\n**SVI (2.1.d).** A switch virtual interface is a Layer 3 interface that represents a VLAN. Create it with `interface Vlan10`, assign the VLAN gateway IP, and run `ip routing` on a multilayer switch to route between VLANs. An SVI is up/up only when the VLAN exists, at least one port in that VLAN is up (or a trunk allows it), and the interface is not shut down. Router-on-a-stick is the other option: one router interface connects to a switch trunk and uses subinterfaces with `encapsulation dot1q <vlan>` and one gateway IP per VLAN.",
+    "diagram": "trunk-vlan",
+    "config": "! Multilayer switch SW1\nip routing\n! SVI for VLAN 10\ninterface Vlan10\n ip address 10.10.0.1 255.255.255.0\n no shutdown\n! Trunk to SW2\ninterface GigabitEthernet0/1\n switchport mode trunk\n switchport trunk native vlan 99\n switchport trunk allowed vlan 10,20,99\n! LACP EtherChannel to SW2\ninterface range GigabitEthernet0/2 - 3\n switchport mode trunk\n switchport trunk allowed vlan 10,20\n channel-group 1 mode active\ninterface Port-channel1\n switchport mode trunk\n! Routed port to the core\ninterface GigabitEthernet0/4\n no switchport\n ip address 10.0.0.1 255.255.255.252\n no shutdown\n! Router-on-a-stick option on R1\ninterface GigabitEthernet0/0.10\n encapsulation dot1q 10\n ip address 10.10.0.254 255.255.255.0",
+    "verify": "SW1# show ip interface brief\nInterface              IP-Address      OK? Method Status                Protocol\nGigabitEthernet0/1     unassigned      YES unset  up                    up\nGigabitEthernet0/4     10.0.0.1        YES manual up                    up\nPort-channel1          unassigned      YES unset  up                    up\nVlan10                 10.10.0.1       YES manual up                    up\n\nSW1# show interfaces trunk\nPort        Mode         Encapsulation  Status        Native vlan\nGi0/1       on           802.1q         trunking      99\nPo1         on           802.1q         trunking      1\n\nPort        Vlans allowed on trunk\nGi0/1       10,20,99\nPo1         10,20\n\nSW1# show etherchannel summary\nGroup  Port-channel  Protocol    Ports\n1      Po1(SU)         LACP        Gi0/2(P) Gi0/3(P)\n\nSW1# show vlan brief\nVLAN Name                             Status    Ports\n10   USERS                            active    Gi0/5\n20   VOICE                            active\n99   NATIVE                           active",
+    "commonFaults": [
+      {
+        "fault": "A trunk does not form between two switches.",
+        "fix": "Check `show interfaces trunk` and both configs. At least one end must be `trunk` or `desirable`; two `auto` ends do not form a trunk. Use `switchport mode trunk` to make it permanent."
+      },
+      {
+        "fault": "VLAN 20 traffic fails across a trunk while VLAN 10 works.",
+        "fix": "Compare `switchport trunk allowed vlan` on both ends. Add VLAN 20 to the allowed list on both switches."
+      },
+      {
+        "fault": "The SVI stays down/down.",
+        "fix": "Check that the VLAN exists in `show vlan brief`, that at least one port in the VLAN is up or a trunk allows it, and that the SVI is not shut down."
+      },
+      {
+        "fault": "An EtherChannel member shows flag S (suspended).",
+        "fix": "Make its speed, duplex, trunk/access mode, allowed VLANs and native VLAN match the port-channel and the other members."
+      },
+      {
+        "fault": "Hosts in two VLANs cannot ping each other on a multilayer switch.",
+        "fix": "Run `ip routing`, create an SVI for each VLAN with an IP address, and make sure each SVI is up/up."
+      }
+    ],
+    "remember": [
+      "Layer 2 ports use `switchport` and VLANs. Routed ports use `no switchport` and an IP address. SVIs route VLANs when `ip routing` is on.",
+      "Trunks: 802.1Q, native VLAN untagged (default 1), same native VLAN on both ends, check `show interfaces trunk`.",
+      "LACP modes active/passive; at least one active. Members must match; check flags in `show etherchannel summary`."
+    ],
+    "checkQuestions": [
+      {
+        "id": "cq-2.1-1",
+        "prompt": "Which command pair converts a switch port to a routed port with address 10.0.0.1/30?",
+        "options": [
+          { "id": "a", "text": "`no switchport`, then `ip address 10.0.0.1 255.255.255.252`" },
+          { "id": "b", "text": "`switchport mode trunk`, then `ip address 10.0.0.1 255.255.255.252`" },
+          { "id": "c", "text": "`switchport access vlan 10`, then `ip address 10.0.0.1 255.255.255.0`" },
+          { "id": "d", "text": "`interface Vlan10`, then `ip address 10.0.0.1 255.255.255.252`" }
+        ],
+        "answer": "a",
+        "explanation": "`no switchport` removes the port from Layer 2 switching and makes it a routed port. Then `ip address` gives it an IP address and `no shutdown` brings it up."
+      },
+      {
+        "id": "cq-2.1-2",
+        "prompt": "Two switches connect on trunks. SW1 allows VLANs 10 and 20; SW2 allows only VLAN 10. What happens to VLAN 20 traffic?",
+        "options": [
+          { "id": "a", "text": "It fails, because VLAN 20 is not allowed on SW2's trunk" },
+          { "id": "b", "text": "It passes, because the native VLAN carries all VLANs" },
+          { "id": "c", "text": "It is routed by the trunk automatically" },
+          { "id": "d", "text": "It passes but only as untagged traffic" }
+        ],
+        "answer": "a",
+        "explanation": "The allowed VLAN list limits which VLANs cross a trunk. VLAN 20 is not in SW2's allowed list, so SW2 drops it. Add VLAN 20 on both ends."
+      },
+      {
+        "id": "cq-2.1-3",
+        "prompt": "SW1 has `channel-group 1 mode passive` on Gi0/2. SW2 has `channel-group 1 mode passive` on its matching port. What is the result?",
+        "options": [
+          { "id": "a", "text": "No EtherChannel forms, because both sides are passive" },
+          { "id": "b", "text": "The EtherChannel forms with LACP" },
+          { "id": "c", "text": "The EtherChannel forms with PAgP" },
+          { "id": "d", "text": "The ports become routed ports" }
+        ],
+        "answer": "a",
+        "explanation": "LACP passive mode only answers negotiation. At least one side must be `active` to start it. Set one side (or both) to `channel-group 1 mode active`."
+      }
+    ],
+    "sourceRefs": [
+      "Cisco Catalyst 9200 Interface and Hardware Configuration Guide: https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9200/software/release/26-x/configuration_guide/int_hw/b_26x_int_and_hw_9200_cg/configuring_interface_characteristics.html",
+      "Cisco Catalyst 9300 VLAN Configuration Guide (trunks): https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/26-x/configuration_guide/vlan/b_26x_vlan_9300_cg/configuring_vlan_trunks.html",
+      "Cisco Catalyst 9300 Layer 2 Configuration Guide (EtherChannels): https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/26-x/configuration_guide/lyr2/b_26x_lyr2_9300_cg/configuring_etherchannels.html"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "lesson-2.2",
+    "topicId": "2.2",
+    "title": "Configure Layer 2 switch ports for edge hosts",
+    "examFocus": "The verb is **configure**. For each edge host type you must choose the port mode and features: access port for desktops, printers and IoT; voice VLAN for IP phones; trunk for access points and virtualized hosts that use several VLANs; PoE where the device needs power. You must also verify the port and PoE state.",
+    "explanation": "**Desktop, printer and IoT (2.2.a).** Use an access port in the correct VLAN: `switchport mode access`, `switchport access vlan 10`, plus `spanning-tree portfast` and `spanning-tree bpduguard enable`. Add port security when the policy needs it. Put unused ports in an unused VLAN or shut them down.\n\n**Access points (2.2.b).** A lightweight AP sends wireless client traffic to the switch in tagged VLANs. Connect it to a trunk port that allows the AP management VLAN and every wireless client VLAN, and supply PoE. If the AP serves only one VLAN, an access port is enough. A missing VLAN in the trunk allowed list lets clients join the management SSID but not the client SSID.\n\n**VoIP phone (2.2.c).** A Cisco IP phone and a PC can share one access port. Set the PC data VLAN with `switchport access vlan 10` and the voice VLAN with `switchport voice vlan 20`. The phone tags voice traffic and sends PC traffic untagged. CDP or LLDP-MED tells the phone about the voice VLAN. Trust the phone CoS with `mls qos trust cos` (or `trust device cisco-phone` on newer platforms).\n\n**Virtualized hosts (2.2.d).** A server that runs VMs in several VLANs needs a trunk port. The virtual switch tags each VM frame with its VLAN. A server with VMs in one VLAN can use an access port. After a VM moves to a new host, check the port group VLAN and the uplink trunk.\n\n**Network appliances (2.2.e).** Firewalls, routers and other appliances can connect to a routed port (`no switchport` plus IP), a trunk or an access port, depending on the design. Follow the documentation and describe the port with `description`.\n\n**PoE.** A PoE-capable port supplies power automatically (`power inline auto` is the usual default). 802.3af gives about 15.4 W, 802.3at (PoE+) about 30 W, and 802.3bt more. `power inline never` turns power off. Check `show power inline` for port state, class, watts used and the remaining budget.\n\n**Port security.** On an access port, `switchport port-security` limits the MAC addresses allowed. The default maximum is 1. Sticky learning saves the learned MAC in the config. Violation modes are `shutdown` (default, err-disabled), `restrict` (drop and log) and `protect` (drop silently).",
+    "config": "! PC on an access port\ninterface GigabitEthernet1/0/1\n description PC-Floor1\n switchport mode access\n switchport access vlan 10\n spanning-tree portfast\n spanning-tree bpduguard enable\n switchport port-security\n switchport port-security maximum 1\n switchport port-security mac-address sticky\n switchport port-security violation restrict\n! Cisco IP phone with a PC behind it\ninterface GigabitEthernet1/0/2\n switchport mode access\n switchport access vlan 10\n switchport voice vlan 20\n mls qos trust cos\n spanning-tree portfast\n! Access point that serves VLANs 10, 20 and management VLAN 99\ninterface GigabitEthernet1/0/3\n switchport mode trunk\n switchport trunk native vlan 99\n switchport trunk allowed vlan 10,20,99\n power inline auto\n! Virtualized server with VMs in VLANs 10, 20 and 30\ninterface GigabitEthernet1/0/4\n switchport mode trunk\n switchport trunk allowed vlan 10,20,30\n! IoT camera in VLAN 50 with MAC limit\ninterface GigabitEthernet1/0/8\n switchport mode access\n switchport access vlan 50\n switchport port-security\n switchport port-security mac-address sticky\n spanning-tree portfast\n spanning-tree bpduguard enable",
+    "verify": "SW1# show interfaces status\nPort      Name        Status       Vlan       Duplex  Speed Type\nGi1/0/1   PC-Floor1   connected    10         a-full  a-100 10/100/1000BaseTX\nGi1/0/2               connected    10         a-full  a-100 10/100/1000BaseTX\nGi1/0/3               connected    trunk      a-full  a-1000 10/100/1000BaseTX\nGi1/0/8               err-disabled 50         auto    auto  10/100/1000BaseTX\n\nSW1# show power inline\nInterface Admin  Oper       Power   Device              Class Max\nGi1/0/3   auto   on         15.4    AIR-AP1815I         4     30.0\nGi1/0/8   auto   off         0.0     n/a                 n/a    15.4\n\nSW1# show interfaces switchport\nName: Gi1/0/2\nSwitchport: Enabled\nAdministrative Mode: static access\nAccess Mode VLAN: 10 (USERS)\nVoice VLAN: 20 (VOICE)",
+    "commonFaults": [
+      {
+        "fault": "An AP does not power up on a switch port.",
+        "fix": "Check `show power inline`: the port must support PoE, must not be set to `power inline never`, and the switch budget must not be used up."
+      },
+      {
+        "fault": "The phone works, but the PC behind the phone has no network.",
+        "fix": "Check the access VLAN on the port and the phone's PC port. The access VLAN carries untagged PC traffic; the voice VLAN is only for tagged voice traffic."
+      },
+      {
+        "fault": "An AP clients can join the management SSID but not a client SSID in another VLAN.",
+        "fix": "Make the switch port a trunk and add the client VLAN to `switchport trunk allowed vlan`. Use the right native VLAN for the design."
+      },
+      {
+        "fault": "A port is err-disabled after a PC is replaced.",
+        "fix": "Check `show logging` and `show interfaces status`. BPDU guard or a port-security violation can err-disable the port. Remove the cause, then recover the port."
+      },
+      {
+        "fault": "A VM cannot reach the network after it moves to a new host.",
+        "fix": "Check the port group VLAN on the new host and the switch trunk allowed VLANs. Make sure the VLAN exists on the switch."
+      }
+    ],
+    "remember": [
+      "Edge hosts use access ports with PortFast and BPDU guard. Phones use `switchport voice vlan`; APs and multi-VLAN servers use trunks; PoE powers APs, phones and cameras.",
+      "Voice traffic is tagged in the voice VLAN and PC data is untagged in the access VLAN. Check `show interfaces switchport`.",
+      "PoE: 802.3af about 15.4 W, 802.3at about 30 W. Check `show power inline`. Port security default violation is shutdown (err-disabled)."
+    ],
+    "checkQuestions": [
+      {
+        "id": "cq-2.2-1",
+        "prompt": "Which two commands put a Cisco IP phone in VLAN 20 on an access port that also serves a PC in VLAN 10?",
+        "options": [
+          { "id": "a", "text": "`switchport access vlan 10` and `switchport voice vlan 20`" },
+          { "id": "b", "text": "`switchport mode trunk` and `switchport trunk native vlan 20`" },
+          { "id": "c", "text": "`switchport access vlan 20` and `switchport voice vlan 10`" },
+          { "id": "d", "text": "`switchport mode access` and `switchport trunk allowed vlan 20`" }
+        ],
+        "answer": "a",
+        "explanation": "The access VLAN carries untagged PC data. The voice VLAN tells the phone to tag voice traffic in VLAN 20. The port stays in access mode."
+      },
+      {
+        "id": "cq-2.2-2",
+        "prompt": "An AP is connected to an access port in VLAN 10. Wireless clients that should be in VLAN 20 cannot get an IP address. What is the best fix?",
+        "options": [
+          { "id": "a", "text": "Change the port to a trunk and allow VLANs 10 and 20" },
+          { "id": "b", "text": "Change the access VLAN to 20" },
+          { "id": "c", "text": "Add `switchport voice vlan 20`" },
+          { "id": "d", "text": "Set the port to `power inline never`" }
+        ],
+        "answer": "a",
+        "explanation": "An access port carries only one VLAN. An AP that serves multiple VLANs needs a trunk port with every needed VLAN (management and clients) in the allowed list."
+      },
+      {
+        "id": "cq-2.2-3",
+        "prompt": "A port set to `switchport port-security` with the default violation mode receives a frame from an unknown MAC address. What happens?",
+        "options": [
+          { "id": "a", "text": "The port goes to err-disabled state and logs a message" },
+          { "id": "b", "text": "The frame is dropped silently" },
+          { "id": "c", "text": "The frame is forwarded but logged" },
+          { "id": "d", "text": "The switch adds the MAC address to the secure list" }
+        ],
+        "answer": "a",
+        "explanation": "The default violation mode is shutdown: the switch err-disables the port and sends a log message. `restrict` drops and logs; `protect` drops silently."
+      }
+    ],
+    "sourceRefs": [
+      "Cisco Catalyst 9300 VLAN Configuration Guide: https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/26-x/configuration_guide/vlan/b_26x_vlan_9300_cg/configuring_vlans.html",
+      "Cisco Catalyst 9300 VLAN Configuration Guide (Voice VLANs): https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/26-x/configuration_guide/vlan/b_26x_vlan_9300_cg/configuring_voice_vlans.html",
+      "Cisco Catalyst 9300 Interface and Hardware Guide (PoE): https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/26-x/configuration_guide/int_hw/b_26x_int_and_hw_9300_cg/configuring_poe.html"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "lesson-2.3",
+    "topicId": "2.3",
+    "title": "Validate network documentation with CDP and LLDP",
+    "examFocus": "The verb is **validate**. You use neighbor discovery output to check the documented topology: which device is on each port, its platform, management address and VLAN settings. You must also know how to turn CDP and LLDP on or off globally and per interface.",
+    "explanation": "**CDP (Cisco Discovery Protocol)** is a Cisco proprietary Layer 2 protocol. It is enabled by default on Cisco routers and switches. CDP sends advertisements every 60 seconds and keeps a neighbor for 180 seconds (holdtime). It discovers only directly connected Cisco devices. `show cdp neighbors` gives a short table: device ID, local interface, holdtime, capability, platform and remote port. `show cdp neighbors detail` adds the neighbor's IP address, IOS version, native VLAN and duplex.\n\n**LLDP (IEEE 802.1AB)** is a vendor-neutral Layer 2 discovery protocol. On Cisco IOS and IOS XE switches it is disabled by default. Enable it globally with `lldp run`. Each interface then sends and receives LLDP packets (`lldp transmit`, `lldp receive`). The default timer is 30 seconds and the holdtime multiplier is 4 (120 seconds). `show lldp neighbors` and `show lldp neighbors detail` show the neighbor system name, capabilities, port IDs and management address.\n\n**How to validate the documentation.**\n1. Pick a link from the diagram, for example SW1 Gi1/0/1 to SW2 Gi0/1.\n2. On SW1 run `show cdp neighbors detail` (or `show lldp neighbors detail`).\n3. Compare the neighbor device ID, remote port, platform and management IP with the diagram.\n4. Check the trunk settings in the detail output: native VLAN and allowed VLANs. A `%CDP-4-NATIVE_VLAN_MISMATCH` warning shows a mismatch.\n5. If the output differs from the diagram, check the physical cabling and the running configuration. Then fix the link or update the diagram.\n\n**Security.** CDP and LLDP reveal device model, software version and management address. On untrusted edge ports, disable them with `no cdp enable`, `no lldp transmit` and `no lldp receive` when policy requires it. CDP also sends the native VLAN and can report a native VLAN mismatch across a trunk, which is useful when you validate trunks.",
+    "config": "! Turn LLDP on for the whole switch\nlldp run\n! Optional: change CDP timers\ncdp timer 60\ncdp holdtime 180\n! Disable discovery on an untrusted edge port\ninterface GigabitEthernet1/0/10\n switchport mode access\n switchport access vlan 99\n no cdp enable\n no lldp transmit\n no lldp receive\n! Describe the uplink so the docs and config agree\ninterface GigabitEthernet0/1\n description Uplink to SW2 Gi0/1\n switchport mode trunk\n switchport trunk native vlan 99",
+    "verify": "SW1# show cdp neighbors\nCapability Codes: R - Router, S - Switch, I - IGMP, r - Repeater\n\nDevice ID    Local Intrfce   Holdtme  Capability  Platform   Port ID\nSW2          Gig 0/1          175   S           C9300-24T  Gig 0/1\nR1           Gig 0/2          162   R           C8300-1N1S  Gig 0/0/0\n\nSW1# show cdp neighbors detail\nDevice ID: SW2\nEntry address(es):\n  IP address: 10.0.0.2\nPlatform: cisco C9300-24T, Capabilities: Switch\nInterface: GigabitEthernet0/1, Port ID (outgoing port): GigabitEthernet0/1\nHoldtime : 175 sec\nNative VLAN mismatch discovered on GigabitEthernet0/1 (99), with SW2 GigabitEthernet0/1 (1).\n\nSW1# show lldp neighbors\nDevice ID           Local Intf     Hold-time  Cap Time  Port ID\nEdge-Router         Gi0/3          120        R          ge-0/0/0",
+    "commonFaults": [
+      {
+        "fault": "`show lldp neighbors` shows nothing, but CDP works.",
+        "fix": "LLDP is disabled by default on Cisco switches. Run `lldp run` in global configuration."
+      },
+      {
+        "fault": "A non-Cisco device does not appear in `show cdp neighbors`.",
+        "fix": "CDP only discovers Cisco devices. Enable LLDP on the Cisco switch (`lldp run`) and on the non-Cisco device, then use `show lldp neighbors`."
+      },
+      {
+        "fault": "The neighbor in CDP output does not match the diagram.",
+        "fix": "Check the physical cable on the local and remote port, and compare with the running configuration. Update the diagram or move the cable to match the design."
+      },
+      {
+        "fault": "CDP logs `%CDP-4-NATIVE_VLAN_MISMATCH` on a trunk.",
+        "fix": "Set the same native VLAN on both trunk ends with `switchport trunk native vlan <id>`."
+      },
+      {
+        "fault": "Discovery data is visible on an untrusted user port.",
+        "fix": "Disable CDP and LLDP on that interface with `no cdp enable`, `no lldp transmit` and `no lldp receive`."
+      }
+    ],
+    "remember": [
+      "CDP is Cisco proprietary, Layer 2 and on by default. LLDP is IEEE 802.1AB, vendor-neutral and needs `lldp run`.",
+      "`show cdp neighbors detail` and `show lldp neighbors detail` give the device ID, platform, management IP, remote port and native VLAN for validation.",
+      "CDP and LLDP discover only directly connected neighbors. On untrusted edge ports, disable them if policy requires it."
+    ],
+    "checkQuestions": [
+      {
+        "id": "cq-2.3-1",
+        "prompt": "You must confirm that SW1 Gi1/0/1 connects to SW2 Gi0/1. Which output confirms it?",
+        "options": [
+          { "id": "a", "text": "`show cdp neighbors detail` on SW1, which shows Device ID SW2 and Port ID Gi0/1 on Gi1/0/1" },
+          { "id": "b", "text": "`show vlan brief` on SW1" },
+          { "id": "c", "text": "`show ip route` on SW2" },
+          { "id": "d", "text": "`show mac address-table` on SW2" }
+        ],
+        "answer": "a",
+        "explanation": "CDP detail shows the neighbor device ID and the remote port ID for each local interface. That matches the documented link directly."
+      },
+      {
+        "id": "cq-2.3-2",
+        "prompt": "A Cisco switch must discover a directly connected Juniper router. Which configuration on the Cisco switch is needed?",
+        "options": [
+          { "id": "a", "text": "`lldp run` in global configuration" },
+          { "id": "b", "text": "`cdp run` in global configuration" },
+          { "id": "c", "text": "`no cdp run` only" },
+          { "id": "d", "text": "`switchport mode trunk` on the uplink" }
+        ],
+        "answer": "a",
+        "explanation": "CDP only discovers Cisco devices. LLDP is vendor-neutral but disabled by default on Cisco IOS and IOS XE switches. Enable it with `lldp run`. The Juniper router must also run LLDP."
+      },
+      {
+        "id": "cq-2.3-3",
+        "prompt": "Which two commands disable neighbor discovery on an untrusted edge port?",
+        "options": [
+          { "id": "a", "text": "`no cdp enable` and `no lldp transmit`" },
+          { "id": "b", "text": "`no cdp run` and `lldp run`" },
+          { "id": "c", "text": "`switchport mode access` and `spanning-tree portfast`" },
+          { "id": "d", "text": "`no switchport` and `ip address`" }
+        ],
+        "answer": "a",
+        "explanation": "`no cdp enable` stops CDP on the interface. `no lldp transmit` stops LLDP advertisements on it. Use `no lldp receive` too if the port must not accept LLDP from hosts."
+      }
+    ],
+    "sourceRefs": [
+      "Cisco CDP, LLDP, MAC, and UDLD Configuration Guide: https://www.cisco.com/c/en/us/td/docs/switches/lan/c9000/lyr2-fwd/cdp-lldp-mac-udld/cdp-lldp-mac-udld-configuration-guide/c-configure-cdp.html",
+      "Cisco CDP, LLDP, MAC, and UDLD Configuration Guide (LLDP): https://www.cisco.com/c/en/us/td/docs/switches/lan/c9000/lyr2-fwd/cdp-lldp-mac-udld/cdp-lldp-mac-udld-configuration-guide/c-configure-lldp.html"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "lesson-2.4",
+    "topicId": "2.4",
+    "title": "Troubleshoot Layer 2 and Layer 3 connectivity",
+    "examFocus": "The verb is **troubleshoot**. You read `show` output, syslog messages, ping and extended ping results, traceroute output and packet capture output to find where connectivity fails. Work from the bottom layer up and check both directions of the path.",
+    "explanation": "**Start with the interface.** `show ip interface brief` shows the IP address, status and protocol for each interface. `up/up` means the link works. `up/down` means Layer 1 is up but the Layer 2 protocol fails. `down/down` means no link. `administratively down` means `shutdown` is configured. `show interfaces Gi0/1` shows errors, CRC, collisions, late collisions, duplex and speed. `show interfaces status` shows connected, notconnect or err-disabled, the VLAN, duplex and speed.\n\n**Check Layer 2 switching.** `show vlan brief` lists VLANs and access ports. `show interfaces trunk` shows trunk mode, native VLAN, allowed and active VLANs. A VLAN that is not allowed on the trunk, or a native VLAN mismatch, breaks one VLAN while others work. `show mac address-table` shows where a MAC address was learned and its VLAN. When the same MAC flips between ports, the log shows `%SW_MATM-4-MACFLAP_NOTIF`: suspect a loop, a miswired cable or a duplicated MAC. Many broadcast counters and high CPU point to a broadcast storm or loop. Check STP and edge port protection.\n\n**Check Layer 3 routing.** `show ip route` shows the routing table. If a host can ping its gateway but not a remote subnet, the router may have no route to that subnet or no default route. A missing return route breaks the reply too. Check ACLs and PBR if routes look correct.\n\n**ping and extended ping.** `ping <address>` sends ICMP echo requests. On a router, the source is normally the exit interface. An extended ping lets you choose the source IP or interface, repeat count, packet size, timeout and DF bit: `ping 10.0.0.20 source 10.0.0.1` or `ping` and answer the prompt. Use the source that matches the real traffic, for example the LAN interface when you test from a subnet.\n\n**traceroute.** `traceroute <address>` finds the hop-by-hop path. It sends probes with TTL 1, then 2, then 3, and so on. Each router on the path returns ICMP Time Exceeded. A list of `*` after a hop means a device did not answer or the packet is filtered. `!H` means the destination host is unreachable. The last responding hop is often where the route or filter breaks.\n\n**Syslog and packet capture.** `show logging` shows local log messages: interface up/down, BPDU guard blocks, MAC flaps and similar events. A capture then shows the actual packets. Use SPAN to mirror a port or VLAN to an analyzer port, or use IOS XE Embedded Packet Capture (EPC) on a router. Common capture clues: repeated ARP requests with no reply (host down, wrong VLAN or blocked ARP); TCP SYN with no SYN-ACK (server down, firewall/ACL, or no return route); DHCP Discover with no Offer (DHCP relay/server or VLAN problem).",
+    "config": "! SPAN on a switch: mirror Gi0/1 to the analyzer port Gi0/24\nmonitor session 1 source interface GigabitEthernet0/1 both\nmonitor session 1 destination interface GigabitEthernet0/24\n! Confirm the session\nshow monitor session 1\n! Embedded Packet Capture on a router (IOS XE)\nmonitor capture CAP interface GigabitEthernet0/0 both\nmonitor capture CAP match ipv4 protocol tcp any any\nmonitor capture CAP start\nmonitor capture CAP stop\nshow monitor capture CAP buffer brief\nmonitor capture CAP export flash:capture.pcap",
+    "verify": "R1# ping 10.0.0.20 source 10.0.0.1\nType escape sequence to abort.\nSending 5, 100-byte ICMP Echos to 10.0.0.20, timeout is 2 seconds:\nPacket sent with a source address of 10.0.0.1\n!!!!!\nSuccess rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms\n\nR1# traceroute 10.3.0.5\nTracing the route to 10.3.0.5\n1 10.0.0.2 1 msec 1 msec 1 msec\n2 10.1.0.2 2 msec 2 msec *\n3 * * *\n\nR1# show ip interface brief\nInterface              IP-Address      OK? Method Status                Protocol\nGigabitEthernet0/0     10.0.0.1        YES manual up                    up\nGigabitEthernet0/1     10.1.0.1        YES manual up                    up\nVlan20                 unassigned      YES unset  administratively down down\n\nSW1# show logging | include MACFLAP\n%SW_MATM-4-MACFLAP_NOTIF: Host 0050.56aa.bb01 in vlan 10 is flapping between port Gi0/1 and port Gi0/2",
+    "commonFaults": [
+      {
+        "fault": "A VLAN fails across a trunk while other VLANs work.",
+        "fix": "Check `show interfaces trunk` on both ends. Add the missing VLAN to `switchport trunk allowed vlan`, or fix a native VLAN mismatch."
+      },
+      {
+        "fault": "A host pings its gateway but not a remote host.",
+        "fix": "Check `show ip route` on the router for a route to the remote subnet and a return route. Add a static route or default route, or advertise the subnet."
+      },
+      {
+        "fault": "The log shows `%SW_MATM-4-MACFLAP_NOTIF` and users report slowness.",
+        "fix": "Find the loop or miswired link. Check STP topology and port states, disable rogue ports, and enable BPDU guard on edge ports."
+      },
+      {
+        "fault": "A ping from a router fails, but the host is reachable from its own subnet.",
+        "fix": "Use an extended ping with the correct source interface or IP. The router may be using the wrong exit interface address as the source."
+      },
+      {
+        "fault": "An interface shows up/down.",
+        "fix": "Layer 1 is up, so check Layer 2 settings: encapsulation mismatch, keepalive, clocking on serial links, or a speed/duplex mismatch on some platforms."
+      }
+    ],
+    "remember": [
+      "Check from Layer 1 up: interface status and errors, VLAN/trunk/MAC table, then routing and ACLs. Check the return path too.",
+      "Extended ping picks the source. Traceroute shows the path hop by hop; `*` means no reply, `!H` means host unreachable.",
+      "MAC flap logs and rising broadcast counters point to a loop. SPAN or EPC captures show the real packets."
+    ],
+    "checkQuestions": [
+      {
+        "id": "cq-2.4-1",
+        "prompt": "Host A can ping its gateway but cannot reach a server on a remote subnet. The router has a route to that subnet. What should you check next?",
+        "options": [
+          { "id": "a", "text": "The return route from the server subnet back to Host A's subnet" },
+          { "id": "b", "text": "The MAC address of Host A" },
+          { "id": "c", "text": "The PoE budget on the switch" },
+          { "id": "d", "text": "The HSRP priority on the router" }
+        ],
+        "answer": "a",
+        "explanation": "The forward path has a route, so check the reply path. If the remote router has no route back to Host A's subnet, the server's reply never arrives."
+      },
+      {
+        "id": "cq-2.4-2",
+        "prompt": "A traceroute shows hops 1 and 2, then `* * *` for every later hop. What does this suggest?",
+        "options": [
+          { "id": "a", "text": "The path breaks or is filtered after hop 2" },
+          { "id": "b", "text": "The destination answered but with a high delay" },
+          { "id": "c", "text": "The source interface is down" },
+          { "id": "d", "text": "The first hop is a loop" }
+        ],
+        "answer": "a",
+        "explanation": "A run of `*` after a responding hop means no ICMP Time Exceeded reply for later probes: a routing break, a filter or a missing return path after hop 2."
+      },
+      {
+        "id": "cq-2.4-3",
+        "prompt": "Why use `ping 10.0.0.20 source 10.0.0.1` instead of a plain ping from a router?",
+        "options": [
+          { "id": "a", "text": "To test the path with 10.0.0.1 as the source address, as the real host traffic would use" },
+          { "id": "b", "text": "To make the ping bypass routing" },
+          { "id": "c", "text": "To send a broadcast ping" },
+          { "id": "d", "text": "To disable ICMP on the router" }
+        ],
+        "answer": "a",
+        "explanation": "A plain ping uses the exit interface address as the source. Setting the source to the LAN address tests the path as if the ping came from that subnet, including return routing and filters for that address."
+      }
+    ],
+    "sourceRefs": [
+      "Cisco Troubleshooting Tools: https://www.cisco.com/en/US/docs/internetworking/troubleshooting/guide/tr1902.html",
+      "Cisco Understand the Extended Ping and Extended Traceroute Commands: https://www.cisco.com/c/en/us/support/docs/ip/routing-information-protocol-rip/13730-ext-ping-trace.html",
+      "Cisco Understand Ping and Traceroute Commands: https://www.cisco.com/c/en/us/support/docs/ios-nx-os-software/ios-software-releases-121-mainline/12778-ping-traceroute.html",
+      "Cisco IOS XE Embedded Packet Capture Overview: https://www.cisco.com/c/en/us/td/docs/routers/ios-xe/network-services/network-services/m_nm-packet-capture-xe.html"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "lesson-2.5",
+    "topicId": "2.5",
+    "title": "Rapid PVST+",
+    "examFocus": "The exam asks you to interpret and configure Rapid PVST+: root bridge, root port and port names (2.5.a), port states and roles (2.5.b), PortFast (2.5.c), and root guard, loop guard and BPDU guard (2.5.d). Read `show spanning-tree` output and know which guard blocks or err-disables a port.",
+    "explanation": "**Rapid PVST+** is Cisco's per-VLAN Rapid Spanning Tree Protocol, based on IEEE 802.1w. Each VLAN runs its own instance, so each VLAN has its own root bridge. It is the default STP mode on Catalyst switches (`spanning-tree mode rapid-pvst`). RSTP converges with a proposal/agreement handshake instead of timers.\n\n**Root bridge and port names (2.5.a).** The bridge ID is a 2-byte priority plus the 12-bit extended system ID (the VLAN ID) plus the 6-byte MAC address. The default priority is 32768; priorities must be multiples of 4096. For VLAN 10 the value shows 32778. The lowest bridge ID becomes the **root bridge**. Use `spanning-tree vlan 10 root primary` (or `priority 4096`) to choose it. The **root port** is the port on a non-root switch with the lowest root path cost. Ties go to the lowest sender bridge ID, then the lowest sender port ID (port priority, default 128, plus the port number, for example 128.1).\n\n**Port states and roles (2.5.b).** RSTP has three states: **Discarding**, **Learning** and **Forwarding**. The roles are **Root** (towards the root bridge), **Designated** (forwards on a segment and sends BPDUs; all active ports on the root bridge are designated), **Alternate** (backup path to the root, discarding) and **Backup** (backup for a designated port, rare). Default costs: 10 Gbps = 2, 1 Gbps = 4, 100 Mbps = 19, 10 Mbps = 100.\n\n**PortFast (2.5.c).** `spanning-tree portfast` (or `spanning-tree portfast edge` on newer IOS) lets an access port connected to an end host move directly to Forwarding and skip the listening and learning states. Use it only on edge ports. `spanning-tree portfast default` enables it on all non-trunking ports. A PortFast port should never receive a BPDU.\n\n**Guards (2.5.d).**\n- **BPDU guard** (`spanning-tree bpduguard enable`, or global `spanning-tree portfast bpduguard default`): if a BPDU arrives on a PortFast port, the port is put into **err-disabled** state. Recover with `shutdown`/`no shutdown` or `errdisable recovery cause bpduguard`.\n- **Root guard** (`spanning-tree guard root`): use it on a port that faces a downstream switch. If a superior BPDU arrives, the port goes to **root-inconsistent** state (blocked) until the superior BPDU stops. It protects the current root bridge position and does not err-disable the port.\n- **Loop guard** (`spanning-tree guard loop`): use it on non-designated ports. If BPDUs stop arriving on a port that should receive them (for example, a unidirectional link), the port goes to **loop-inconsistent** state (blocked) to prevent a loop.\n\nCheck these states with `show spanning-tree inconsistentports`.",
+    "diagram": "stp-port-roles",
+    "config": "! Rapid PVST+ is the default mode on Catalyst switches\nspanning-tree mode rapid-pvst\n! Make SW1 the root bridge for VLAN 10 and the backup root for VLAN 20\nspanning-tree vlan 10 root primary\nspanning-tree vlan 20 root secondary\n! Manual priority (multiple of 4096) on SW2\nspanning-tree vlan 10 priority 8192\n! Edge ports: PortFast and BPDU guard\ninterface range GigabitEthernet1/0/1 - 20\n spanning-tree portfast\n spanning-tree bpduguard enable\n! Uplink to a downstream switch: root guard\ninterface GigabitEthernet0/10\n switchport mode trunk\n spanning-tree guard root\n! Non-designated port protection: loop guard\ninterface GigabitEthernet0/11\n spanning-tree guard loop\n! Optional: recover BPDU guard err-disabled ports after 30 minutes\nerrdisable recovery cause bpduguard\nerrdisable recovery interval 30",
+    "verify": "SW2# show spanning-tree vlan 10\nVLAN0010\nSpanning tree enabled protocol rstp\nRoot ID    Priority    32778\n           Address     000c.29aa.bb01\n           Cost        4\n           Port        1 (GigabitEthernet0/1)\n           Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec\n\nBridge ID  Priority    32778 (priority 32768 sys-id-ext 10)\n           Address     000c.29aa.bb02\n\nInterface           Role Sts Cost      Prio.Nbr Type\nGi0/1               Root FWD 4         128.1    P2p\nGi0/2               Desg FWD 4         128.2    P2p\nGi0/3               Altn BLK 4         128.3    P2p\n\nSW2# show spanning-tree inconsistentports\nName                 Interface            Inconsistency\nVLAN0010             GigabitEthernet0/10  Root Inconsistent\n\nSW2# show spanning-tree summary\nSwitch is in rapid-pvst mode\nRoot bridge for: none\nNumber of ports in blocking state: 1",
+    "commonFaults": [
+      {
+        "fault": "A new switch becomes root bridge and changes the topology.",
+        "fix": "Give the intended core switch the lowest priority (`spanning-tree vlan 10 root primary`) and enable root guard on ports that face downstream switches."
+      },
+      {
+        "fault": "An access port with PortFast goes into err-disabled state.",
+        "fix": "BPDU guard received a BPDU on the PortFast port. Remove the unauthorized switch or loop, then recover the port with `shutdown`/`no shutdown` or `errdisable recovery cause bpduguard`."
+      },
+      {
+        "fault": "A port shows role Altn and state BLK (discarding).",
+        "fix": "This is normal for an alternate port: it is a backup path to the root and does not forward. No action is needed unless the traffic path is not what you planned."
+      },
+      {
+        "fault": "A port blocked by root guard does not forward until you clear it.",
+        "fix": "Root guard clears itself when the superior BPDU stops. Find the downstream switch that is sending superior BPDUs and fix its priority or connection."
+      },
+      {
+        "fault": "A unidirectional link creates a loop even with STP.",
+        "fix": "Enable loop guard on non-designated ports with `spanning-tree guard loop`. The port goes to loop-inconsistent state if BPDUs stop."
+      }
+    ],
+    "remember": [
+      "Rapid PVST+ is per-VLAN RSTP. Lowest bridge ID is root (priority default 32768, multiple of 4096, then MAC). RSTP states: Discarding, Learning, Forwarding; roles: Root, Designated, Alternate, Backup.",
+      "Root port: lowest root path cost, then lowest sender bridge ID, then lowest port ID (default priority 128 + port number). PortFast goes straight to Forwarding on edge ports.",
+      "BPDU guard err-disables a PortFast port that receives a BPDU. Root guard blocks (root-inconsistent) a superior BPDU from a downstream switch. Loop guard blocks (loop-inconsistent) a port when BPDUs stop."
+    ],
+    "checkQuestions": [
+      {
+        "id": "cq-2.5-1",
+        "prompt": "SW2 and SW3 both send BPDUs to SW1 on VLAN 10 with the same root path cost. Which value decides SW1's root port when the sender bridge IDs also tie?",
+        "options": [
+          { "id": "a", "text": "The lowest sender port ID" },
+          { "id": "b", "text": "The highest sender port ID" },
+          { "id": "c", "text": "The highest MAC address of SW1" },
+          { "id": "d", "text": "The default VLAN of the trunk" }
+        ],
+        "answer": "a",
+        "explanation": "STP breaks root port ties by lowest root path cost, then lowest sender bridge ID, then lowest sender port ID (port priority plus port number)."
+      },
+      {
+        "id": "cq-2.5-2",
+        "prompt": "A port facing a downstream switch receives a superior BPDU. Which feature blocks the port in root-inconsistent state and keeps the current root bridge?",
+        "options": [
+          { "id": "a", "text": "Root guard" },
+          { "id": "b", "text": "BPDU guard" },
+          { "id": "c", "text": "Loop guard" },
+          { "id": "d", "text": "PortFast" }
+        ],
+        "answer": "a",
+        "explanation": "Root guard puts the port into root-inconsistent state when it receives a superior BPDU, so a downstream switch cannot become root. BPDU guard err-disables a PortFast port; loop guard handles missing BPDUs."
+      },
+      {
+        "id": "cq-2.5-3",
+        "prompt": "A switch port shows `Gi0/1 Root FWD` in `show spanning-tree vlan 10`. What does this line tell you?",
+        "options": [
+          { "id": "a", "text": "Gi0/1 is the root port on this switch and is forwarding traffic" },
+          { "id": "b", "text": "Gi0/1 connects to the root bridge's own root port" },
+          { "id": "c", "text": "Gi0/1 is a designated port and this switch is the root bridge" },
+          { "id": "d", "text": "Gi0/1 is blocked as an alternate port" }
+        ],
+        "answer": "a",
+        "explanation": "Role Root means the port is the switch's root port (best path to the root bridge). State FWD means Forwarding. A root bridge has no root port; all its active ports are designated."
+      }
+    ],
+    "sourceRefs": [
+      "Cisco IOS XE STP Configuration Guide: https://www.cisco.com/c/en/us/td/docs/switches/lan/c9000/lyr2-fwd/stp/stp-configuration-guide/m-stp.html",
+      "Cisco Understand Spanning Tree PortFast and BPDU Guard: https://www.cisco.com/c/en/us/support/docs/lan-switching/spanning-tree-protocol/10586-65.html",
+      "Cisco Catalyst 9300 Layer 2 Configuration Guide, Optional Spanning-Tree Features: https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/26-x/configuration_guide/lyr2/b_26x_lyr2_9300_cg/configuring_optional_spanning_tree_features.html"
+    ],
+    "reviewed": false
+  }
+]

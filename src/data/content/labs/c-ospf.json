@@ -1,0 +1,129 @@
+[
+  {
+    "id": "c-ospf",
+    "topicId": "3.3",
+    "title": "Single-area OSPF with DR and BDR",
+    "type": "configure",
+    "difficulty": 2,
+    "summary": "Configure OSPF area 0 on three routers, set R1 as DR, and set R2 as BDR.",
+    "objective": "R1 (10.0.0.1/24), R2 (10.0.0.2/24), and R3 (10.0.0.3/24) share one LAN segment through SW1.\n\nConfigure single-area OSPF on all three routers:\n1. Use process ID 1 and advertise 10.0.0.0/24 in area 0 on R1, R2, and R3.\n2. Set the R1 router ID to 1.1.1.1 and the OSPF priority on R1 Gi0/0 to 200 so R1 becomes DR.\n3. Set the OSPF priority on R2 Gi0/0 to 100 so R2 becomes BDR.\n\nUse show ip ospf neighbor to check the neighbor states (R1 should be DR, R2 BDR, R3 DROTHER).",
+    "devices": [
+      {
+        "name": "R1",
+        "kind": "router",
+        "interfaces": [
+          "Gi0/0"
+        ]
+      },
+      {
+        "name": "R2",
+        "kind": "router",
+        "interfaces": [
+          "Gi0/0"
+        ]
+      },
+      {
+        "name": "R3",
+        "kind": "router",
+        "interfaces": [
+          "Gi0/0"
+        ]
+      },
+      {
+        "name": "SW1",
+        "kind": "switch",
+        "interfaces": [
+          "Gi0/1",
+          "Gi0/2",
+          "Gi0/3"
+        ]
+      }
+    ],
+    "links": [
+      [
+        "R1:Gi0/0",
+        "SW1:Gi0/1"
+      ],
+      [
+        "R2:Gi0/0",
+        "SW1:Gi0/2"
+      ],
+      [
+        "R3:Gi0/0",
+        "SW1:Gi0/3"
+      ]
+    ],
+    "startingConfigs": {
+      "R1": "hostname R1\ninterface Gi0/0\n ip address 10.0.0.1 255.255.255.0",
+      "R2": "hostname R2\ninterface Gi0/0\n ip address 10.0.0.2 255.255.255.0",
+      "R3": "hostname R3\ninterface Gi0/0\n ip address 10.0.0.3 255.255.255.0",
+      "SW1": "hostname SW1"
+    },
+    "solutionConfigs": {
+      "R1": "router ospf 1\n router-id 1.1.1.1\n network 10.0.0.0 0.0.0.255 area 0\ninterface Gi0/0\n ip ospf priority 200",
+      "R2": "router ospf 1\n network 10.0.0.0 0.0.0.255 area 0\ninterface Gi0/0\n ip ospf priority 100",
+      "R3": "router ospf 1\n network 10.0.0.0 0.0.0.255 area 0"
+    },
+    "expectedEndState": [
+      {
+        "device": "R1",
+        "type": "ospf-network",
+        "network": "10.0.0.0",
+        "wildcard": "0.0.0.255",
+        "area": 0
+      },
+      {
+        "device": "R2",
+        "type": "ospf-network",
+        "network": "10.0.0.0",
+        "wildcard": "0.0.0.255",
+        "area": 0
+      },
+      {
+        "device": "R3",
+        "type": "ospf-network",
+        "network": "10.0.0.0",
+        "wildcard": "0.0.0.255",
+        "area": 0
+      },
+      {
+        "device": "R1",
+        "type": "ospf-router-id",
+        "routerId": "1.1.1.1"
+      },
+      {
+        "device": "R1",
+        "type": "ospf-interface-priority",
+        "interface": "Gi0/0",
+        "priority": 200
+      },
+      {
+        "device": "R2",
+        "type": "ospf-interface-priority",
+        "interface": "Gi0/0",
+        "priority": 100
+      },
+      {
+        "device": "R1",
+        "type": "ospf-neighbor",
+        "neighbor": "R2"
+      },
+      {
+        "device": "R1",
+        "type": "ospf-neighbor",
+        "neighbor": "R3"
+      },
+      {
+        "device": "R2",
+        "type": "ospf-neighbor",
+        "neighbor": "R1"
+      }
+    ],
+    "hints": [
+      "Start OSPF with router ospf 1. The network command uses a wildcard mask, not a subnet mask.",
+      "Under router ospf 1: router-id 1.1.1.1 and network 10.0.0.0 0.0.0.255 area 0. The priority goes under the interface: ip ospf priority 200.",
+      "On R1:\nrouter ospf 1\n router-id 1.1.1.1\n network 10.0.0.0 0.0.0.255 area 0\nexit\ninterface Gi0/0\n ip ospf priority 200\nexit\nOn R2:\nrouter ospf 1\n network 10.0.0.0 0.0.0.255 area 0\nexit\ninterface Gi0/0\n ip ospf priority 100\nexit\nOn R3:\nrouter ospf 1\n network 10.0.0.0 0.0.0.255 area 0\nexit"
+    ],
+    "reviewed": false
+  }
+]

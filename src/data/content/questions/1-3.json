@@ -1,0 +1,343 @@
+[
+  {
+    "id": "q-1.3-01",
+    "topicId": "1.3",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "A host has the address 192.168.10.70/26. Which subnet does it belong to?",
+    "options": [
+      { "id": "a", "text": "192.168.10.0/24" },
+      { "id": "b", "text": "192.168.10.64/26" },
+      { "id": "c", "text": "192.168.10.96/27" },
+      { "id": "d", "text": "192.168.10.128/25" }
+    ],
+    "answer": "b",
+    "explanation": "A /26 has a block size of 64 addresses: 0, 64, 128, 192. The address .70 falls in the block from .64 to .127, so the subnet is 192.168.10.64/26.",
+    "whyWrong": {
+      "a": "A /24 has a block size of 256 and does not match the /26 mask.",
+      "c": "The .96/27 block covers .96 to .127; .70 is below it.",
+      "d": "The .128/25 block starts at .128; .70 is below it."
+    },
+    "tags": ["subnetting", "calculation"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.3-02",
+    "topicId": "1.3",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "How many usable host addresses are in a /27 IPv4 subnet?",
+    "options": [
+      { "id": "a", "text": "30" },
+      { "id": "b", "text": "32" },
+      { "id": "c", "text": "62" },
+      { "id": "d", "text": "14" }
+    ],
+    "answer": "a",
+    "explanation": "A /27 leaves 5 host bits (32 - 27 = 5). That gives 2^5 = 32 addresses. Subtract the network and broadcast addresses: 32 - 2 = 30 usable hosts.",
+    "whyWrong": {
+      "b": "32 is the total number of addresses in the block before removing the network and broadcast addresses.",
+      "c": "62 usable hosts belongs to a /26 (64 - 2).",
+      "d": "14 usable hosts belongs to a /28 (16 - 2)."
+    },
+    "tags": ["subnetting", "calculation"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.3-03",
+    "topicId": "1.3",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "A Windows PC shows this configuration. The user cannot reach any other device. What is the most likely cause?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified ipconfig output",
+      "content": "C:\\> ipconfig /all\n\n   Description . . . . . . . . . . . : Intel(R) Ethernet Connection\n   Physical Address. . . . . . . . . : 00-0C-29-1A-2B-3C\n   DHCP Enabled. . . . . . . . . . . : Yes\n   Autoconfiguration Enabled . . . . . : Yes\n   Link-local IPv6 Address . . . . . : fe80::a1b2:c3ff:fe45:6789%12(Preferred)\n   Autoconfiguration IPv4 Address. . : 169.254.12.7(Preferred)\n   Subnet Mask . . . . . . . . . . . : 255.255.0.0\n   Default Gateway . . . . . . . . . :\n   DHCP Server . . . . . . . . . . . :"
+    },
+    "options": [
+      { "id": "a", "text": "The PC did not get a reply from a DHCP server, so it assigned itself an APIPA address" },
+      { "id": "b", "text": "The PC has a duplicate IP address" },
+      { "id": "c", "text": "The PC has the wrong DNS server" },
+      { "id": "d", "text": "The PC's NIC is administratively disabled" }
+    ],
+    "answer": "a",
+    "explanation": "The 169.254.x.x address and empty gateway/DHCP server fields mean the DHCP request got no answer, so Windows used Automatic Private IP Addressing (APIPA). Check the cable/VLAN, the DHCP server, and any DHCP relay. A disabled NIC would show no address at all.",
+    "whyWrong": {
+      "b": "An IP conflict appears as an address in use message and duplicate-address warnings, not an APIPA address with no gateway.",
+      "c": "Wrong DNS breaks name lookup, but the PC would still have a real DHCP address and a default gateway.",
+      "d": "A disabled adapter shows Media disconnected and no IP address, not a 169.254 address."
+    },
+    "tags": ["exhibit", "dhcp", "apipa", "addressing"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.3-04",
+    "topicId": "1.3",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "Which of these is a private IPv4 address?",
+    "options": [
+      { "id": "a", "text": "172.20.10.5" },
+      { "id": "b", "text": "172.32.10.5" },
+      { "id": "c", "text": "11.0.0.1" },
+      { "id": "d", "text": "192.169.1.1" }
+    ],
+    "answer": "a",
+    "explanation": "The private range 172.16.0.0/12 covers 172.16.0.0 through 172.31.255.255. 172.20.10.5 is inside that range. 172.32.10.5 is outside it.",
+    "whyWrong": {
+      "b": "172.32.10.5 is above 172.31.255.255, so it is public address space.",
+      "c": "11.0.0.1 is public address space.",
+      "d": "192.169.1.1 is outside 192.168.0.0/16, so it is public address space."
+    },
+    "tags": ["private-addressing"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.3-05",
+    "topicId": "1.3",
+    "type": "multi",
+    "difficulty": 1,
+    "stem": "Which three IPv4 ranges are private (RFC 1918)? (Choose three.)",
+    "options": [
+      { "id": "a", "text": "10.0.0.0/8" },
+      { "id": "b", "text": "172.16.0.0/12" },
+      { "id": "c", "text": "192.168.0.0/16" },
+      { "id": "d", "text": "169.254.0.0/16" },
+      { "id": "e", "text": "127.0.0.0/8" }
+    ],
+    "answer": ["a", "b", "c"],
+    "explanation": "RFC 1918 defines three private ranges: 10.0.0.0/8, 172.16.0.0/12, and 192.168.0.0/16. Private addresses are not routed on the public internet; they need NAT to reach it.",
+    "whyWrong": {
+      "d": "169.254.0.0/16 is the link-local (APIPA) range, not RFC 1918 private space.",
+      "e": "127.0.0.0/8 is the loopback range, used for the local host only."
+    },
+    "tags": ["private-addressing"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.3-06",
+    "topicId": "1.3",
+    "type": "fillblank",
+    "difficulty": 1,
+    "stem": "The subnet mask 255.255.255.224 is written in prefix notation as /____.",
+    "options": [],
+    "answer": "27",
+    "acceptedAnswers": ["/27"],
+    "explanation": "255.255.255.0 is /24. The last octet .224 is 11100000 in binary, which adds 3 network bits: 24 + 3 = /27. A /27 has a block size of 32 addresses.",
+    "whyWrong": {},
+    "tags": ["subnetting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.3-07",
+    "topicId": "1.3",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "A Windows PC has this configuration. The user can reach other hosts in 192.168.10.0/24 but cannot ping the gateway or reach the internet. What is the fault?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified ipconfig output",
+      "content": "C:\\> ipconfig\n\n   IPv4 Address. . . . . . . . . . . : 192.168.10.70\n   Subnet Mask . . . . . . . . . . . : 255.255.255.192\n   Default Gateway . . . . . . . . . : 192.168.10.1"
+    },
+    "options": [
+      { "id": "a", "text": "The default gateway is outside the host's /26 subnet" },
+      { "id": "b", "text": "The PC has an APIPA address" },
+      { "id": "c", "text": "The PC has a duplicate IP address" },
+      { "id": "d", "text": "The subnet mask is too large and gives too many hosts" }
+    ],
+    "answer": "a",
+    "explanation": "With mask 255.255.255.192 (/26), the host .70 is in subnet 192.168.10.64/26. The gateway 192.168.10.1 is in 192.168.10.0/26, a different subnet. The PC therefore sends gateway traffic to its own subnet as local traffic, and no host answers. Fix the mask or move the gateway into .64/26.",
+    "whyWrong": {
+      "b": "The address is 192.168.10.70, not in 169.254.0.0/16.",
+      "c": "A duplicate IP would be reported as a conflict, not a subnet calculation error.",
+      "d": "The mask is /26 and the gateway is not reachable because it is outside the host's subnet."
+    },
+    "tags": ["exhibit", "subnetting", "gateway", "addressing"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.3-08",
+    "topicId": "1.3",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "A host has the address 192.168.5.130/26. What is the broadcast address of its subnet?",
+    "options": [
+      { "id": "a", "text": "192.168.5.127" },
+      { "id": "b", "text": "192.168.5.191" },
+      { "id": "c", "text": "192.168.5.255" },
+      { "id": "d", "text": "192.168.5.190" }
+    ],
+    "answer": "b",
+    "explanation": "A /26 uses blocks of 64: .0, .64, .128, .192. The address .130 is in the .128 block, which runs from .128 to .191. The last address, .191, is the broadcast address.",
+    "whyWrong": {
+      "a": "192.168.5.127 is the broadcast address of the .64/26 subnet.",
+      "c": "192.168.5.255 is the broadcast address only for a /24, not a /26.",
+      "d": "192.168.5.190 is the last usable host address in the subnet; .191 is the broadcast."
+    },
+    "tags": ["subnetting", "calculation"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.3-09",
+    "topicId": "1.3",
+    "type": "multi",
+    "difficulty": 2,
+    "stem": "Which two symptoms suggest an IPv4 address conflict? (Choose two.)",
+    "options": [
+      { "id": "a", "text": "Two hosts have intermittent connectivity problems" },
+      { "id": "b", "text": "The router logs a duplicate address (DUPADDR) message" },
+      { "id": "c", "text": "DNS lookups are slow but pings by IP address work" },
+      { "id": "d", "text": "The interface status is `administratively down`" },
+      { "id": "e", "text": "The subnet mask is /24 instead of /25" }
+    ],
+    "answer": ["a", "b"],
+    "explanation": "When two hosts use the same IP address, ARP entries flip between their MAC addresses and traffic goes to the wrong host now and then. Devices also log duplicate address messages. Find the conflict with ARP tables and the DHCP server, then fix the static address or exclude it from the pool.",
+    "whyWrong": {
+      "c": "Slow DNS with working IP pings points to a DNS issue, not an IP conflict.",
+      "d": "An administratively down interface was shut down by an admin and has no link, which is unrelated to a duplicate address.",
+      "e": "A mask mismatch can break reachability, but it does not cause DUPADDR messages or intermittent two-host conflicts."
+    },
+    "tags": ["addressing", "duplicate-ip"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.3-10",
+    "topicId": "1.3",
+    "type": "fillblank",
+    "difficulty": 1,
+    "stem": "Which IOS command displays every interface with its IP address and up/down status in one short table?",
+    "options": [],
+    "answer": "show ip interface brief",
+    "acceptedAnswers": [],
+    "explanation": "`show ip interface brief` lists each interface, its IP address, the method (manual/DHCP/unset), and the status/protocol columns. It is the fastest way to spot a missing or wrong address or a down interface.",
+    "whyWrong": {},
+    "tags": ["command", "verify"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.3-11",
+    "topicId": "1.3",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "A user's PC has IP 10.0.0.25/24 and can reach other PCs in 10.0.0.0/24, but cannot reach the internet. The PC has no default gateway configured. What is the fix?",
+    "options": [
+      { "id": "a", "text": "Set the default gateway on the PC to 10.0.0.1" },
+      { "id": "b", "text": "Change the PC's DNS server" },
+      { "id": "c", "text": "Change the PC's IP address to 10.0.0.300" },
+      { "id": "d", "text": "Set the subnet mask to 255.255.255.0" }
+    ],
+    "answer": "a",
+    "explanation": "Without a default gateway, the PC has no path to addresses outside its own subnet. Set the gateway to the router's address in the same subnet (10.0.0.1), either statically or through DHCP.",
+    "whyWrong": {
+      "b": "DNS is needed for names, but the PC cannot reach any off-subnet IP address without a gateway.",
+      "c": "10.0.0.300 is not a valid IPv4 address (octets go up to 255).",
+      "d": "The mask 255.255.255.0 is already /24, which matches 10.0.0.25/24."
+    },
+    "tags": ["scenario", "gateway", "addressing"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.3-12",
+    "topicId": "1.3",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "An admin plans to put 192.168.10.0/24 and 192.168.10.0/25 on two interfaces of the same router. Why is this a problem?",
+    "options": [
+      { "id": "a", "text": "The /25 subnet is part of the /24 subnet, so the subnets overlap" },
+      { "id": "b", "text": "A router can never have two interfaces with 192.168.10.x addresses" },
+      { "id": "c", "text": "Private addresses cannot be used on router interfaces" },
+      { "id": "d", "text": "The /25 mask has no broadcast address" }
+    ],
+    "answer": "a",
+    "explanation": "192.168.10.0/25 covers 192.168.10.0 to 192.168.10.127, which is inside 192.168.10.0/24. A router needs separate, non-overlapping subnets on different interfaces. Use a different /25 block (such as 192.168.10.128/25) for the second interface.",
+    "whyWrong": {
+      "b": "A router can use multiple 192.168.10.x subnets if their masks do not overlap, such as .0/25 and .128/25.",
+      "c": "Private addresses are valid on router interfaces, including LAN interfaces.",
+      "d": "Every IPv4 subnet has a broadcast address, including /25 subnets."
+    },
+    "tags": ["scenario", "subnetting", "design"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.3-13",
+    "topicId": "1.3",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "Four hosts are in the same VLAN. Based on the table, which host has a subnet mask that does not match the planned 10.1.1.0/24 subnet?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Host address plan",
+      "content": "Planned subnet: 10.1.1.0/24 (mask 255.255.255.0), gateway 10.1.1.1\n\nHost   IP address     Subnet mask      Gateway\nA      10.1.1.10      255.255.255.0    10.1.1.1\nB      10.1.1.20      255.255.255.0    10.1.1.1\nC      10.1.1.30      255.255.255.128  10.1.1.1\nD      10.1.1.40      255.255.255.0    10.1.1.1"
+    },
+    "options": [
+      { "id": "a", "text": "Host A" },
+      { "id": "b", "text": "Host B" },
+      { "id": "c", "text": "Host C" },
+      { "id": "d", "text": "Host D" }
+    ],
+    "answer": "c",
+    "explanation": "Host C has mask 255.255.255.128 (/25), so it treats 10.1.1.0/25 as its local subnet. Hosts A, B, and D use /24. This mismatch causes C to send traffic for hosts above .127 to the gateway, and it can break communication with hosts that expect a /24. Set C to 255.255.255.0.",
+    "whyWrong": {
+      "a": "Host A uses the planned /24 mask.",
+      "b": "Host B uses the planned /24 mask.",
+      "d": "Host D uses the planned /24 mask."
+    },
+    "tags": ["exhibit", "subnetting", "addressing"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.3-14",
+    "topicId": "1.3",
+    "type": "dragdrop",
+    "difficulty": 2,
+    "stem": "Order these IPv4 ranges from largest to smallest number of addresses.",
+    "options": [
+      { "id": "a", "text": "10.0.0.0/8" },
+      { "id": "b", "text": "172.16.0.0/12" },
+      { "id": "c", "text": "192.168.0.0/16" },
+      { "id": "d", "text": "192.168.1.0/24" }
+    ],
+    "answer": ["a", "b", "c", "d"],
+    "explanation": "Smaller prefix length means more addresses: /8 = 16,777,216; /12 = 1,048,576; /16 = 65,536; /24 = 256.",
+    "whyWrong": {},
+    "tags": ["dragdrop", "private-addressing", "subnetting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.3-15",
+    "topicId": "1.3",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "A junior admin assigns 192.168.1.255/24 to a server NIC. The server cannot communicate on the LAN. Why?",
+    "options": [
+      { "id": "a", "text": "192.168.1.255 is the /24 broadcast address, not a host address" },
+      { "id": "b", "text": "192.168.1.255 is a private address and cannot be used" },
+      { "id": "c", "text": "The server needs an APIPA address" },
+      { "id": "d", "text": "Broadcast addresses are valid for servers only" }
+    ],
+    "answer": "a",
+    "explanation": "In 192.168.1.0/24, the last address 192.168.1.255 is the subnet broadcast address. Assign a usable host address such as 192.168.1.10 instead.",
+    "whyWrong": {
+      "b": "192.168.1.x addresses are private but valid for hosts; the problem is the specific broadcast address.",
+      "c": "APIPA (169.254.x.x) is a fallback when DHCP fails. It is not a correct static address for a server.",
+      "d": "A broadcast address cannot be assigned to any host interface."
+    },
+    "tags": ["scenario", "addressing", "subnetting"],
+    "source": "original",
+    "reviewed": false
+  }
+]

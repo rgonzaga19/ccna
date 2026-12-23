@@ -1,0 +1,50 @@
+[
+  {
+    "id": "i-ospf-neighbor",
+    "topicId": "3.3",
+    "title": "Interpret OSPF neighbor states",
+    "type": "interpret",
+    "difficulty": 3,
+    "summary": "Two OSPF neighbors stay in EXSTART. Choose the most likely cause.",
+    "objective": "Read the exhibit, then choose the best answer.",
+    "devices": [],
+    "links": [],
+    "startingConfigs": {},
+    "solutionConfigs": {},
+    "expectedEndState": [],
+    "hints": [
+      "The routers found each other (the neighbor appears) and the state moves past 2-WAY to EXSTART. The problem is in the database exchange.",
+      "In EXSTART the routers try to exchange database description (DBD) packets. A difference in interface MTU blocks this exchange."
+    ],
+    "exhibit": "R1# show ip ospf neighbor\n\nNeighbor ID     Pri   State           Dead Time   Address         Interface\n2.2.2.2           1   EXSTART/DR      00:00:32    10.0.0.2        GigabitEthernet0/0\n\nR2# show ip ospf neighbor\n\nNeighbor ID     Pri   State           Dead Time   Address         Interface\n1.1.1.1           1   EXSTART/BDR     00:00:34    10.0.0.1        GigabitEthernet0/0\n\nR1# show interfaces Gi0/0 | include MTU\n  MTU 1500 bytes, BW 1000000 Kbit/sec, DLY 10 usec,\n\nR2# show interfaces Gi0/0 | include MTU\n  MTU 1400 bytes, BW 1000000 Kbit/sec, DLY 10 usec,",
+    "interpret": {
+      "question": "R1 and R2 both show the neighbor in EXSTART. They stay in this state and never reach FULL. What is the most likely cause?",
+      "options": [
+        {
+          "id": "mtu",
+          "text": "An MTU mismatch on the two interfaces"
+        },
+        {
+          "id": "hello",
+          "text": "The hello and dead intervals do not match"
+        },
+        {
+          "id": "area",
+          "text": "The two interfaces are in different OSPF areas"
+        },
+        {
+          "id": "routerid",
+          "text": "Both routers use the same router ID"
+        }
+      ],
+      "answerId": "mtu",
+      "explanation": "The neighbors see each other, so hellos work and the area and timers match. In EXSTART the routers try to send database description (DBD) packets. If the interface MTUs differ (1500 on R1, 1400 on R2), the larger DBD packet is dropped, the neighbors stay in EXSTART/EXCHANGE, and the adjacency never reaches FULL. Fix the MTU (or make it consistent on both ends) and the neighbors will complete the exchange.",
+      "whyWrong": {
+        "hello": "A hello or dead interval mismatch stops the hello packets from being accepted. The neighbor would not appear at all.",
+        "area": "An area mismatch also stops adjacency before this point. The neighbor would not stay in EXSTART.",
+        "routerid": "Duplicate router IDs cause instability, but both routers show different neighbor IDs (1.1.1.1 and 2.2.2.2)."
+      }
+    },
+    "reviewed": false
+  }
+]

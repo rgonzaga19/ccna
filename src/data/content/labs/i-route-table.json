@@ -1,0 +1,50 @@
+[
+  {
+    "id": "i-route-table",
+    "topicId": "3.1",
+    "title": "Interpret a routing table",
+    "type": "interpret",
+    "difficulty": 2,
+    "summary": "Read the show ip route output and choose the path R1 uses for a packet to 10.1.0.55.",
+    "objective": "Read the exhibit, then choose the best answer.",
+    "devices": [],
+    "links": [],
+    "startingConfigs": {},
+    "solutionConfigs": {},
+    "expectedEndState": [],
+    "hints": [
+      "Find every route that matches the destination. A route matches when the destination falls inside its prefix.",
+      "10.1.0.55 matches both 10.1.0.0/24 and the default route 0.0.0.0/0. The longest prefix wins."
+    ],
+    "exhibit": "R1# show ip route\nCodes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP\n       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area\n       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2\n       E1 - OSPF external type 1, E2 - OSPF external type 2\n       i - IS-IS, L1 - IS-IS level-1, L2 - IS-IS level-2, ia - IS-IS inter area\n       * - candidate default, U - per-user static route, o - ODR\n       P - periodic downloaded static route\n\nGateway of last resort is 10.0.0.2 to network 0.0.0.0\n\nS*    0.0.0.0/0 [1/0] via 10.0.0.2\n      10.0.0.0/30 is subnetted, 1 subnets\nC        10.0.0.0 is directly connected, GigabitEthernet0/1\n      10.1.0.0/24 is subnetted, 1 subnets\nO E2     10.1.0.0 [110/20] via 10.0.0.2, 00:12:41, GigabitEthernet0/1\n      172.16.5.0/24 is subnetted, 1 subnets\nS        172.16.5.0 [1/0] via 10.0.0.2\n      192.168.1.0/24 is variably subnetted, 2 subnets, 2 masks\nC        192.168.1.0/24 is directly connected, GigabitEthernet0/0\nL        192.168.1.1/32 is directly connected, GigabitEthernet0/0",
+    "interpret": {
+      "question": "A packet with destination 10.1.0.55 arrives at R1. Which entry does R1 use to forward the packet, and why?",
+      "options": [
+        {
+          "id": "default",
+          "text": "The default route S* 0.0.0.0/0 via 10.0.0.2, because 10.1.0.0/24 is an OSPF external route"
+        },
+        {
+          "id": "ospf",
+          "text": "The O E2 10.1.0.0/24 route via 10.0.0.2, because it is the longest prefix that matches the destination"
+        },
+        {
+          "id": "connected",
+          "text": "The C 10.0.0.0/30 route, because 10.1.0.55 is in the directly connected subnet"
+        },
+        {
+          "id": "drop",
+          "text": "R1 drops the packet, because the routing table has no OSPF intra-area route for 10.1.0.55"
+        }
+      ],
+      "answerId": "ospf",
+      "explanation": "R1 compares every route that matches the destination. 10.1.0.55 matches 10.1.0.0/24 (24 bits) and 0.0.0.0/0 (0 bits). The longest match wins, so R1 uses the O E2 route and forwards the packet to 10.0.0.2. O E2 means an OSPF external type 2 route: its metric stays at the external cost and is not increased by internal links. Administrative distance is 110.",
+      "whyWrong": {
+        "default": "The default route matches, but only with 0 bits. A /24 route is a longer match and wins.",
+        "connected": "10.0.0.0/30 covers only 10.0.0.0 to 10.0.0.3. 10.1.0.55 is outside that range, so this route does not match.",
+        "drop": "R1 has a matching route (10.1.0.0/24). The E2 code changes the metric, not whether the route is usable."
+      }
+    },
+    "reviewed": false
+  }
+]

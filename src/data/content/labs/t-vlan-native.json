@@ -1,0 +1,99 @@
+[
+  {
+    "id": "t-vlan-native",
+    "topicId": "2.2",
+    "title": "PC1 cannot reach the server: VLAN and native VLAN faults",
+    "type": "troubleshoot",
+    "difficulty": 2,
+    "summary": "PC1 on SW1 Gi0/2 cannot reach the server on SW2 Gi0/2. Find and fix all faults on SW1.",
+    "objective": "PC1 (SW1 Gi0/2) is in VLAN 10 and must reach the server (SW2 Gi0/2), which is also in VLAN 10. The link SW1 Gi0/1 to SW2 Gi0/1 is a trunk, and SW2 uses native VLAN 99 on its trunk.\n\nSymptom: PC1 cannot ping the server.\n\nUse show vlan brief, show interfaces trunk, and show running-config on SW1. Find and fix ALL faults on SW1.",
+    "devices": [
+      {
+        "name": "SW1",
+        "kind": "switch",
+        "interfaces": [
+          "Gi0/1",
+          "Gi0/2"
+        ],
+        "vlans": [
+          {
+            "id": 10,
+            "name": "USERS"
+          },
+          {
+            "id": 99,
+            "name": "MGMT"
+          }
+        ]
+      },
+      {
+        "name": "SW2",
+        "kind": "switch",
+        "interfaces": [
+          "Gi0/1",
+          "Gi0/2"
+        ],
+        "vlans": [
+          {
+            "id": 10,
+            "name": "USERS"
+          },
+          {
+            "id": 99,
+            "name": "MGMT"
+          }
+        ]
+      }
+    ],
+    "links": [
+      [
+        "SW1:Gi0/1",
+        "SW2:Gi0/1"
+      ],
+      [
+        "SW1:Gi0/2",
+        "SW2:Gi0/2"
+      ]
+    ],
+    "startingConfigs": {
+      "SW1": "hostname SW1\ninterface Gi0/1\n switchport mode trunk\ninterface Gi0/2\n switchport mode access\n switchport access vlan 99",
+      "SW2": "hostname SW2\ninterface Gi0/1\n switchport mode trunk\n switchport trunk native vlan 99\ninterface Gi0/2\n switchport mode access\n switchport access vlan 10"
+    },
+    "solutionConfigs": {
+      "SW1": "interface Gi0/1\n switchport trunk native vlan 99\ninterface Gi0/2\n switchport access vlan 10"
+    },
+    "expectedEndState": [
+      {
+        "device": "SW1",
+        "type": "access-vlan",
+        "interface": "Gi0/2",
+        "vlan": 10
+      },
+      {
+        "device": "SW1",
+        "type": "switchport-mode",
+        "interface": "Gi0/1",
+        "mode": "trunk"
+      },
+      {
+        "device": "SW1",
+        "type": "native-vlan",
+        "interface": "Gi0/1",
+        "vlan": 99
+      },
+      {
+        "device": "SW2",
+        "type": "native-vlan",
+        "interface": "Gi0/1",
+        "vlan": 99
+      }
+    ],
+    "fault": "Two faults on SW1: Gi0/2 is in VLAN 99 instead of VLAN 10, and the Gi0/1 trunk uses the default native VLAN 1 while SW2 uses native VLAN 99 (native VLAN mismatch).",
+    "hints": [
+      "Check which VLAN each access port is in, and check the trunk on both switches.",
+      "SW1 Gi0/2 is in VLAN 99, not VLAN 10. SW1 Gi0/1 has no native VLAN configured, so it uses VLAN 1 while SW2 uses VLAN 99.",
+      "On SW1 (start in global config):\ninterface Gi0/1\n switchport trunk native vlan 99\nexit\ninterface Gi0/2\n switchport access vlan 10\nexit"
+    ],
+    "reviewed": false
+  }
+]

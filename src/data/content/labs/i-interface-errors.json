@@ -1,0 +1,50 @@
+[
+  {
+    "id": "i-interface-errors",
+    "topicId": "1.1",
+    "title": "Interpret interface counters",
+    "type": "interpret",
+    "difficulty": 2,
+    "summary": "Read show interfaces on both ends of a slow link and choose the root cause.",
+    "objective": "Read the exhibit, then choose the best answer.",
+    "devices": [],
+    "links": [],
+    "startingConfigs": {},
+    "solutionConfigs": {},
+    "expectedEndState": [],
+    "hints": [
+      "Compare the duplex line on each side, then look at which error counter grows.",
+      "One side shows Half-duplex with late collisions. The other side shows Full-duplex with CRC errors."
+    ],
+    "exhibit": "R1# show interfaces Fa0/0\nFastEthernet0/0 is up, line protocol is up (connected)\n  Hardware is iFE, address is 001a.2b10.0101 (bia 001a.2b10.0101)\n  Internet address is 192.168.1.1/24\n  MTU 1500 bytes, BW 100000 Kbit/sec, DLY 100 usec,\n     reliability 255/255, txload 1/255, rxload 1/255\n  Encapsulation ARPA, loopback not set\n  Keepalive set (10 sec)\n  Half-duplex, 100Mb/s, link type is auto, media type is RJ45\n  5 minute input rate 0 bits/sec, 1 packets/sec\n  5 minute output rate 0 bits/sec, 1 packets/sec\n     1240 packets input, 91760 bytes, 0 no buffer\n     Received 413 broadcasts (0 IP multicasts)\n     0 runts, 0 giants, 0 throttles\n     15 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored\n     1180 packets output, 87320 bytes, 0 underruns\n     0 output errors, 0 collisions, 47 late collisions\n     12 deferred, 0 lost carrier, 0 no carrier, 0 pause output\n\nSW1# show interfaces Fa0/1\nFastEthernet0/1 is up, line protocol is up (connected)\n  Hardware is iFE, address is 001a.2b20.0101 (bia 001a.2b20.0101)\n  Switchport: Enabled\n  Access Mode VLAN: 10 (USERS)\n  MTU 1500 bytes, BW 100000 Kbit/sec, DLY 100 usec,\n     reliability 255/255, txload 1/255, rxload 1/255\n  Encapsulation ARPA, loopback not set\n  Keepalive set (10 sec)\n  Full-duplex, 100Mb/s, link type is auto, media type is RJ45\n  5 minute input rate 0 bits/sec, 1 packets/sec\n  5 minute output rate 0 bits/sec, 1 packets/sec\n     1180 packets input, 87320 bytes, 0 no buffer\n     Received 390 broadcasts (0 IP multicasts)\n     0 runts, 0 giants, 0 throttles\n     23 input errors, 18 CRC, 0 frame, 0 overrun, 0 ignored\n     1240 packets output, 91760 bytes, 0 underruns\n     0 output errors, 0 collisions, 0 late collisions\n     0 deferred, 0 lost carrier, 0 no carrier, 0 pause output",
+    "interpret": {
+      "question": "Users report slow transfers on the link between R1 Fa0/0 and SW1 Fa0/1. What is the most likely cause?",
+      "options": [
+        {
+          "id": "duplex",
+          "text": "A duplex mismatch: R1 is half duplex and SW1 is full duplex"
+        },
+        {
+          "id": "distance",
+          "text": "The cable is longer than the Ethernet distance limit, so frames arrive with CRC errors"
+        },
+        {
+          "id": "speed",
+          "text": "The link is running at 100 Mb/s instead of 1 Gb/s"
+        },
+        {
+          "id": "shutdown",
+          "text": "R1 Fa0/0 is administratively down"
+        }
+      ],
+      "answerId": "duplex",
+      "explanation": "One side of the link is half duplex and the other side is full duplex. On the half-duplex side, collisions are counted as late collisions; on the full-duplex side, collisions are not expected, so errored frames show up as CRC/input errors. Slow transfers with late collisions on one end and CRC errors on the other end are the classic sign of a duplex mismatch. Both interfaces are up and both run at 100 Mb/s, so those are not the fault.",
+      "whyWrong": {
+        "distance": "Distance problems usually show CRC errors on both ends and no late collisions. Here the half-duplex side counts late collisions.",
+        "speed": "Both ends show 100Mb/s. A speed mismatch would normally keep the link protocol down, not up.",
+        "shutdown": "Both interfaces show up, line protocol is up (connected)."
+      }
+    },
+    "reviewed": false
+  }
+]

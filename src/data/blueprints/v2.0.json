@@ -1,0 +1,101 @@
+{
+  "version": "v2.0",
+  "effectiveFrom": "2027-02-03",
+  "domains": [
+    { "id": "1.0", "name": "Network Infrastructure and Connectivity", "weight": 25 },
+    { "id": "2.0", "name": "Switching and Network Access", "weight": 25 },
+    { "id": "3.0", "name": "IP Routing", "weight": 20 },
+    { "id": "4.0", "name": "Network Services and Security", "weight": 20 },
+    { "id": "5.0", "name": "AI, and Network Operations and Management", "weight": 10 }
+  ],
+  "topics": [
+    {
+      "id": "1.1",
+      "title": "Diagnose interface and cable (copper/fiber) issues: collisions, errors, duplex/speed mismatch, distance, signal levels, pinout, cable types"
+    },
+    { "id": "1.2", "title": "Hypervisors, virtual machines, containers" },
+    { "id": "1.3", "title": "Troubleshoot IPv4 addressing, assignment, and subnetting (public/private)" },
+    { "id": "1.4", "title": "Troubleshoot IPv6 addressing, assignment, and prefix sizing (unicast, modified EUI-64)" },
+    {
+      "id": "1.5",
+      "title": "Wireless principles",
+      "subtopics": [
+        { "id": "1.5.a", "title": "Bands and channels" },
+        { "id": "1.5.b", "title": "RF characteristics" },
+        { "id": "1.5.c", "title": "Security protocols" },
+        { "id": "1.5.d", "title": "Interference" }
+      ]
+    },
+    { "id": "1.6", "title": "Troubleshoot wired and wireless client connectivity on Windows, macOS, and Linux" },
+    { "id": "1.7", "title": "Troubleshoot DHCPv4 client, server, and relay on IOS" },
+    {
+      "id": "2.1",
+      "title": "Configure infrastructure connectivity",
+      "subtopics": [
+        { "id": "2.1.a", "title": "Layer 2 and Layer 3 interfaces" },
+        { "id": "2.1.b", "title": "802.1Q trunks" },
+        { "id": "2.1.c", "title": "LACP/EtherChannel" },
+        { "id": "2.1.d", "title": "SVI" }
+      ]
+    },
+    {
+      "id": "2.2",
+      "title": "Configure Layer 2 switch ports for edge hosts (VLAN, PoE, LACP)",
+      "subtopics": [
+        { "id": "2.2.a", "title": "Desktop, printer, and IoT" },
+        { "id": "2.2.b", "title": "Access points" },
+        { "id": "2.2.c", "title": "VoIP phone" },
+        { "id": "2.2.d", "title": "Virtualized hosts" },
+        { "id": "2.2.e", "title": "Network appliances" }
+      ]
+    },
+    { "id": "2.3", "title": "Validate network documentation with CDP and LLDP" },
+    { "id": "2.4", "title": "Troubleshoot Layer 2/Layer 3 connectivity with show commands, logs, ping, extended ping, traceroute, and packet capture output" },
+    {
+      "id": "2.5",
+      "title": "Rapid PVST+",
+      "subtopics": [
+        { "id": "2.5.a", "title": "Root port, root bridge, and port names" },
+        { "id": "2.5.b", "title": "Port states and roles" },
+        { "id": "2.5.c", "title": "PortFast" },
+        { "id": "2.5.d", "title": "Root guard, loop guard, and BPDU guard" }
+      ]
+    },
+    { "id": "3.1", "title": "Interpret a routing table (protocol, prefix/mask, AD, metric, default route)" },
+    { "id": "3.2", "title": "Troubleshoot IPv4/IPv6 static routing (default, network, host, floating)" },
+    {
+      "id": "3.3",
+      "title": "Single-area OSPFv2 and OSPFv3",
+      "subtopics": [
+        { "id": "3.3.a", "title": "Neighbor adjacencies (excluding authentication)" },
+        { "id": "3.3.b", "title": "Point-to-point" },
+        { "id": "3.3.c", "title": "Broadcast DR/BDR" },
+        { "id": "3.3.d", "title": "Router ID" }
+      ]
+    },
+    { "id": "3.4", "title": "Interpret operational status of HSRP and VRRP" },
+    { "id": "4.1", "title": "Local usernames and AAA client (TACACS+, RADIUS) for management" },
+    { "id": "4.2", "title": "Secure file transfer with SFTP/SCP for configuration and software" },
+    { "id": "4.3", "title": "NAT/PAT on IOS XE" },
+    { "id": "4.4", "title": "Diagnose DNS records (A, AAAA, CNAME, MX, NS, PTR)" },
+    { "id": "4.5", "title": "IPsec remote-access and site-to-site VPNs (protocols, transport modes)" },
+    { "id": "4.6", "title": "IPv4 ACLs (standard, extended, numbered, named)" },
+    {
+      "id": "4.7",
+      "title": "Layer 2 security",
+      "subtopics": [
+        { "id": "4.7.a", "title": "DHCP snooping" },
+        { "id": "4.7.b", "title": "Dynamic ARP inspection (DAI)" },
+        { "id": "4.7.c", "title": "Storm control" },
+        { "id": "4.7.d", "title": "RA guard" },
+        { "id": "4.7.e", "title": "Port security" }
+      ]
+    },
+    { "id": "5.1", "title": "Role of agentic AI in network operations" },
+    { "id": "5.2", "title": "Select a generative-AI prompt for network operations (data classification, output format, persona, instructions)" },
+    { "id": "5.3", "title": "Network management approaches (device-based, cloud-based, controller-based, automation-based, infrastructure as code)" },
+    { "id": "5.4", "title": "Function of SNMP" },
+    { "id": "5.5", "title": "Use configuration management such as Ansible to execute commands" },
+    { "id": "5.6", "title": "Interpret syslog content, severity levels, and facilities" }
+  ]
+}

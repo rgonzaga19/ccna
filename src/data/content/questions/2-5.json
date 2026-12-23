@@ -1,0 +1,451 @@
+[
+  {
+    "id": "q-2.5-01",
+    "topicId": "2.5",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "Four switches in the same VLAN run Rapid PVST+. Which switch becomes the root bridge?",
+    "options": [
+      { "id": "a", "text": "The switch with the lowest bridge ID (priority, then MAC address)" },
+      { "id": "b", "text": "The switch with the highest MAC address" },
+      { "id": "c", "text": "The switch with the most ports" },
+      { "id": "d", "text": "The first switch that boots" }
+    ],
+    "answer": "a",
+    "explanation": "Spanning Tree elects the switch with the lowest bridge ID as root. The bridge ID is priority (default 32768) plus the system ID extension (VLAN ID) plus the MAC address. Lower priority wins; if priorities tie, the lower MAC wins.",
+    "whyWrong": {
+      "b": "A higher MAC address makes the bridge ID larger, so it is less likely to become root.",
+      "c": "Port count does not affect the root election.",
+      "d": "Boot order does not decide the root. The lowest bridge ID wins whenever the election runs."
+    },
+    "tags": ["scenario", "stp", "root-bridge"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.5-02",
+    "topicId": "2.5",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "What is the default bridge priority on Cisco switches?",
+    "options": [
+      { "id": "a", "text": "4096" },
+      { "id": "b", "text": "32768" },
+      { "id": "c", "text": "8192" },
+      { "id": "d", "text": "65535" }
+    ],
+    "answer": "b",
+    "explanation": "The default bridge priority is 32768. Priorities must be multiples of 4096. For VLAN 10, the bridge ID priority value shows 32778 (32768 + 10).",
+    "whyWrong": {
+      "a": "4096 is the lowest configurable priority step, not the default.",
+      "c": "8192 is a valid priority value you can set, but it is not the default.",
+      "d": "65535 is not a valid bridge priority. Values are multiples of 4096 up to 61440."
+    },
+    "tags": ["stp", "root-bridge"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.5-03",
+    "topicId": "2.5",
+    "type": "fillblank",
+    "difficulty": 1,
+    "stem": "Which global configuration command makes this switch the root primary for VLAN 10?",
+    "options": [],
+    "answer": "spanning-tree vlan 10 root primary",
+    "acceptedAnswers": [],
+    "explanation": "`spanning-tree vlan 10 root primary` lowers the switch's priority for VLAN 10 to make it the root bridge. `root secondary` provides a backup root. You can also set the priority manually with `spanning-tree vlan 10 priority 4096`.",
+    "whyWrong": {},
+    "tags": ["command", "stp", "config"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.5-04",
+    "topicId": "2.5",
+    "type": "fillblank",
+    "difficulty": 1,
+    "stem": "Which interface command lets an access port move to forwarding quickly by skipping the listening and learning states?",
+    "options": [],
+    "answer": "spanning-tree portfast",
+    "acceptedAnswers": ["spanning-tree portfast edge"],
+    "explanation": "`spanning-tree portfast` puts an access port into forwarding immediately instead of waiting through STP states. Use it only on edge ports connected to hosts, together with BPDU guard.",
+    "whyWrong": {},
+    "tags": ["command", "stp", "portfast", "config"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.5-05",
+    "topicId": "2.5",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "Based on this `show spanning-tree vlan 10` output, which statement is true?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified show output",
+      "content": "SW2# show spanning-tree vlan 10\n\nVLAN0010\nSpanning tree enabled protocol rstp\nRoot ID    Priority    32778\n           Address     000c.29aa.bb01\n           Cost        4\n           Port        1 (GigabitEthernet0/1)\n           Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec\n\nBridge ID  Priority    32778 (priority 32768 sys-id-ext 10)\n           Address     000c.29aa.bb02\n           Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec\n\nInterface           Role Sts Cost      Prio.Nbr Type\nGi0/1               Root FWD 4         128.1    P2p\nGi0/2               Desg FWD 4         128.2    P2p"
+    },
+    "options": [
+      { "id": "a", "text": "Gi0/1 is the root port on SW2, and the root bridge is the switch with MAC 000c.29aa.bb01" },
+      { "id": "b", "text": "SW2 is the root bridge" },
+      { "id": "c", "text": "Gi0/2 is the root port on SW2" },
+      { "id": "d", "text": "SW2 has no root port because it is the root bridge" }
+    ],
+    "answer": "a",
+    "explanation": "The Root ID section names the root bridge (priority 32778, MAC 000c.29aa.bb01). The Bridge ID section shows SW2's own priority and MAC (000c.29aa.bb02), which differ, so SW2 is not root. Gi0/1 has role Root, so it is SW2's root port.",
+    "whyWrong": {
+      "b": "SW2's Bridge ID MAC (000c.29aa.bb02) differs from the Root ID MAC (000c.29aa.bb01), so another switch is root.",
+      "c": "Gi0/2 has role Desg (designated), not Root.",
+      "d": "Non-root switches have one root port. Gi0/1 is that port."
+    },
+    "tags": ["exhibit", "stp", "root-bridge", "verify"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.5-06",
+    "topicId": "2.5",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "Three switches are in the same VLAN. Based on these bridge IDs, which switch becomes the root bridge?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Bridge IDs in VLAN 10",
+      "content": "Switch   Priority   MAC address\nSW1      32768      000c.2900.0003\nSW2      32768      000c.2900.0001\nSW3      28672      000c.2900.0002"
+    },
+    "options": [
+      { "id": "a", "text": "SW1" },
+      { "id": "b", "text": "SW2" },
+      { "id": "c", "text": "SW3" },
+      { "id": "d", "text": "All three share the root role" }
+    ],
+    "answer": "c",
+    "explanation": "SW3 has the lowest priority (28672, which is lower than 32768), so it has the lowest bridge ID and becomes root bridge. If all priorities were equal, the lowest MAC (SW2) would win.",
+    "whyWrong": {
+      "a": "SW1 ties SW2 on priority and has the highest MAC of the three, so it loses.",
+      "b": "SW2 has the lowest MAC, but SW3's lower priority beats it.",
+      "d": "One VLAN has exactly one root bridge."
+    },
+    "tags": ["exhibit", "stp", "root-bridge"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.5-07",
+    "topicId": "2.5",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "A port configured with PortFast and BPDU guard goes into err-disabled state. What happened?",
+    "options": [
+      { "id": "a", "text": "The port received a BPDU, so BPDU guard shut it down; check for a rogue switch or loop" },
+      { "id": "b", "text": "The connected PC sent too much data" },
+      { "id": "c", "text": "The switch lost its root bridge" },
+      { "id": "d", "text": "The port needs a voice VLAN" }
+    ],
+    "answer": "a",
+    "explanation": "BPDU guard err-disables a port as soon as it receives a BPDU. On an edge port that should mean only a host is connected, so a BPDU points to a rogue switch, a hub with a loop, or a miswired uplink. Remove the cause, then recover the port.",
+    "whyWrong": {
+      "b": "Traffic volume does not trigger BPDU guard. Port security or storm control might act on excessive traffic.",
+      "c": "A root bridge change does not err-disable an edge port.",
+      "d": "A missing voice VLAN does not cause err-disabled state."
+    },
+    "tags": ["scenario", "stp", "bpduguard", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.5-08",
+    "topicId": "2.5",
+    "type": "multi",
+    "difficulty": 2,
+    "stem": "Which three are RSTP (802.1w) port states? (Choose three.)",
+    "options": [
+      { "id": "a", "text": "Discarding" },
+      { "id": "b", "text": "Learning" },
+      { "id": "c", "text": "Forwarding" },
+      { "id": "d", "text": "Blocking" },
+      { "id": "e", "text": "Listening" }
+    ],
+    "answer": ["a", "b", "c"],
+    "explanation": "RSTP has three port states: discarding, learning, and forwarding. It merges the old 802.1D blocking, listening, and disabled states into discarding.",
+    "whyWrong": {
+      "d": "Blocking is an 802.1D STP state. RSTP calls it discarding.",
+      "e": "Listening is an 802.1D STP state. RSTP removes it."
+    },
+    "tags": ["stp", "rstp", "states"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.5-09",
+    "topicId": "2.5",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "All access ports are configured with PortFast and BPDU guard. A user connects a small managed switch to an access port. What will the switch most likely do?",
+    "options": [
+      { "id": "a", "text": "Err-disable the port when it receives a BPDU from the other switch" },
+      { "id": "b", "text": "Create an EtherChannel automatically" },
+      { "id": "c", "text": "Assign the port to a voice VLAN" },
+      { "id": "d", "text": "Make the other switch the root bridge" }
+    ],
+    "answer": "a",
+    "explanation": "The managed switch sends BPDUs. BPDU guard treats a BPDU on an edge port as a violation and puts the port into err-disabled state. That stops the unauthorized switch from affecting the STP topology.",
+    "whyWrong": {
+      "b": "EtherChannel needs explicit configuration and compatible settings on both sides.",
+      "c": "A voice VLAN is for IP phones and is not automatic for an unknown switch.",
+      "d": "BPDU guard blocks the port before the other switch can take part in STP."
+    },
+    "tags": ["scenario", "stp", "bpduguard", "portfast"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.5-10",
+    "topicId": "2.5",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "Which feature prevents a superior BPDU from making a different switch the root bridge through a port that faces another switch?",
+    "options": [
+      { "id": "a", "text": "Root guard" },
+      { "id": "b", "text": "Loop guard" },
+      { "id": "c", "text": "BPDU guard" },
+      { "id": "d", "text": "Port security" }
+    ],
+    "answer": "a",
+    "explanation": "Root guard on a port that leads to other switches blocks superior BPDUs. The port goes into the root-inconsistent state (blocking) instead of letting the other switch take over as root.",
+    "whyWrong": {
+      "b": "Loop guard protects against a port moving to forwarding when BPDUs stop arriving; it is about unidirectional links, not root takeover.",
+      "c": "BPDU guard err-disables a port that receives any BPDU. It is for edge ports, not switch-to-switch ports that should receive BPDUs.",
+      "d": "Port security limits MAC addresses on a port and does not watch BPDUs or the root."
+    },
+    "tags": ["stp", "root-guard"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.5-11",
+    "topicId": "2.5",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "A port that should receive BPDUs stops receiving them because of a unidirectional link. Which feature blocks the port to prevent a loop?",
+    "options": [
+      { "id": "a", "text": "Loop guard" },
+      { "id": "b", "text": "Root guard" },
+      { "id": "c", "text": "BPDU guard" },
+      { "id": "d", "text": "PortFast" }
+    ],
+    "answer": "a",
+    "explanation": "Loop guard puts a port that should receive BPDUs into the loop-inconsistent state (blocking) when BPDUs stop arriving. This prevents the port from moving to forwarding and creating a Layer 2 loop on a unidirectional link.",
+    "whyWrong": {
+      "b": "Root guard blocks superior BPDUs on switch-facing ports to protect the root bridge, not missing BPDUs.",
+      "c": "BPDU guard err-disables a port when it receives a BPDU, not when BPDUs stop.",
+      "d": "PortFast skips STP states on access ports. It does not protect against unidirectional links."
+    },
+    "tags": ["stp", "loop-guard"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.5-12",
+    "topicId": "2.5",
+    "type": "fillblank",
+    "difficulty": 1,
+    "stem": "Which interface command enables root guard on a port that faces another switch?",
+    "options": [],
+    "answer": "spanning-tree guard root",
+    "acceptedAnswers": [],
+    "explanation": "`spanning-tree guard root` enables root guard on the interface. If a superior BPDU arrives, the port goes into root-inconsistent (blocking) state until the condition clears.",
+    "whyWrong": {},
+    "tags": ["command", "stp", "root-guard", "config"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.5-13",
+    "topicId": "2.5",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "Users behind Gi0/3 cannot reach the rest of the network. Based on this output, which feature blocked the port?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified show output",
+      "content": "SW1# show spanning-tree inconsistentports\n\nName                 Interface          Inconsistency\n-------------------- ------------------ -----------------\nVLAN0010             GigabitEthernet0/3 Root Inconsistent\n\nNumber of inconsistent ports (segments) in the system : 1\n\nSW1# show running-config interface GigabitEthernet0/3\ninterface GigabitEthernet0/3\n switchport mode trunk\n spanning-tree guard root\n!"
+    },
+    "options": [
+      { "id": "a", "text": "Root guard" },
+      { "id": "b", "text": "BPDU guard" },
+      { "id": "c", "text": "Loop guard" },
+      { "id": "d", "text": "PortFast" }
+    ],
+    "answer": "a",
+    "explanation": "The port is Root Inconsistent and the interface has `spanning-tree guard root`. A superior BPDU arrived on Gi0/3, so root guard blocked the port to protect the current root bridge. Find out why the neighboring switch is sending superior BPDUs, and remove root guard only if that switch should really become root.",
+    "whyWrong": {
+      "b": "BPDU guard err-disables the port instead of making it root inconsistent.",
+      "c": "Loop guard creates a loop-inconsistent state, not a root-inconsistent state.",
+      "d": "PortFast affects edge port convergence and does not block trunk ports in this way."
+    },
+    "tags": ["exhibit", "stp", "root-guard", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.5-14",
+    "topicId": "2.5",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "A port with PortFast enabled is connected to another switch. Why is this a problem?",
+    "options": [
+      { "id": "a", "text": "PortFast skips STP learning, so the port can forward before STP converges and create a loop" },
+      { "id": "b", "text": "PortFast turns the port into a routed port" },
+      { "id": "c", "text": "PortFast disables PoE on the port" },
+      { "id": "d", "text": "PortFast changes the native VLAN to 99" }
+    ],
+    "answer": "a",
+    "explanation": "PortFast is for edge ports that connect to end hosts. On a switch-to-switch link, it can move the port to forwarding before STP has blocked the redundant path, which can cause a loop and broadcast storm. Remove PortFast from switch-facing ports and enable BPDU guard on edge ports.",
+    "whyWrong": {
+      "b": "PortFast is an STP setting and does not change whether the port is routed.",
+      "c": "PortFast has no effect on PoE.",
+      "d": "PortFast does not change VLAN settings."
+    },
+    "tags": ["scenario", "stp", "portfast", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.5-15",
+    "topicId": "2.5",
+    "type": "dragdrop",
+    "difficulty": 2,
+    "stem": "Order the classic 802.1D STP port states from first to last before a port forwards traffic.",
+    "options": [
+      { "id": "a", "text": "Blocking" },
+      { "id": "b", "text": "Listening" },
+      { "id": "c", "text": "Learning" },
+      { "id": "d", "text": "Forwarding" }
+    ],
+    "answer": ["a", "b", "c", "d"],
+    "explanation": "Classic STP moves from blocking to listening (15 s), then learning (15 s), then forwarding. RSTP shortens this with discarding, learning, and forwarding plus rapid proposal/agreement.",
+    "whyWrong": {},
+    "tags": ["dragdrop", "stp", "states"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.5-16",
+    "topicId": "2.5",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "SW3 reaches the root bridge through a 1 Gbps link, a 100 Mbps link and another 1 Gbps link. Using the default STP port costs (1 Gbps = 4, 100 Mbps = 19), what is the root path cost?",
+    "options": [
+      { "id": "a", "text": "27" },
+      { "id": "b", "text": "12" },
+      { "id": "c", "text": "108" },
+      { "id": "d", "text": "19" }
+    ],
+    "answer": "a",
+    "explanation": "Root path cost is the sum of the costs of the ports along the path to the root: 4 + 19 + 4 = 27.",
+    "whyWrong": {
+      "b": "12 adds only the two 1 Gbps links (4 + 4) and ignores the 100 Mbps link (19).",
+      "c": "108 is 5 + 19 + 84, not the sum of 4 + 19 + 4.",
+      "d": "19 is only the cost of the 100 Mbps link. Add the two 1 Gbps links too."
+    },
+    "tags": ["stp", "cost"],
+    "source": "original",
+    "sourceRefs": ["Cisco IOS XE STP Configuration Guide: https://www.cisco.com/c/en/us/td/docs/switches/lan/c9000/lyr2-fwd/stp/stp-configuration-guide/m-stp.html"],
+    "reviewed": false
+  },
+  {
+    "id": "q-2.5-17",
+    "topicId": "2.5",
+    "type": "fillblank",
+    "difficulty": 2,
+    "stem": "Which command lists ports blocked by STP protection features in root-inconsistent or loop-inconsistent state?",
+    "options": [],
+    "answer": "show spanning-tree inconsistentports",
+    "acceptedAnswers": ["sh spanning-tree inconsistentports"],
+    "explanation": "`show spanning-tree inconsistentports` lists ports blocked by root guard (root-inconsistent) or loop guard (loop-inconsistent).",
+    "whyWrong": {},
+    "tags": ["stp", "verify", "command"],
+    "source": "original",
+    "sourceRefs": ["Cisco IOS XE STP Configuration Guide: https://www.cisco.com/c/en/us/td/docs/switches/lan/c9000/lyr2-fwd/stp/stp-configuration-guide/m-stp.html"],
+    "reviewed": false
+  },
+  {
+    "id": "q-2.5-18",
+    "topicId": "2.5",
+    "type": "exhibit",
+    "difficulty": 3,
+    "stem": "Based on this output on SW1, which feature blocked Gi0/10 and what happens to the port next?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified show spanning-tree inconsistentports output",
+      "content": "SW1# show spanning-tree inconsistentports\n\nName                 Interface            Inconsistency\n-------------------- -------------------- ------------------\nVLAN0010             GigabitEthernet0/10  Root Inconsistent\n\nSW1# show running-config interface GigabitEthernet0/10\ninterface GigabitEthernet0/10\n switchport mode trunk\n spanning-tree guard root"
+    },
+    "options": [
+      { "id": "a", "text": "Root guard blocked the port in root-inconsistent state after a superior BPDU; the port stays blocked until the superior BPDU stops." },
+      { "id": "b", "text": "BPDU guard err-disabled the port permanently until you run `shutdown` and `no shutdown`." },
+      { "id": "c", "text": "Loop guard blocked the port because BPDUs stopped arriving." },
+      { "id": "d", "text": "PortFast put the port into blocking state because it is a trunk." }
+    ],
+    "answer": "a",
+    "explanation": "The inconsistency is Root Inconsistent, and the interface has `spanning-tree guard root`. Root guard blocks the port when it receives a superior BPDU, so a downstream switch cannot become root. The port recovers when the superior BPDU stops.",
+    "whyWrong": {
+      "b": "BPDU guard produces err-disabled state, not root-inconsistent state. The log would show a BPDU guard block.",
+      "c": "Loop guard produces loop-inconsistent state, not root-inconsistent state.",
+      "d": "PortFast does not block trunk ports and does not create root-inconsistent state."
+    },
+    "tags": ["exhibit", "stp", "root-guard"],
+    "source": "original",
+    "sourceRefs": ["Cisco IOS XE STP Configuration Guide: https://www.cisco.com/c/en/us/td/docs/switches/lan/c9000/lyr2-fwd/stp/stp-configuration-guide/m-stp.html"],
+    "reviewed": false
+  },
+  {
+    "id": "q-2.5-19",
+    "topicId": "2.5",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "Which three statements about Rapid PVST+ port features are true? (Choose three.)",
+    "options": [
+      { "id": "a", "text": "PortFast lets an edge access port move directly to Forwarding without the listening and learning states." },
+      { "id": "b", "text": "BPDU guard err-disables a PortFast port when it receives a BPDU." },
+      { "id": "c", "text": "Root guard blocks a port in root-inconsistent state when it receives a superior BPDU." },
+      { "id": "d", "text": "PortFast should be enabled on uplinks between switches." },
+      { "id": "e", "text": "Root guard err-disables the port until an administrator recovers it." }
+    ],
+    "answer": ["a", "b", "c"],
+    "explanation": "PortFast skips listening and learning on edge ports. BPDU guard err-disables a PortFast port that receives a BPDU. Root guard puts a switch-facing port into root-inconsistent (blocked) state when a superior BPDU arrives, and clears when that BPDU stops. PortFast belongs only on edge host ports.",
+    "whyWrong": {
+      "d": "PortFast belongs on ports that connect to end hosts. Uplinks between switches must take part in STP.",
+      "e": "Root guard blocks the port (root-inconsistent), it does not err-disable it. BPDU guard err-disables."
+    },
+    "tags": ["stp", "portfast", "bpduguard", "root-guard"],
+    "source": "original",
+    "sourceRefs": ["Cisco IOS XE STP Configuration Guide: https://www.cisco.com/c/en/us/td/docs/switches/lan/c9000/lyr2-fwd/stp/stp-configuration-guide/m-stp.html", "Cisco Understand Spanning Tree PortFast and BPDU Guard: https://www.cisco.com/c/en/us/support/docs/lan-switching/spanning-tree-protocol/10586-65.html"],
+    "reviewed": false
+  },
+  {
+    "id": "q-2.5-20",
+    "topicId": "2.5",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "A port that connects to a downstream access switch has BPDU guard enabled. A BPDU arrives from that switch. What happens, and what is the better design?",
+    "options": [
+      { "id": "a", "text": "The port is err-disabled, which breaks the link to the downstream switch. Use root guard on switch-facing ports and BPDU guard only on edge host ports." },
+      { "id": "b", "text": "The port goes to root-inconsistent state and recovers by itself. Keep BPDU guard on all ports." },
+      { "id": "c", "text": "Nothing happens; BPDU guard ignores BPDUs from other switches." },
+      { "id": "d", "text": "The downstream switch becomes the root bridge immediately." }
+    ],
+    "answer": "a",
+    "explanation": "BPDU guard assumes that a PortFast port connects to a host and must never see a BPDU. A BPDU on that port makes the switch err-disable it. On ports that face other switches, use root guard to protect the root bridge position and keep BPDU guard for edge host ports.",
+    "whyWrong": {
+      "b": "Root-inconsistent state comes from root guard, not BPDU guard. BPDU guard err-disables the port.",
+      "c": "BPDU guard acts on any BPDU received on a PortFast port.",
+      "d": "The port is shut down, so STP stops using it. The downstream switch does not become root through this port."
+    },
+    "tags": ["scenario", "stp", "bpduguard", "root-guard"],
+    "source": "original",
+    "sourceRefs": ["Cisco Understand Spanning Tree PortFast and BPDU Guard: https://www.cisco.com/c/en/us/support/docs/lan-switching/spanning-tree-protocol/10586-65.html", "Cisco IOS XE STP Configuration Guide: https://www.cisco.com/c/en/us/td/docs/switches/lan/c9000/lyr2-fwd/stp/stp-configuration-guide/m-stp.html"],
+    "reviewed": false
+  }
+]

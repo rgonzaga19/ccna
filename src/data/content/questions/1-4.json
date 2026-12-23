@@ -1,0 +1,342 @@
+[
+  {
+    "id": "q-1.4-01",
+    "topicId": "1.4",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "A router interface has MAC address 00:1C:57:12:34:56. Which interface ID does modified EUI-64 create from this MAC?",
+    "options": [
+      { "id": "a", "text": "001C:57FF:FE12:3456" },
+      { "id": "b", "text": "021C:57FF:FE12:3456" },
+      { "id": "c", "text": "001C:57FE:FF12:3456" },
+      { "id": "d", "text": "021C:57FE:FF12:3456" }
+    ],
+    "answer": "b",
+    "explanation": "Modified EUI-64 splits the 48-bit MAC in half, inserts FFFE, and flips the universal/local bit (0x02) in the first octet. 00 XOR 02 = 02, so the interface ID is 021C:57FF:FE12:3456.",
+    "whyWrong": {
+      "a": "This inserted FFFE correctly but did not flip the U/L bit in the first octet (00 should become 02).",
+      "c": "This flipped the wrong bit and inserted FE:FF instead of FF:FE.",
+      "d": "The FFFE insertion is wrong here. FFFE goes between the two halves of the MAC, giving 57FF:FE12."
+    },
+    "tags": ["scenario", "eui64", "ipv6"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.4-02",
+    "topicId": "1.4",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "Which IPv6 address is a link-local unicast address?",
+    "options": [
+      { "id": "a", "text": "fe80::1" },
+      { "id": "b", "text": "2001:db8::1" },
+      { "id": "c", "text": "fc00::1" },
+      { "id": "d", "text": "ff02::1" }
+    ],
+    "answer": "a",
+    "explanation": "Link-local addresses are in fe80::/10 and are valid only on the local link. Every IPv6-enabled interface creates one automatically, often with modified EUI-64.",
+    "whyWrong": {
+      "b": "2001:db8::/32 is documentation global unicast space.",
+      "c": "fc00::/7 is the unique local address range, used inside a site.",
+      "d": "ff02::1 is the all-nodes link-local multicast address, not unicast."
+    },
+    "tags": ["ipv6", "address-types"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.4-03",
+    "topicId": "1.4",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "Most IPv6 LANs use which prefix length for SLAAC and standard host addressing?",
+    "options": [
+      { "id": "a", "text": "/48" },
+      { "id": "b", "text": "/56" },
+      { "id": "c", "text": "/64" },
+      { "id": "d", "text": "/128" }
+    ],
+    "answer": "c",
+    "explanation": "A /64 LAN leaves 64 bits for the interface ID, which fits SLAAC and modified EUI-64. Router advertisements normally send a /64 prefix.",
+    "whyWrong": {
+      "a": "/48 is commonly the site allocation from a provider, then split into /64 LANs.",
+      "b": "/56 is a common site allocation for multiple /64 subnets, not a host LAN prefix.",
+      "d": "/128 is a single host address, not a subnet prefix."
+    },
+    "tags": ["ipv6", "prefix-sizing"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.4-04",
+    "topicId": "1.4",
+    "type": "multi",
+    "difficulty": 2,
+    "stem": "Which three statements about IPv6 are true? (Choose three.)",
+    "options": [
+      { "id": "a", "text": "IPv6 has no broadcast address" },
+      { "id": "b", "text": "Link-local addresses start with fe80::/10" },
+      { "id": "c", "text": "One interface can have several IPv6 addresses" },
+      { "id": "d", "text": "ARP is used to resolve IPv6 addresses to MAC addresses" },
+      { "id": "e", "text": "::1 is the unspecified address" }
+    ],
+    "answer": ["a", "b", "c"],
+    "explanation": "IPv6 uses multicast instead of broadcast. Link-local addresses are fe80::/10, and an interface often has a link-local address plus one or more global or unique local addresses. Neighbor Discovery (NS/NA) replaces ARP, and ::1 is loopback (the unspecified address is ::).",
+    "whyWrong": {
+      "d": "IPv6 uses Neighbor Discovery (Neighbor Solicitation and Advertisement), not ARP.",
+      "e": "::1 is the loopback address. The unspecified address is :: (all zeros)."
+    },
+    "tags": ["ipv6", "address-types"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.4-05",
+    "topicId": "1.4",
+    "type": "exhibit",
+    "difficulty": 1,
+    "stem": "A host on Gi0/2 cannot reach its IPv6 gateway. Based on this output, what is the cause?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified show output",
+      "content": "R1# show ipv6 interface brief\nGigabitEthernet0/0       [up/up]\n    FE80::1\n    2001:DB8:1:1::1\nGigabitEthernet0/1       [up/up]\n    FE80::2\n    2001:DB8:1:2::1\nGigabitEthernet0/2       [administratively down/down]\n    unassigned"
+    },
+    "options": [
+      { "id": "a", "text": "The Gi0/2 interface is administratively down" },
+      { "id": "b", "text": "The Gi0/2 interface is missing a link-local address" },
+      { "id": "c", "text": "IPv6 routing is disabled on Gi0/0" },
+      { "id": "d", "text": "The host has an APIPA address" }
+    ],
+    "answer": "a",
+    "explanation": "Gi0/2 shows `administratively down/down` and has no addresses. Bring it up with `no shutdown` and assign an IPv6 address (or enable IPv6) so it can serve as a gateway.",
+    "whyWrong": {
+      "b": "The interface has no addresses at all, and the root cause shown is the administratively down status.",
+      "c": "Gi0/0 is up/up with addresses; nothing suggests IPv6 routing is off on that interface.",
+      "d": "APIPA is an IPv4 concept and does not apply to this router interface."
+    },
+    "tags": ["exhibit", "ipv6", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.4-06",
+    "topicId": "1.4",
+    "type": "fillblank",
+    "difficulty": 1,
+    "stem": "The IPv6 prefix for link-local unicast addresses is ____.",
+    "options": [],
+    "answer": "fe80::/10",
+    "acceptedAnswers": ["fe80::", "fe80:/10"],
+    "explanation": "Link-local unicast addresses use the prefix fe80::/10. In practice, the first hextet starts with fe80 through febf. These addresses never pass beyond the local link.",
+    "whyWrong": {},
+    "tags": ["ipv6", "address-types"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.4-07",
+    "topicId": "1.4",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "A PC shows fe80::a1b2:c3ff:fe45:6789 and 2001:db8:5::10 on its NIC. It can reach local neighbors by IPv6 but not internet hosts. What is the most likely missing setting?",
+    "options": [
+      { "id": "a", "text": "An IPv6 default gateway" },
+      { "id": "b", "text": "A MAC address" },
+      { "id": "c", "text": "A DNS A record" },
+      { "id": "d", "text": "A second link-local address" }
+    ],
+    "answer": "a",
+    "explanation": "Local communication works with the link-local and global addresses, but traffic to other networks needs a default gateway (or default route). Hosts learn the IPv6 default router from Router Advertisements; DHCPv6 does not provide the default gateway. Check that Router Advertisements are reaching the host, or configure a static default route where appropriate.",
+    "whyWrong": {
+      "b": "The interface already has an EUI-64-based address, so it has a MAC address and working L2.",
+      "c": "An A record is an IPv4 DNS record. Missing DNS would not stop a ping to an internet IPv6 address.",
+      "d": "One link-local address is enough; a second one does not provide a path to other networks."
+    },
+    "tags": ["scenario", "ipv6", "gateway", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.4-08",
+    "topicId": "1.4",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "A technician sees this output and says the IPv6 default gateway is wrong because it starts with fe80. What is the correct conclusion?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified ipconfig output",
+      "content": "Ethernet adapter Ethernet0:\n   Connection-specific DNS Suffix  . : lab.local\n   IPv6 Address. . . . . . . . . . . : 2001:db8:acad:1::c0de(Preferred)\n   Link-local IPv6 Address . . . . . : fe80::a1b2:c3ff:fe45:6789%12(Preferred)\n   Default Gateway . . . . . . . . . : fe80::1%12"
+    },
+    "options": [
+      { "id": "a", "text": "A link-local address is a normal IPv6 gateway address; routers advertise their link-local address" },
+      { "id": "b", "text": "The gateway must be a global unicast address, so the configuration is wrong" },
+      { "id": "c", "text": "fe80::1 is the loopback address and cannot be a gateway" },
+      { "id": "d", "text": "The PC must use the router's global address, and link-local gateways are not supported" }
+    ],
+    "answer": "a",
+    "explanation": "IPv6 routers advertise their link-local address in Router Advertisements as the default gateway. The host uses the router's link-local address plus its own outgoing interface. This is normal and valid.",
+    "whyWrong": {
+      "b": "A global address can be used as a next hop, but it is not required. Link-local is the standard gateway address from RA.",
+      "c": "The loopback address is ::1, not fe80::1.",
+      "d": "Link-local gateways are fully supported. They are the default result of SLAAC."
+    },
+    "tags": ["exhibit", "ipv6", "gateway"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.4-09",
+    "topicId": "1.4",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "An IPv6 address in the fc00::/7 range is which type of address?",
+    "options": [
+      { "id": "a", "text": "Unique local" },
+      { "id": "b", "text": "Global unicast" },
+      { "id": "c", "text": "Link-local" },
+      { "id": "d", "text": "Multicast" }
+    ],
+    "answer": "a",
+    "explanation": "Unique local addresses use fc00::/7 (commonly fd00::/8 in practice). They are for internal use and are not routed on the public internet, similar in purpose to RFC 1918 private IPv4 space.",
+    "whyWrong": {
+      "b": "Global unicast addresses are in 2000::/3.",
+      "c": "Link-local addresses are in fe80::/10.",
+      "d": "Multicast addresses are in ff00::/8."
+    },
+    "tags": ["ipv6", "address-types"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.4-10",
+    "topicId": "1.4",
+    "type": "fillblank",
+    "difficulty": 1,
+    "stem": "Which IOS command shows every interface with its IPv6 addresses and status in one short table?",
+    "options": [],
+    "answer": "show ipv6 interface brief",
+    "acceptedAnswers": [],
+    "explanation": "`show ipv6 interface brief` lists each interface with its status and IPv6 addresses, including the link-local address. Use it to check for missing addresses or down interfaces.",
+    "whyWrong": {},
+    "tags": ["command", "verify"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.4-11",
+    "topicId": "1.4",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "An admin configures `ipv6 address 2001:db8:1:1::/64 eui-64` on a router interface. What does the router do?",
+    "options": [
+      { "id": "a", "text": "It creates the interface ID from the interface MAC address using modified EUI-64" },
+      { "id": "b", "text": "It assigns the address 2001:db8:1:1::/64 to the whole LAN as a server" },
+      { "id": "c", "text": "It requests an address from a DHCPv6 server" },
+      { "id": "d", "text": "It creates an IPv4 address from the MAC address" }
+    ],
+    "answer": "a",
+    "explanation": "The `eui-64` keyword takes the /64 prefix and builds the last 64 bits from the interface MAC: insert FFFE and flip the U/L bit. This gives the interface a global address without a static host part.",
+    "whyWrong": {
+      "b": "The command assigns one address to the interface; it does not assign the prefix to LAN clients.",
+      "c": "DHCPv6 uses `ipv6 address dhcp`, not the eui-64 keyword.",
+      "d": "The command is IPv6 only; it does not create an IPv4 address."
+    },
+    "tags": ["scenario", "ipv6", "eui64", "config"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.4-12",
+    "topicId": "1.4",
+    "type": "dragdrop",
+    "difficulty": 2,
+    "stem": "Order the steps a host uses to build a global IPv6 address with SLAAC, from first to last.",
+    "options": [
+      { "id": "a", "text": "Host creates its own link-local address" },
+      { "id": "b", "text": "Host sends a Router Solicitation (RS)" },
+      { "id": "c", "text": "Router sends a Router Advertisement (RA) with the prefix" },
+      { "id": "d", "text": "Host forms the global address from the prefix plus an interface ID" }
+    ],
+    "answer": ["a", "b", "c", "d"],
+    "explanation": "First the host makes a link-local address (often with EUI-64) and runs duplicate address detection. It then sends an RS and waits for an RA. The RA gives the /64 prefix and default gateway; the host builds its global address from the prefix and its interface ID.",
+    "whyWrong": {},
+    "tags": ["dragdrop", "ipv6", "slaac"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.4-13",
+    "topicId": "1.4",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "Two hosts on the same LAN end up with the same IPv6 address. Which mechanism normally detects this during address assignment?",
+    "options": [
+      { "id": "a", "text": "Duplicate Address Detection (DAD) with Neighbor Solicitation" },
+      { "id": "b", "text": "ARP broadcast" },
+      { "id": "c", "text": "Spanning Tree Protocol" },
+      { "id": "d", "text": "DHCPv4 conflict list" }
+    ],
+    "answer": "a",
+    "explanation": "Before using an IPv6 address, the host sends a Neighbor Solicitation for that address (DAD). If another host replies with a Neighbor Advertisement, the address is marked duplicate and is not used.",
+    "whyWrong": {
+      "b": "IPv6 does not use ARP. Neighbor Discovery replaces it.",
+      "c": "STP prevents Layer 2 loops; it does not check IPv6 addresses.",
+      "d": "DHCPv4 conflict detection does not apply to IPv6 address assignment."
+    },
+    "tags": ["scenario", "ipv6", "dad", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.4-14",
+    "topicId": "1.4",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "IPv6 clients on the Gi0/0 LAN can reach the router but cannot reach the IPv6 internet. Based on this configuration, what is missing?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified router configuration",
+      "content": "R1# show running-config | include ipv6\n!\ninterface GigabitEthernet0/0\n ipv6 enable\n ipv6 address 2001:db8:1:1::1/64\n!\ninterface GigabitEthernet0/1\n ipv6 enable\n ipv6 address 2001:db8:1:2::1/64\n!\n(no other ipv6 commands are shown)"
+    },
+    "options": [
+      { "id": "a", "text": "`ipv6 unicast-routing` is missing, so the router does not forward IPv6 between interfaces" },
+      { "id": "b", "text": "The interfaces need IPv4 addresses" },
+      { "id": "c", "text": "The interfaces need `switchport mode access`" },
+      { "id": "d", "text": "The router needs an APIPA address" }
+    ],
+    "answer": "a",
+    "explanation": "Cisco IOS does not route IPv6 packets between interfaces until you enable `ipv6 unicast-routing` globally. Without it, the router can answer for its own addresses but does not forward client traffic.",
+    "whyWrong": {
+      "b": "IPv4 addresses do not enable IPv6 forwarding.",
+      "c": "`switchport mode access` is for switch ports and has no role on these router interfaces.",
+      "d": "APIPA is an IPv4 feature for hosts that fail DHCP and is not relevant here."
+    },
+    "tags": ["exhibit", "ipv6", "config", "routing"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.4-15",
+    "topicId": "1.4",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "A MAC address starts with the octet 02. Modified EUI-64 flips the universal/local bit (0x02). What is the first octet of the resulting interface ID?",
+    "options": [
+      { "id": "a", "text": "00" },
+      { "id": "b", "text": "02" },
+      { "id": "c", "text": "03" },
+      { "id": "d", "text": "01" }
+    ],
+    "answer": "a",
+    "explanation": "The U/L bit is the 0x02 bit of the first octet. 02 XOR 02 = 00. A MAC that starts with 00 becomes 02 after the flip; one that already starts with 02 becomes 00.",
+    "whyWrong": {
+      "b": "02 is the original octet. It still needs the 0x02 bit flipped.",
+      "c": "03 would mean XOR with 0x01, which flips a different bit.",
+      "d": "01 would flip the wrong bit; the U/L bit mask is 0x02."
+    },
+    "tags": ["eui64", "ipv6", "calculation"],
+    "source": "original",
+    "reviewed": false
+  }
+]

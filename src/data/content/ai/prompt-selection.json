@@ -1,0 +1,221 @@
+[
+  {
+    "kind": "prompt-selection",
+    "id": "ps-01",
+    "topicId": "5.2",
+    "title": "Sanitize a syslog summary",
+    "task": "You need a short summary of 200 syslog lines from a production router for the on-call engineer.",
+    "notes": [
+      "The log lines include usernames and public IP addresses.",
+      "You have access to your company's approved internal AI tool and to a public chatbot."
+    ],
+    "options": [
+      {
+        "id": "raw-public",
+        "text": "Summarize these 200 log lines. [paste all raw lines]",
+        "explanation": "No persona, no output format, and no data rule. Raw lines with usernames and IP addresses go into a tool without a data check. This breaks data classification."
+      },
+      {
+        "id": "sanitized-structured",
+        "text": "You are a network operations assistant. I will paste syslog lines where usernames and public IP addresses are replaced with placeholders, using our approved internal AI tool. Group the events by syslog severity (0-7). Give the three most likely causes and one show command to check each. If the lines are not enough to decide, say what is missing. Output: a short bullet list, no longer than 150 words.",
+        "explanation": "Best choice. It classifies and sanitizes the data, names a persona, gives clear instructions, sets the output format and length, and tells the model to say when evidence is missing."
+      },
+      {
+        "id": "too-broad",
+        "text": "Act as a CCIE and tell me everything about syslog.",
+        "explanation": "No task data and no output format. The answer will be general theory, not a triage summary for these 200 lines."
+      },
+      {
+        "id": "vague-urgency",
+        "text": "Analyze this log and fix my network now.",
+        "explanation": "Vague task with no data rule and no format. It invites a confident guess and does not say what data may be shared."
+      }
+    ],
+    "answerId": "sanitized-structured",
+    "takeaway": "A strong network-operations prompt covers four things: data classification (what may be shared and where), a persona, clear instructions (including when to say 'not enough data'), and an output format.",
+    "reviewed": false
+  },
+  {
+    "kind": "prompt-selection",
+    "id": "ps-02",
+    "topicId": "5.2",
+    "title": "Change summary for the change board",
+    "task": "Write a short change-plan summary for the change advisory board about a VLAN change.",
+    "notes": [
+      "The audience is managers with basic technical knowledge.",
+      "The change window is Saturday 02:00 to 04:00 local time.",
+      "The change adds VLAN 20 to access switch SW2 and to its trunk to SW1."
+    ],
+    "options": [
+      {
+        "id": "vague",
+        "text": "Write a change plan for a VLAN change this Saturday.",
+        "explanation": "No audience, no scope, no format. The result will be generic and may include CLI commands that managers do not need."
+      },
+      {
+        "id": "coordinator",
+        "text": "You are a network change coordinator. Write a change summary for the change advisory board. Audience: managers with basic technical knowledge. Change: add VLAN 20 to access switch SW2 and to the trunk between SW2 and SW1, on Saturday 02:00-04:00 local time. Output: 6 short bullets in this order: what changes, why, risk, test plan, rollback plan, who to contact. Use plain words and no CLI commands.",
+        "explanation": "Best choice. It sets a persona, names the audience, gives the exact change and window, fixes the output format and order, and limits jargon."
+      },
+      {
+        "id": "explain-vlan",
+        "text": "Explain VLANs to a manager.",
+        "explanation": "This teaches a concept but does not produce the change summary that was requested."
+      },
+      {
+        "id": "full-config",
+        "text": "Generate the full Cisco IOS configuration for the VLAN change on SW2 and SW1.",
+        "explanation": "Wrong deliverable. The change board asked for a change plan, not configuration. The prompt also gives no format and no verification steps."
+      }
+    ],
+    "answerId": "coordinator",
+    "takeaway": "Name the audience and the exact deliverable. A fixed output format and length limit make the answer usable in a real process.",
+    "reviewed": false
+  },
+  {
+    "kind": "prompt-selection",
+    "id": "ps-03",
+    "topicId": "5.2",
+    "title": "OSPF troubleshooting with customer data",
+    "task": "You want help finding why an OSPF neighbor stays in EXSTART.",
+    "notes": [
+      "The show output includes customer hostnames and IP addresses.",
+      "Company policy allows customer data only in the approved private AI tool.",
+      "The approved tool can accept output with hostnames and IP addresses replaced by placeholders."
+    ],
+    "options": [
+      {
+        "id": "public-raw",
+        "text": "Paste the raw show output into a public chatbot and ask: what is wrong with this OSPF neighbor?",
+        "explanation": "This sends customer data to a tool that policy does not allow. Data classification comes before the question, not after."
+      },
+      {
+        "id": "public-theory",
+        "text": "Ask a public chatbot: why does an OSPF neighbor stay in EXSTART?",
+        "explanation": "No customer data leaves the company, but the answer is general theory. The tool never sees the evidence from your output."
+      },
+      {
+        "id": "private-placeholders",
+        "text": "You are an OSPF troubleshooting assistant working inside our approved private AI tool. The show output below has customer hostnames and IP addresses replaced with placeholders. Explain the most likely reason the neighbor stays in EXSTART, list the commands to confirm it on both routers, and give the fix. If the output does not prove the cause, say what else to collect. Output: diagnosis (2 sentences), verification commands, then the fix.",
+        "explanation": "Best choice. It keeps data in the approved tool and replaces identifiers, gives a persona and clear instructions, asks for confirmation commands, and sets an output format."
+      },
+      {
+        "id": "blind-rewrite",
+        "text": "You are a CCIE. Rewrite the whole router configuration to fix OSPF and give me the commands now.",
+        "explanation": "No data rule, no evidence, and a blind full-config rewrite. It is risky and does not help you confirm the cause."
+      }
+    ],
+    "answerId": "private-placeholders",
+    "takeaway": "Classify the data first: remove identifiers when you can, and use only the tool that policy allows for the remaining data.",
+    "reviewed": false
+  },
+  {
+    "kind": "prompt-selection",
+    "id": "ps-04",
+    "topicId": "5.2",
+    "title": "Original practice questions for a study group",
+    "task": "You want 5 new practice questions about OSPF neighbor states for your study group.",
+    "notes": [
+      "No customer data is involved.",
+      "Questions must be original. Do not copy real exam questions or vendor material."
+    ],
+    "options": [
+      {
+        "id": "vague",
+        "text": "Give me CCNA questions.",
+        "explanation": "Too vague: no topic, count, format, difficulty, or rule about original content."
+      },
+      {
+        "id": "essay",
+        "text": "Write 20 essay questions about OSPF with no answers.",
+        "explanation": "Wrong quantity, wrong format, and no answers. The study group cannot check its work."
+      },
+      {
+        "id": "instructor",
+        "text": "You are a CCNA instructor writing original practice questions. Audience: first-year networking students. Topic: OSPF neighbor states. Write 5 multiple-choice questions, each with 4 options, exactly one correct answer, and a one-sentence explanation of why it is correct. Do not copy real exam questions or vendor material. Do not include any customer data. If you are not sure of a technical detail, mark it NEEDS VERIFICATION. Output as a numbered list.",
+        "explanation": "Best choice. It sets a persona and audience, a topic and count, an exact output format, rules for original content and data, and a way to flag uncertain facts."
+      },
+      {
+        "id": "dump",
+        "text": "Reproduce 5 questions from the real CCNA exam so I can practice.",
+        "explanation": "This asks for real exam questions, which is not allowed. It also gives no format and no explanations."
+      }
+    ],
+    "answerId": "instructor",
+    "takeaway": "State the audience, the topic, the count, the format, and the rules. A rule like 'mark uncertain facts' reduces confident wrong answers.",
+    "reviewed": false
+  },
+  {
+    "kind": "prompt-selection",
+    "id": "ps-05",
+    "topicId": "5.2",
+    "title": "Draft an Ansible playbook to back up configs",
+    "task": "You need an Ansible playbook that backs up router configurations to a backup server.",
+    "notes": [
+      "The devices are Cisco IOS XE routers.",
+      "Credentials must come from Ansible Vault variables, never plain text.",
+      "The backup files go to /backups on the control node."
+    ],
+    "options": [
+      {
+        "id": "automation-engineer",
+        "text": "You are a network automation engineer. Write an Ansible playbook that runs on IOS XE routers and backs up each running configuration to /backups on the control node. Use modules from the cisco.ios collection. Get credentials from Ansible Vault variables and never write passwords in the playbook. Add a short comment to each task. After the playbook, list two checks to confirm the backup file is valid. If you need an inventory detail, ask before you assume it. Output: the YAML playbook, then the checks.",
+        "explanation": "Best choice. It names a persona, the device platform, the destination, the security rule for credentials, the output format, and the verification step. It also asks the model to check assumptions."
+      },
+      {
+        "id": "plaintext-login",
+        "text": "Write an Ansible playbook that logs in to every router with admin/admin and backs up the config.",
+        "explanation": "This puts a secret in the prompt and in the playbook. Credentials belong in Ansible Vault, not in plain text."
+      },
+      {
+        "id": "explain",
+        "text": "Explain what Ansible is.",
+        "explanation": "This is a theory question. It does not produce the playbook that was requested."
+      },
+      {
+        "id": "python-script",
+        "text": "Write a Python script that runs show running-config on each router.",
+        "explanation": "Wrong tool. The request is for an Ansible playbook, and the prompt gives no output format or checks."
+      }
+    ],
+    "answerId": "automation-engineer",
+    "takeaway": "Good operational prompts include security rules (no secrets in the prompt or the code), the target platform, the output format, and a check that proves the result.",
+    "reviewed": false
+  },
+  {
+    "kind": "prompt-selection",
+    "id": "ps-06",
+    "topicId": "5.2",
+    "title": "Triage a guest wireless ticket",
+    "task": "You want help triaging a guest Wi-Fi problem from a ticket and a short show output.",
+    "notes": [
+      "The ticket includes guest MAC addresses and room numbers.",
+      "Policy: no guest identifiers in an external AI tool. Use the approved internal tool and replace guest identifiers with placeholders."
+    ],
+    "options": [
+      {
+        "id": "sanitized-wireless",
+        "text": "You are a wireless support assistant working in our approved internal AI tool. Guest MAC addresses and room numbers are replaced with placeholders. From the symptoms and output below, give the three most likely causes in order, one command or screen to check each, and what to tell the guest. If data is missing, list what to collect. Output: a numbered checklist, 100 words or fewer.",
+        "explanation": "Best choice. It uses the approved tool, removes guest identifiers, sets clear instructions and limits, and asks for a short, ordered checklist."
+      },
+      {
+        "id": "public-identifiers",
+        "text": "Here are the guest MAC addresses and room numbers. Use a public AI to guess the problem.",
+        "explanation": "This puts guest identifiers into an external tool, against policy. It also asks the model to guess."
+      },
+      {
+        "id": "generic",
+        "text": "Tell me why Wi-Fi is slow.",
+        "explanation": "No data, no context, and no output format. The answer will not help with this ticket."
+      },
+      {
+        "id": "close-ticket",
+        "text": "Ask the guest to reinstall the app and close the ticket if it fails.",
+        "explanation": "This is a support action, not an AI prompt. It also skips diagnosis."
+      }
+    ],
+    "answerId": "sanitized-wireless",
+    "takeaway": "Data classification is part of the prompt. Replace identifiers, use the approved tool, and keep the request specific and short.",
+    "reviewed": false
+  }
+]

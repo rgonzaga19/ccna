@@ -1,0 +1,339 @@
+[
+  {
+    "id": "q-1.2-01",
+    "topicId": "1.2",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "Which statement describes a Type 1 hypervisor?",
+    "options": [
+      { "id": "a", "text": "It runs directly on the physical server hardware (bare metal)" },
+      { "id": "b", "text": "It runs as an application on top of Windows or macOS" },
+      { "id": "c", "text": "It is a container runtime that shares the host kernel" },
+      { "id": "d", "text": "It is a physical switch that connects virtual machines" }
+    ],
+    "answer": "a",
+    "explanation": "A Type 1 hypervisor (for example ESXi, Hyper-V Server, or KVM) runs directly on the server hardware. A Type 2 hypervisor (for example VirtualBox or VMware Workstation) runs on top of a host operating system.",
+    "whyWrong": {
+      "b": "Running on top of a host operating system describes a Type 2 (hosted) hypervisor.",
+      "c": "A container runtime is not a hypervisor. Containers share the host kernel and do not virtualize hardware.",
+      "d": "A virtual switch is a network function inside a hypervisor. It is not a Type 1 hypervisor."
+    },
+    "tags": ["hypervisor"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.2-02",
+    "topicId": "1.2",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "A VM on an ESXi host cannot reach other hosts in VLAN 20, but VMs in VLAN 10 work fine. The host uplink is an 802.1Q trunk, and the VM's port group is set to VLAN 20. What is the most likely cause?",
+    "options": [
+      { "id": "a", "text": "The physical switch trunk does not allow VLAN 20" },
+      { "id": "b", "text": "The VM has the wrong DNS server" },
+      { "id": "c", "text": "The VM needs a second virtual CPU" },
+      { "id": "d", "text": "The hypervisor needs a Type 2 install" }
+    ],
+    "answer": "a",
+    "explanation": "For a VM on a VLAN-tagged port group to reach the physical network, the physical uplink trunk must carry that VLAN. Check the trunk's allowed VLAN list on the switch and confirm the port group VLAN ID matches.",
+    "whyWrong": {
+      "b": "DNS affects name resolution, not reachability of hosts in a VLAN by IP address.",
+      "c": "Virtual CPU count does not affect VLAN connectivity.",
+      "d": "A Type 2 hypervisor is a different deployment model; it does not explain why only one VLAN fails."
+    },
+    "tags": ["scenario", "vm", "vlan", "trunk"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.2-03",
+    "topicId": "1.2",
+    "type": "multi",
+    "difficulty": 2,
+    "stem": "Which statements describe containers compared with virtual machines? (Choose two.)",
+    "options": [
+      { "id": "a", "text": "Containers share the host operating system kernel" },
+      { "id": "b", "text": "Containers usually start faster and use fewer resources than VMs" },
+      { "id": "c", "text": "Each container includes its own full guest operating system" },
+      { "id": "d", "text": "Each container needs its own hypervisor" },
+      { "id": "e", "text": "Containers cannot run inside a virtual machine" }
+    ],
+    "answer": ["a", "b"],
+    "explanation": "Containers package an application and its libraries but share the host kernel. This makes them smaller and faster to start than VMs, which each run a full guest OS on a hypervisor.",
+    "whyWrong": {
+      "c": "A full guest operating system is part of a virtual machine, not a container.",
+      "d": "Containers use the host kernel directly. They do not each need a hypervisor.",
+      "e": "Containers often run inside VMs. That is a common pattern in data centers."
+    },
+    "tags": ["containers", "vm"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.2-04",
+    "topicId": "1.2",
+    "type": "fillblank",
+    "difficulty": 1,
+    "stem": "A Type 1 hypervisor runs directly on the physical server hardware. It is also called a ____ hypervisor.",
+    "options": [],
+    "answer": "bare-metal",
+    "acceptedAnswers": ["bare metal", "native"],
+    "explanation": "Type 1 hypervisors are called bare-metal or native hypervisors because they install directly on the hardware with no host operating system underneath.",
+    "whyWrong": {},
+    "tags": ["hypervisor"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.2-05",
+    "topicId": "1.2",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "A server runs the three application containers shown below. Why does this use much less memory than running three virtual machines?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified host output",
+      "content": "$ uname -r\n6.8.0-45-generic\n\n$ docker ps --format \"table {{.Names}}\\t{{.Image}}\\t{{.Status}}\"\nNAMES   IMAGE           STATUS\nweb     nginx:1.27      Up 3 days\ndb      postgres:16     Up 3 days\napi     myapp/api:2.4   Up 3 days\n\n$ free -m\n               total        used        free\nMem:           16384        3100       13284"
+    },
+    "options": [
+      { "id": "a", "text": "The containers share one host kernel instead of each running a full guest OS" },
+      { "id": "b", "text": "Containers do not use RAM at all" },
+      { "id": "c", "text": "Each container is a separate physical server" },
+      { "id": "d", "text": "Docker compresses all memory pages by 90%" }
+    ],
+    "answer": "a",
+    "explanation": "The host shows one kernel (6.8.0). All three containers share it, so each container only adds its application and libraries. Three VMs would each include a full guest OS kernel and supporting services.",
+    "whyWrong": {
+      "b": "Containers do use RAM for their processes and caches; they just avoid duplicating an OS per app.",
+      "c": "The output shows all three containers on one host with one kernel.",
+      "d": "Docker does not compress memory by 90%. The savings come from sharing the kernel and libraries."
+    },
+    "tags": ["exhibit", "containers"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.2-06",
+    "topicId": "1.2",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "Which component inside a hypervisor connects virtual machine NICs to the physical network adapters?",
+    "options": [
+      { "id": "a", "text": "A virtual switch (vSwitch)" },
+      { "id": "b", "text": "A virtual router protocol" },
+      { "id": "c", "text": "A guest OS firewall" },
+      { "id": "d", "text": "A storage area network" }
+    ],
+    "answer": "a",
+    "explanation": "A virtual switch connects VM virtual NICs to each other and to physical uplink NICs. Port groups on the vSwitch carry VLAN settings and security policies.",
+    "whyWrong": {
+      "b": "A vSwitch is a Layer 2 switch. Routing between VLANs still happens on a router or Layer 3 device.",
+      "c": "A guest firewall is inside the VM and does not connect virtual NICs to physical uplinks.",
+      "d": "A storage area network carries storage traffic, not VM network frames."
+    },
+    "tags": ["vm", "virtual-switch"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.2-07",
+    "topicId": "1.2",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "A VM was moved to another host and now has no network. On the new host, the VM's port group is on a vSwitch that has no physical uplink assigned. What is the cause?",
+    "options": [
+      { "id": "a", "text": "The vSwitch has no physical uplink, so VM traffic cannot leave the host" },
+      { "id": "b", "text": "The VM's virtual disk is full" },
+      { "id": "c", "text": "The VM needs more RAM" },
+      { "id": "d", "text": "The guest OS needs a new license key" }
+    ],
+    "answer": "a",
+    "explanation": "A vSwitch without an uplink can pass traffic only between VMs on the same host. Assign a physical NIC (vmnic) as the uplink and confirm the port group VLAN matches the physical switch.",
+    "whyWrong": {
+      "b": "A full virtual disk can stop writes, but it does not remove the network path.",
+      "c": "Memory size does not affect network connectivity.",
+      "d": "Licensing does not explain a missing uplink on the virtual switch."
+    },
+    "tags": ["scenario", "vm", "virtual-switch"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.2-08",
+    "topicId": "1.2",
+    "type": "dragdrop",
+    "difficulty": 1,
+    "stem": "Order these virtualization layers from the bottom up.",
+    "options": [
+      { "id": "a", "text": "Physical server hardware" },
+      { "id": "b", "text": "Hypervisor (for example, ESXi)" },
+      { "id": "c", "text": "Virtual machine (guest operating system)" },
+      { "id": "d", "text": "Application inside the VM" }
+    ],
+    "answer": ["a", "b", "c", "d"],
+    "explanation": "The hypervisor sits on the physical hardware. It provides virtual hardware to each guest OS, and the application runs inside the guest OS.",
+    "whyWrong": {},
+    "tags": ["dragdrop", "vm"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.2-09",
+    "topicId": "1.2",
+    "type": "multi",
+    "difficulty": 1,
+    "stem": "Which two products are Type 1 (bare-metal) hypervisors? (Choose two.)",
+    "options": [
+      { "id": "a", "text": "VMware ESXi" },
+      { "id": "b", "text": "Microsoft Hyper-V Server" },
+      { "id": "c", "text": "Oracle VirtualBox" },
+      { "id": "d", "text": "VMware Workstation" },
+      { "id": "e", "text": "Parallels Desktop" }
+    ],
+    "answer": ["a", "b"],
+    "explanation": "ESXi and Hyper-V Server install directly on hardware. VirtualBox, VMware Workstation, and Parallels Desktop are Type 2 hypervisors that run on top of a desktop OS.",
+    "whyWrong": {
+      "c": "VirtualBox runs as an application on Windows, macOS, or Linux (Type 2).",
+      "d": "VMware Workstation runs on a host operating system (Type 2).",
+      "e": "Parallels Desktop runs on macOS (Type 2)."
+    },
+    "tags": ["hypervisor"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.2-10",
+    "topicId": "1.2",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "A server runs 20 containers on one Linux host. A developer wants to load a kernel module that conflicts with the host kernel. Why is this a problem?",
+    "options": [
+      { "id": "a", "text": "Containers share the host kernel, so a kernel change affects the whole host" },
+      { "id": "b", "text": "Containers each have their own kernel and cannot share modules" },
+      { "id": "c", "text": "Containers use a hypervisor, so the module must go in the hypervisor" },
+      { "id": "d", "text": "Docker blocks all kernel modules by default" }
+    ],
+    "answer": "a",
+    "explanation": "Containers isolate processes, not kernels. All containers on the host use the same kernel, so a module that conflicts with the host kernel can affect every container and the host itself.",
+    "whyWrong": {
+      "b": "Containers do not have their own kernel. Each VM has its own guest kernel, not each container.",
+      "c": "Containers run directly on the host kernel and do not need a hypervisor.",
+      "d": "The problem is the shared kernel, not a blanket Docker block on modules."
+    },
+    "tags": ["scenario", "containers"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.2-11",
+    "topicId": "1.2",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "Based on this host summary, why can VM web-03 not reach other hosts in VLAN 30?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified hypervisor summary",
+      "content": "Host: esxi-02\nPhysical uplink vmnic0: 10 Gbps, 802.1Q trunk\n  VLANs carried on vmnic0: 10, 20\nVirtual switch vSwitch0 uplinks: vmnic0\nPort group PG-VLAN30: VLAN ID 30\n  Attached VM: web-03 (virtual NIC connected)\nOther VMs in VLAN 10 and VLAN 20 on the same host: reachable"
+    },
+    "options": [
+      { "id": "a", "text": "VLAN 30 is not carried on the physical uplink trunk" },
+      { "id": "b", "text": "The VM has no virtual NIC" },
+      { "id": "c", "text": "VLAN 10 and VLAN 20 share the same port group" },
+      { "id": "d", "text": "The host uplink is 10 Gbps, which is too fast for VLAN 30" }
+    ],
+    "answer": "a",
+    "explanation": "The port group tags web-03 traffic with VLAN 30, but vmnic0 only carries VLAN 10 and 20. Add VLAN 30 to the allowed VLAN list on the physical switch trunk and on the hypervisor uplink configuration.",
+    "whyWrong": {
+      "b": "The summary says web-03 has a virtual NIC connected to PG-VLAN30.",
+      "c": "The summary does not show that; each port group has its own VLAN ID.",
+      "d": "Uplink speed does not prevent a VLAN from passing."
+    },
+    "tags": ["exhibit", "vm", "vlan", "trunk"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.2-12",
+    "topicId": "1.2",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "Before a risky software upgrade, an admin saves the state of a VM so it can be rolled back quickly. What is this called?",
+    "options": [
+      { "id": "a", "text": "A VM snapshot" },
+      { "id": "b", "text": "vMotion" },
+      { "id": "c", "text": "High availability" },
+      { "id": "d", "text": "A virtual switch" }
+    ],
+    "answer": "a",
+    "explanation": "A snapshot captures the VM's disk and memory state at a point in time. If the upgrade fails, revert to the snapshot. Snapshots are not a replacement for backups and should not be kept long term.",
+    "whyWrong": {
+      "b": "vMotion moves a running VM from one host to another without saving a rollback point.",
+      "c": "High availability restarts a VM on another host after a failure. It does not undo an upgrade.",
+      "d": "A virtual switch is a networking component inside the hypervisor."
+    },
+    "tags": ["scenario", "vm"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.2-13",
+    "topicId": "1.2",
+    "type": "fillblank",
+    "difficulty": 1,
+    "stem": "A container ____ packages an application together with its libraries so it runs the same way on any host.",
+    "options": [],
+    "answer": "image",
+    "acceptedAnswers": ["container image"],
+    "explanation": "A container image is a read-only template with the app, its libraries, and its files. A running container is created from an image.",
+    "whyWrong": {},
+    "tags": ["containers"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.2-14",
+    "topicId": "1.2",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "A VM's virtual NIC shows link up, but the VM cannot ping its gateway. The physical switch port is an access port in VLAN 10, while the VM's port group is set to VLAN 30. What should you fix?",
+    "options": [
+      { "id": "a", "text": "Make the port group VLAN and the physical switch port VLAN match" },
+      { "id": "b", "text": "Change the VM's DNS server" },
+      { "id": "c", "text": "Add more memory to the VM" },
+      { "id": "d", "text": "Disable the VM's firewall only" }
+    ],
+    "answer": "a",
+    "explanation": "The VM sends frames tagged for VLAN 30 through a port group that expects VLAN 30, but the physical port places untagged traffic in VLAN 10. Put both on the same VLAN: either change the port group to VLAN 10 or change the switch port to VLAN 30. For several VLANs, use a trunk.",
+    "whyWrong": {
+      "b": "DNS is not needed to ping a gateway by IP address.",
+      "c": "Memory does not affect VLAN mismatch.",
+      "d": "A host firewall is not the cause of a VLAN mismatch between the vSwitch and the physical port."
+    },
+    "tags": ["scenario", "vm", "vlan"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.2-15",
+    "topicId": "1.2",
+    "type": "multi",
+    "difficulty": 1,
+    "stem": "Which three tasks does a hypervisor perform? (Choose three.)",
+    "options": [
+      { "id": "a", "text": "Allocates virtual CPU and memory to VMs" },
+      { "id": "b", "text": "Connects virtual NICs through virtual switches" },
+      { "id": "c", "text": "Presents virtual disks backed by host storage" },
+      { "id": "d", "text": "Elects an OSPF designated router" },
+      { "id": "e", "text": "Assigns public internet IP addresses to VMs" }
+    ],
+    "answer": ["a", "b", "c"],
+    "explanation": "A hypervisor virtualizes compute, network, and storage: vCPU, vRAM, virtual NICs and vSwitches, and virtual disks. Routing protocols and public IP assignment are not hypervisor functions.",
+    "whyWrong": {
+      "d": "OSPF DR election is a routing protocol function on routers, not a hypervisor task.",
+      "e": "A hypervisor does not assign public internet addresses. That comes from the network design and provider."
+    },
+    "tags": ["hypervisor", "vm"],
+    "source": "original",
+    "reviewed": false
+  }
+]

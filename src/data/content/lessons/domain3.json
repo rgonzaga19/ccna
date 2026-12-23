@@ -1,0 +1,306 @@
+[
+  {
+    "id": "lesson-3.1",
+    "topicId": "3.1",
+    "title": "Interpret a routing table",
+    "examFocus": "The verb is **interpret**. The exam shows you `show ip route` output and asks what it means: which protocol learned the route, the prefix and mask, the administrative distance (AD), the metric, and which route the router uses for a destination, including the default route. You do not configure anything here. You read the output.",
+    "explanation": "The routing table lists the best route to each destination prefix. Each line shows the route code, the prefix and mask, the AD and metric in brackets `[AD/metric]`, and the next hop or exit interface.\n\n- The **code** shows how the router learned the route: `C` connected, `L` local (/32 interface address), `S` static, `O` OSPF, `D` EIGRP, `R` RIP. A star `*` marks the candidate default route.\n- **Administrative distance (AD)** is trust. It is the first number in brackets. Lower wins when two sources offer the same prefix. Connected = 0, static = 1, EIGRP = 90, OSPF = 110, RIP = 120.\n- **Metric** is the second number in brackets. It compares routes from the same protocol. The OSPF metric is cost. Static and connected routes show metric 0.\n- The router forwards with the **longest prefix match** first. AD matters only when two routes have the same prefix.\n- A route with `*` or `0.0.0.0/0` is the **default route** (gateway of last resort). It is used only when no more specific route matches.\n- `via` gives the next hop. A recursive next hop (an OSPF route learned through another next hop) also shows the resolving route in the output.\n\nYou can read the table in three steps. First, find every line that matches the destination address. Second, pick the line with the longest prefix. Third, if two lines have the same prefix, pick the lower AD. You can query one destination with `show ip route <address>`.",
+    "diagram": "routing-table-lookup",
+    "config": "! Example setup on R1 that builds the table shown in Verify\ninterface GigabitEthernet0/0\n ip address 10.0.0.1 255.255.255.252\n no shutdown\n!\ninterface GigabitEthernet0/1\n ip address 10.1.0.1 255.255.255.0\n no shutdown\n!\nip route 0.0.0.0 0.0.0.0 10.0.0.2\n!\nrouter ospf 1\n network 10.0.0.0 0.0.0.3 area 0",
+    "verify": "R1# show ip route\nCodes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP\n       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area\n       * - candidate default, U - per-user static route, o - ODR\n\nGateway of last resort is 10.0.0.2 to network 0.0.0.0\n\nS*    0.0.0.0/0 [1/0] via 10.0.0.2\n      10.0.0.0/8 is variably subnetted, 2 subnets, 2 masks\nC        10.0.0.0/30 is directly connected, GigabitEthernet0/0\nL        10.0.0.1/32 is directly connected, GigabitEthernet0/0\n      10.1.0.0/24 is subnetted, 1 subnets\nC        10.1.0.0/24 is directly connected, GigabitEthernet0/1\n      10.2.0.0/24 is subnetted, 1 subnets\nO        10.2.0.0 [110/2] via 10.0.0.2, 00:12:41, GigabitEthernet0/0\n\nR1# show ip route 10.2.0.5\nRouting entry for 10.2.0.0/24\n  Known via \"ospf 1\", distance 110, metric 2, type intra area\n  Last update from 10.0.0.2 on GigabitEthernet0/0, 00:13:05 ago\n  Routing Descriptor Blocks:\n  * 10.0.0.2, from 10.0.0.2, 00:13:05 ago, via GigabitEthernet0/0\n      Route metric is 2, traffic share count is 1",
+    "commonFaults": [
+      {
+        "fault": "You read the metric first and the AD second.",
+        "fix": "Brackets show `[AD/metric]`. Read the first number as trust (AD) and the second as cost (metric)."
+      },
+      {
+        "fault": "OSPF and EIGRP both know 10.9.0.0/24 and you pick the OSPF route because the metric is lower.",
+        "fix": "Compare AD before metric. EIGRP (90) beats OSPF (110) for the same prefix, whatever the metrics."
+      },
+      {
+        "fault": "A packet to 10.2.0.5 uses the default route 0.0.0.0/0.",
+        "fix": "Use longest prefix match. 10.2.0.0/24 matches 24 bits and 0.0.0.0/0 matches 0 bits, so the OSPF route wins."
+      },
+      {
+        "fault": "A static route to the same prefix as an OSPF route is missing from the table.",
+        "fix": "Static AD is 1 and OSPF AD is 110, so the static route should win and be installed. If it is missing, check that the next hop is reachable."
+      }
+    ],
+    "remember": [
+      "Brackets show `[AD/metric]`. Lower AD wins between protocols. The metric breaks ties inside one protocol.",
+      "Forward with the longest prefix match. The default route `0.0.0.0/0`, marked with `*`, is the last choice.",
+      "Route codes: C connected, L local /32, S static, O OSPF, D EIGRP, R RIP."
+    ],
+    "checkQuestions": [
+      {
+        "id": "cq-3.1-1",
+        "prompt": "In the line `O 10.2.0.0 [110/2] via 10.0.0.2`, what does the number 110 mean?",
+        "options": [
+          { "id": "a", "text": "The OSPF metric for the route" },
+          { "id": "b", "text": "The administrative distance of OSPF" },
+          { "id": "c", "text": "The cost of the outgoing interface" },
+          { "id": "d", "text": "The number of hops to 10.2.0.0" }
+        ],
+        "answer": "b",
+        "explanation": "The brackets always show `[AD/metric]`. OSPF has AD 110. The metric is the second number, 2 in this example."
+      },
+      {
+        "id": "cq-3.1-2",
+        "prompt": "A router has `S* 0.0.0.0/0 [1/0] via 10.0.0.2` and `O 10.5.0.0/24 [110/3] via 10.0.0.2`. Which route does the router use for 10.5.1.20?",
+        "options": [
+          { "id": "a", "text": "The default route, because its AD is lower" },
+          { "id": "b", "text": "The OSPF route, because it has the longest prefix match" },
+          { "id": "c", "text": "Both routes, with load balancing" },
+          { "id": "d", "text": "Neither route, because the next hop is the same" }
+        ],
+        "answer": "b",
+        "explanation": "Longest prefix match comes first. 10.5.0.0/24 matches 10.5.1.20 on 24 bits and 0.0.0.0/0 matches 0 bits, so the OSPF route is used. AD is only compared for routes with the same prefix."
+      },
+      {
+        "id": "cq-3.1-3",
+        "prompt": "Two routes to 192.168.50.0/24 are in the table: a static route `[1/0]` and an OSPF route `[110/5]`. Which route is installed in the routing table?",
+        "options": [
+          { "id": "a", "text": "The static route, because AD 1 is lower than AD 110" },
+          { "id": "b", "text": "The OSPF route, because metric 5 is higher than 0" },
+          { "id": "c", "text": "Both routes, with equal cost" },
+          { "id": "d", "text": "Neither route, because the prefixes are different" }
+        ],
+        "answer": "a",
+        "explanation": "The prefixes are the same, so the router compares AD. Lower AD wins, and static (1) beats OSPF (110)."
+      }
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "lesson-3.2",
+    "topicId": "3.2",
+    "title": "Troubleshoot IPv4 and IPv6 static routing",
+    "examFocus": "The verb is **troubleshoot**. You must configure static routes for a default route, a network route, a host route and a floating static route in IPv4 and IPv6. Then find why a static route is missing or not used. Always check two things: is the route in the table, and is the next hop reachable?",
+    "explanation": "A static route tells the router where to send traffic for a prefix when no dynamic protocol provides one. You add it in global configuration with `ip route` (IPv4) or `ipv6 route` (IPv6).\n\nThe blueprint names four forms:\n\n- **Default route**: `0.0.0.0 0.0.0.0` (IPv4) or `::/0` (IPv6). The router uses it when no more specific route matches.\n- **Network route**: a destination network and mask, for example `10.20.0.0 255.255.255.0` or `2001:db8:20::/64`.\n- **Host route**: a single host, with mask `255.255.255.255` or prefix `/128`.\n- **Floating static route**: a static route with an AD higher than the main route (for example 130, above OSPF 110). It sits in the configuration as a backup and appears in the table only when the main route is gone.\n\nUse a next-hop IP address on a broadcast segment such as Ethernet. An exit interface alone is valid on point-to-point links, but it can fail on Ethernet because the router has no next hop to resolve. The next hop must be reachable through a connected or recursive route, or the static route stays out of the routing table.\n\nFor IPv6, enable forwarding first with `ipv6 unicast-routing`.\n\nTroubleshooting order:\n1. `show ip route static` or `show ipv6 route static`: is the route in the table?\n2. `show running-config | include ip route`: are the prefix, mask and next hop correct?\n3. Ping the next hop: is it reachable?\n4. If a dynamic route wins instead of the static route, compare AD. The default static AD is 1. A floating static route must be higher than the main protocol AD: 110 for OSPF, 90 for EIGRP, 120 for RIP.",
+    "diagram": "static-route-types",
+    "config": "! IPv4 static routes\nip route 0.0.0.0 0.0.0.0 10.0.0.2\nip route 10.20.0.0 255.255.255.0 10.0.0.2\nip route 10.20.0.10 255.255.255.255 10.0.0.2\nip route 0.0.0.0 0.0.0.0 10.0.1.2 130\n!\n! IPv6 static routes\nipv6 unicast-routing\nipv6 route ::/0 2001:db8:1::2\nipv6 route 2001:db8:20::/64 2001:db8:1::2\nipv6 route 2001:db8:20::10/128 2001:db8:1::2\nipv6 route ::/0 2001:db8:2::2 130",
+    "verify": "R1# show ip route static\nCodes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP\n       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area\n       * - candidate default, U - per-user static route\n\nGateway of last resort is 10.0.0.2 to network 0.0.0.0\n\nS*    0.0.0.0/0 [1/0] via 10.0.0.2\nS     10.20.0.0/24 [1/0] via 10.0.0.2\nS     10.20.0.10/32 [1/0] via 10.0.0.2\n\nR1# show ipv6 route static\nIPv6 Routing Table - default - 5 entries\nCodes: C - Connected, L - Local, S - Static, U - Per-user Static route\nS   ::/0 [1/0]\n     via 2001:db8:1::2\nS   2001:db8:20::/64 [1/0]\n     via 2001:db8:1::2\nS   2001:db8:20::10/128 [1/0]\n     via 2001:db8:1::2\n\n! The floating static route with AD 130 is not shown because OSPF still provides a route.",
+    "commonFaults": [
+      {
+        "fault": "The static route is in the running configuration but not in `show ip route`.",
+        "fix": "The next hop is not reachable. Check the connected route to the next hop and fix the interface or the next-hop address."
+      },
+      {
+        "fault": "The floating static route is active while the OSPF route is still up.",
+        "fix": "Set its AD higher than OSPF AD 110, for example `ip route 0.0.0.0 0.0.0.0 10.0.1.2 130`. A static route with AD 1 always wins over OSPF."
+      },
+      {
+        "fault": "An Ethernet static route with only an exit interface fails: `ip route 10.20.0.0 255.255.255.0 GigabitEthernet0/0`.",
+        "fix": "On Ethernet, use a next-hop IP address. Exit-interface-only static routes are for point-to-point links."
+      },
+      {
+        "fault": "IPv6 static routes are configured, but hosts have no path.",
+        "fix": "Run `ipv6 unicast-routing` in global configuration. Without it, the router does not forward IPv6 packets."
+      },
+      {
+        "fault": "A static route to a subnet under a larger connected route is not installed.",
+        "fix": "A connected route with the same or a longer prefix wins over the static route. Check the interface mask and the destination prefix."
+      }
+    ],
+    "remember": [
+      "Static route forms: default `0.0.0.0/0` or `::/0`, network, host `/32` or `/128`, and floating (higher AD).",
+      "Use a next-hop IP on Ethernet. The next hop must be reachable, or the route is not installed.",
+      "A floating static route installs only when the main route fails. Set its AD above the main protocol AD."
+    ],
+    "checkQuestions": [
+      {
+        "id": "cq-3.2-1",
+        "prompt": "Which command installs a floating IPv4 static default route through 10.0.1.2 as a backup to OSPF?",
+        "options": [
+          { "id": "a", "text": "`ip route 0.0.0.0 0.0.0.0 10.0.1.2`" },
+          { "id": "b", "text": "`ip route 0.0.0.0 0.0.0.0 10.0.1.2 130`" },
+          { "id": "c", "text": "`ip route 0.0.0.0 255.255.255.255 10.0.1.2 110`" },
+          { "id": "d", "text": "`ip route 10.0.1.2 255.255.255.255 0.0.0.0 130`" }
+        ],
+        "answer": "b",
+        "explanation": "The last number on `ip route` is the AD. AD 130 is higher than OSPF AD 110, so the route stays out of the table until the OSPF route fails. Option a is a main static route with AD 1 and would beat OSPF."
+      },
+      {
+        "id": "cq-3.2-2",
+        "prompt": "`ip route 10.20.0.0 255.255.255.0 10.0.0.2` is in the configuration, but `show ip route` does not show it. What do you check first?",
+        "options": [
+          { "id": "a", "text": "The OSPF router ID" },
+          { "id": "b", "text": "Whether 10.0.0.2 is reachable" },
+          { "id": "c", "text": "The IPv6 forwarding setting" },
+          { "id": "d", "text": "The root bridge for VLAN 1" }
+        ],
+        "answer": "b",
+        "explanation": "A static route needs a reachable next hop. If 10.0.0.2 is not reachable through a connected or recursive route, the route is not installed in the table."
+      },
+      {
+        "id": "cq-3.2-3",
+        "prompt": "Which command adds a host route to 2001:db8:20::10 through 2001:db8:1::2?",
+        "options": [
+          { "id": "a", "text": "`ipv6 route 2001:db8:20::10/64 2001:db8:1::2`" },
+          { "id": "b", "text": "`ipv6 route 2001:db8:20::10/128 2001:db8:1::2`" },
+          { "id": "c", "text": "`ip route 2001:db8:20::10 255.255.255.255 2001:db8:1::2`" },
+          { "id": "d", "text": "`ipv6 route ::/0 2001:db8:20::10`" }
+        ],
+        "answer": "b",
+        "explanation": "A host route matches one address, so the IPv6 prefix is /128. The command is `ipv6 route <prefix>/128 <next hop>`."
+      }
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "lesson-3.3",
+    "topicId": "3.3",
+    "title": "Single-area OSPFv2 and OSPFv3",
+    "examFocus": "The topics are single-area OSPFv2 and OSPFv3: (a) neighbor adjacencies (no authentication), (b) point-to-point, (c) broadcast DR/BDR, (d) router ID. You must configure neighbors in area 0, read `show ip ospf neighbor`, and explain the DR/BDR election.",
+    "explanation": "OSPF is a link-state protocol. Routers form adjacencies, exchange link-state advertisements (LSAs) in one area (area 0 here), and run the SPF algorithm to build the routing table. The metric is cost: reference bandwidth (100 Mbps by default) divided by interface bandwidth.\n\n**Neighbor adjacency (3.3.a).** Two routers become neighbors when these values match on the link: area ID, hello and dead timers (broadcast and point-to-point: hello 10 s, dead 40 s), MTU (checked during database exchange), network type (broadcast or point-to-point), and the subnet mask or prefix. Each router needs a unique router ID, and the link must not be passive. Neighbor states go Down, Init, 2-Way, ExStart, Exchange, Loading, Full. Stuck in Init: one side is not receiving hellos (wrong subnet, passive interface, or a filter). Stuck in ExStart or Exchange: MTU mismatch. Stuck in 2-Way on a broadcast segment: normal for two DROther routers, which do not form a full adjacency.\n\n**Point-to-point (3.3.b).** On a point-to-point link (serial, or `ip ospf network point-to-point` on Ethernet) there is no DR/BDR election. Neighbors go straight to Full. Hellos use multicast 224.0.0.5 with timers 10/40.\n\n**Broadcast and DR/BDR (3.3.c).** On Ethernet (broadcast network type, the default), routers elect a Designated Router (DR) and a Backup Designated Router (BDR). DR and BDR form full adjacencies with all routers. DROther routers form full adjacencies only with the DR and BDR, and stay at 2-Way with each other. Election order: highest interface priority (default 1), then highest router ID. Priority 0 means the interface never becomes DR or BDR. The election is not preemptive: a new router with a higher priority does not take over a current DR. DROther routers send updates to 224.0.0.6 (DR/BDR). To force a new election, clear the OSPF process (`clear ip ospf process`) or shut and reopen the interface.\n\n**Router ID (3.3.d).** The router ID is a 32-bit value in IPv4 format. Selection order: 1) the manually configured `router-id`, 2) the highest IPv4 address on an up loopback interface, 3) the highest IPv4 address on an active physical interface. Set it manually. It does not change until the OSPF process restarts, and it must be unique.\n\n**OSPFv3.** OSPFv3 runs for IPv6. Enable it per interface with `ipv6 ospf 1 area 0` under the interface. There is no `network` statement under the process. It needs `ipv6 unicast-routing` and a router ID in IPv4 format, set with `router-id`. Neighbors use link-local addresses and multicast FF02::5 (all OSPF routers) and FF02::6 (DR/BDR). As in OSPFv2, neighbors need a unique router ID and matching area, timers, MTU and network type.",
+    "diagram": "ospf-dr-bdr",
+    "config": "! OSPFv2 on R1\nrouter ospf 1\n router-id 1.1.1.1\n network 10.0.0.0 0.0.0.255 area 0\n passive-interface GigabitEthernet0/2\n!\ninterface GigabitEthernet0/1\n ip ospf network point-to-point\n ip ospf 1 area 0\n!\n! OSPFv3 on R1\nipv6 unicast-routing\nipv6 router ospf 1\n router-id 1.1.1.1\n!\ninterface GigabitEthernet0/0\n ipv6 address 2001:db8:1::1/64\n ipv6 ospf 1 area 0",
+    "verify": "R1# show ip ospf neighbor\nNeighbor ID     Pri   State           Dead Time   Address         Interface\n2.2.2.2           1   FULL/DR         00:00:36    10.0.0.2        GigabitEthernet0/0\n3.3.3.3           1   FULL/BDR        00:00:31    10.0.0.3        GigabitEthernet0/0\n4.4.4.4           0   2WAY/DROTHER    00:00:38    10.0.0.4        GigabitEthernet0/0\n5.5.5.5           1   FULL/  -        00:00:35    10.0.0.5        GigabitEthernet0/1\n\nR1# show ip ospf interface brief\nInterface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C\nGi0/0        1     0               10.0.0.1/24        1     DR    3/3\nGi0/1        1     0               10.0.1.1/24        1     P2P   1/1\nGi0/2        1     0               10.0.2.1/24        1     DR    0/0",
+    "commonFaults": [
+      {
+        "fault": "Neighbors stay in DOWN or INIT.",
+        "fix": "One side is not receiving hellos. Check the area, the subnet and mask, `passive-interface`, the interface state, and any ACL on the link."
+      },
+      {
+        "fault": "Adjacency stops in EXSTART or EXCHANGE.",
+        "fix": "MTU mismatch. Make the MTU equal on both interfaces."
+      },
+      {
+        "fault": "Two DROther routers stay in 2-WAY.",
+        "fix": "This is normal on a broadcast segment. They form full adjacencies only with the DR and BDR."
+      },
+      {
+        "fault": "A router with a higher priority does not become the DR.",
+        "fix": "The DR election is not preemptive. Clear the OSPF process or bounce the interfaces to run a new election."
+      },
+      {
+        "fault": "OSPFv3 neighbors do not form, but OSPFv2 works.",
+        "fix": "Check `ipv6 unicast-routing`, the router ID, the area on the interface (`ipv6 ospf 1 area 0`), and that the link-local addresses are reachable."
+      },
+      {
+        "fault": "Two routers have the same router ID and the adjacency fails.",
+        "fix": "Router IDs must be unique. Check `show ip ospf` and set a unique `router-id` under the OSPF process."
+      }
+    ],
+    "remember": [
+      "Neighbor requirements: area, timers, MTU, subnet/prefix, network type, unique router ID, and the link is not passive.",
+      "Broadcast: DR and BDR by highest priority, then highest router ID. No preemption. Priority 0 never becomes DR or BDR. Point-to-point: no DR/BDR.",
+      "Router ID order: manual `router-id`, then highest loopback IPv4, then highest active interface IPv4. OSPFv3 is enabled per interface and needs an IPv4-format router ID."
+    ],
+    "checkQuestions": [
+      {
+        "id": "cq-3.3-1",
+        "prompt": "Two routers on an Ethernet segment are both DROther. What neighbor state do they show for each other?",
+        "options": [
+          { "id": "a", "text": "FULL" },
+          { "id": "b", "text": "2-WAY" },
+          { "id": "c", "text": "INIT" },
+          { "id": "d", "text": "EXSTART" }
+        ],
+        "answer": "b",
+        "explanation": "DROther routers form full adjacencies only with the DR and BDR. With each other they stay at 2-WAY. This is normal on a broadcast segment."
+      },
+      {
+        "id": "cq-3.3-2",
+        "prompt": "All routers on a broadcast segment use the default OSPF priority. Which value decides the DR?",
+        "options": [
+          { "id": "a", "text": "The highest router ID" },
+          { "id": "b", "text": "The lowest router ID" },
+          { "id": "c", "text": "The highest interface MAC address" },
+          { "id": "d", "text": "The lowest interface IP address" }
+        ],
+        "answer": "a",
+        "explanation": "DR election uses the highest interface priority first. When priorities are equal (default 1), the highest router ID wins."
+      },
+      {
+        "id": "cq-3.3-3",
+        "prompt": "OSPFv2 neighbors stay in EXSTART. What is the most likely cause?",
+        "options": [
+          { "id": "a", "text": "An MTU mismatch between the interfaces" },
+          { "id": "b", "text": "An area mismatch" },
+          { "id": "c", "text": "A duplicate router ID" },
+          { "id": "d", "text": "A wrong OSPF process ID" }
+        ],
+        "answer": "a",
+        "explanation": "Routers negotiate the database exchange in EXSTART. If the MTUs differ, the packets do not pass and the adjacency stays in EXSTART or EXCHANGE. Area mismatch and duplicate router ID stop the adjacency earlier."
+      }
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "lesson-3.4",
+    "topicId": "3.4",
+    "title": "Interpret HSRP and VRRP status",
+    "examFocus": "The verb is **interpret**. You read `show standby brief` and `show vrrp brief` output and state which router is Active or Master, which is Standby or Backup, the virtual IP, the priority and preempt setting, and what happens when the active router fails.",
+    "explanation": "HSRP and VRRP give hosts a default gateway that survives a router failure. Two or more routers share one virtual IP address and a virtual MAC address on a LAN. Hosts use the virtual IP as their default gateway.\n\n**HSRP (Cisco).** Roles are Active and Standby. The router with the highest priority wins. The default priority is 100, with a range of 1 to 255. The tie-break is the highest interface IP address. Preemption is disabled by default, so you add `standby <group> preempt`. HSRP uses UDP port 1985. HSRPv1 uses multicast 224.0.0.2 and virtual MAC 0000.0C07.ACxx. HSRPv2 uses multicast 224.0.0.102, group numbers 0 to 4095, and virtual MAC 0000.0C9F.Fxxx. All routers in the group must use the same `standby version 2` setting.\n\n**VRRP (RFC).** Roles are Master and Backup. The router with the highest priority wins. The default priority is 100. Preemption is enabled by default. The Master sends advertisements to 224.0.0.18 (IPv4) using IP protocol 112. The virtual MAC is 0000.5E00.01xx, where xx is the VRID in hex. VRRPv2 is IPv4 only. VRRPv3 supports IPv4 and IPv6. Priority 255 belongs to the router that owns the real interface IP address.\n\n**Reading `show standby brief`.** Columns: Interface, Grp, P (preempt enabled), State (Active, Standby, Init, Listen, Speak), Active (address of the active router), Standby, and Prio. On both routers, the Active column shows the active router interface address. The virtual IP is in the full `show standby` output.\n\n**Reading `show vrrp brief`.** Columns: Interface, Grp, Prio, Time, Pre, State. Look for `Master` or `Backup`.\n\n**Failover.** When the Active or Master router stops sending hellos or advertisements and the hold or master-down timer expires, the Standby or Backup router takes over. A router with preemption enabled and a higher priority takes over when it comes up. Hosts keep the same gateway IP, so traffic continues after a short delay.",
+    "diagram": "hsrp-failover",
+    "config": "! HSRPv2 on R1 (active)\ninterface GigabitEthernet0/0\n ip address 192.168.10.2 255.255.255.0\n standby version 2\n standby 10 ip 192.168.10.1\n standby 10 priority 110\n standby 10 preempt\n!\n! HSRPv2 on R2 (standby)\ninterface GigabitEthernet0/0\n ip address 192.168.10.3 255.255.255.0\n standby version 2\n standby 10 ip 192.168.10.1\n!\n! VRRP on R1 (master)\ninterface GigabitEthernet0/0\n vrrp 10 ip 192.168.10.1\n vrrp 10 priority 110",
+    "verify": "R1# show standby brief\n                     P indicates configured to preempt.\n                     |\nInterface   Grp  Pri P State    Active          Standby         Virtual IP\nGi0/0       10   110 P Active   local           192.168.10.3    192.168.10.1\n\nR2# show standby brief\nInterface   Grp  Pri P State    Active          Standby         Virtual IP\nGi0/0       10   100   Standby  192.168.10.2    local           192.168.10.1\n\nR1# show vrrp brief\nInterface          Grp Pri Time  Own Pre State   Master addr     Group addr\nGi0/0              10  110 3218       Y  Master  192.168.10.2    192.168.10.1",
+    "commonFaults": [
+      {
+        "fault": "Both routers show Standby, or both show Active.",
+        "fix": "The routers cannot hear each other. Check the VLAN, the group number, `standby version 2` on both sides, and any ACL that blocks UDP 1985 or the HSRP multicast."
+      },
+      {
+        "fault": "R2 has priority 150 but R1 stays Active.",
+        "fix": "HSRP preemption is off by default. Add `standby 10 preempt` on R2 and confirm the P column in `show standby brief`."
+      },
+      {
+        "fault": "Hosts lose the gateway when R1 fails.",
+        "fix": "The Standby router is not ready, or the virtual IP does not match. Check that both interfaces use the same group, virtual IP and version."
+      },
+      {
+        "fault": "In VRRP, the Backup router does not take over from the Master.",
+        "fix": "Check the VRID and group IP on both routers. A router that owns the real interface IP address has priority 255."
+      },
+      {
+        "fault": "A router shows Init for the group.",
+        "fix": "The interface is down, or the virtual IP is not configured yet on the group."
+      }
+    ],
+    "remember": [
+      "HSRP: Active/Standby, UDP 1985, default priority 100, preemption off by default. VRRP: Master/Backup, IP protocol 112, default priority 100, preemption on by default.",
+      "Highest priority wins. The tie-break is the highest interface IP address. HSRP virtual MAC is 0000.0C07.ACxx (v1) or 0000.0C9F.Fxxx (v2). VRRP virtual MAC is 0000.5E00.01xx.",
+      "In `show standby brief`, P means preempt and State is Active or Standby. In `show vrrp brief`, look for Master or Backup."
+    ],
+    "checkQuestions": [
+      {
+        "id": "cq-3.4-1",
+        "prompt": "R1 shows `Active local` and R2 shows `Standby`. You change R2 to priority 150 and enable preempt. What happens next?",
+        "options": [
+          { "id": "a", "text": "R2 takes over as the Active router" },
+          { "id": "b", "text": "R1 stays Active because HSRP is not preemptive" },
+          { "id": "c", "text": "Both routers become Active" },
+          { "id": "d", "text": "R2 stays Standby until R1 fails" }
+        ],
+        "answer": "a",
+        "explanation": "R2 now has a higher priority (150 over 110) and preemption is enabled, so R2 takes over as the Active router."
+      },
+      {
+        "id": "cq-3.4-2",
+        "prompt": "Which first-hop redundancy protocol uses IP protocol 112 and calls its routers Master and Backup?",
+        "options": [
+          { "id": "a", "text": "HSRP" },
+          { "id": "b", "text": "VRRP" },
+          { "id": "c", "text": "GLBP" },
+          { "id": "d", "text": "OSPF" }
+        ],
+        "answer": "b",
+        "explanation": "VRRP is the RFC protocol with Master and Backup roles. It uses IP protocol 112 and multicast 224.0.0.18. HSRP uses UDP 1985 and the roles Active and Standby."
+      },
+      {
+        "id": "cq-3.4-3",
+        "prompt": "In `show standby brief`, what does the P column show?",
+        "options": [
+          { "id": "a", "text": "The interface is configured to preempt" },
+          { "id": "b", "text": "The interface is passive" },
+          { "id": "c", "text": "The HSRP priority value" },
+          { "id": "d", "text": "The HSRP protocol version" }
+        ],
+        "answer": "a",
+        "explanation": "The output header says `P indicates configured to preempt`. The priority has its own column, Pri."
+      }
+    ],
+    "reviewed": false
+  }
+]

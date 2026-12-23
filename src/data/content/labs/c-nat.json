@@ -1,0 +1,88 @@
+[
+  {
+    "id": "c-nat",
+    "topicId": "4.3",
+    "title": "NAT/PAT overload on R1",
+    "type": "configure",
+    "difficulty": 2,
+    "summary": "Configure PAT for 192.168.1.0/24 on R1 with ACL 1, an inside interface, and an outside interface.",
+    "objective": "R1 has a LAN on Gi0/0 (192.168.1.1/24) and a WAN link on Gi0/1 (10.0.0.1/30) to R2.\n\nConfigure PAT overload on R1:\n1. Create standard ACL 1 to match 192.168.1.0/24.\n2. Mark Gi0/0 as the NAT inside interface and Gi0/1 as the NAT outside interface.\n3. Translate inside hosts with the Gi0/1 address and allow many hosts to share it (overload).\n\nUse show running-config and show ip nat translations to check your work.",
+    "devices": [
+      {
+        "name": "R1",
+        "kind": "router",
+        "interfaces": [
+          "Gi0/0",
+          "Gi0/1"
+        ]
+      },
+      {
+        "name": "R2",
+        "kind": "router",
+        "interfaces": [
+          "Gi0/0",
+          "Gi0/1"
+        ]
+      },
+      {
+        "name": "SW1",
+        "kind": "switch",
+        "interfaces": [
+          "Gi0/1",
+          "Gi0/2"
+        ]
+      }
+    ],
+    "links": [
+      [
+        "R1:Gi0/0",
+        "SW1:Gi0/1"
+      ],
+      [
+        "R1:Gi0/1",
+        "R2:Gi0/1"
+      ]
+    ],
+    "startingConfigs": {
+      "R1": "hostname R1\ninterface Gi0/0\n ip address 192.168.1.1 255.255.255.0\ninterface Gi0/1\n ip address 10.0.0.1 255.255.255.252",
+      "R2": "hostname R2\ninterface Gi0/0\n ip address 10.1.0.1 255.255.255.0\ninterface Gi0/1\n ip address 10.0.0.2 255.255.255.252\nip route 0.0.0.0 0.0.0.0 10.0.0.1",
+      "SW1": "hostname SW1"
+    },
+    "solutionConfigs": {
+      "R1": "access-list 1 permit 192.168.1.0 0.0.0.255\ninterface Gi0/0\n ip nat inside\ninterface Gi0/1\n ip nat outside\nip nat inside source list 1 interface Gi0/1 overload"
+    },
+    "expectedEndState": [
+      {
+        "device": "R1",
+        "type": "acl-entry",
+        "acl": "1",
+        "index": 0,
+        "entry": "permit 192.168.1.0 0.0.0.255"
+      },
+      {
+        "device": "R1",
+        "type": "nat-role",
+        "interface": "Gi0/0",
+        "role": "inside"
+      },
+      {
+        "device": "R1",
+        "type": "nat-role",
+        "interface": "Gi0/1",
+        "role": "outside"
+      },
+      {
+        "device": "R1",
+        "type": "nat-overload",
+        "acl": "1",
+        "interface": "Gi0/1"
+      }
+    ],
+    "hints": [
+      "NAT needs three parts: an ACL for the inside hosts, inside/outside roles on the interfaces, and the ip nat inside source command.",
+      "Standard ACL 1: access-list 1 permit 192.168.1.0 0.0.0.255. Under the interfaces: ip nat inside on Gi0/0 and ip nat outside on Gi0/1.",
+      "access-list 1 permit 192.168.1.0 0.0.0.255\ninterface Gi0/0\n ip nat inside\nexit\ninterface Gi0/1\n ip nat outside\nexit\nip nat inside source list 1 interface Gi0/1 overload"
+    ],
+    "reviewed": false
+  }
+]

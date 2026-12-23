@@ -1,0 +1,143 @@
+[
+  {
+    "id": "c-lacp",
+    "topicId": "2.1",
+    "title": "LACP EtherChannel between two switches",
+    "type": "configure",
+    "difficulty": 2,
+    "summary": "Bundle two links into LACP channel group 1 on both switches and make them 802.1Q trunks with native VLAN 99.",
+    "objective": "SW1 and SW2 are joined by two links: Gi0/1 to Gi0/1, and Gi0/2 to Gi0/2.\n\nOn BOTH switches, configure Gi0/1 and Gi0/2 so that:\n1. Both ports are in EtherChannel group 1 using LACP active mode.\n2. Both ports are trunk ports with native VLAN 99.\n\nUse show running-config and show interfaces trunk to check your work.",
+    "devices": [
+      {
+        "name": "SW1",
+        "kind": "switch",
+        "interfaces": [
+          "Gi0/1",
+          "Gi0/2"
+        ],
+        "vlans": [
+          {
+            "id": 99,
+            "name": "MGMT"
+          }
+        ]
+      },
+      {
+        "name": "SW2",
+        "kind": "switch",
+        "interfaces": [
+          "Gi0/1",
+          "Gi0/2"
+        ],
+        "vlans": [
+          {
+            "id": 99,
+            "name": "MGMT"
+          }
+        ]
+      }
+    ],
+    "links": [
+      [
+        "SW1:Gi0/1",
+        "SW2:Gi0/1"
+      ],
+      [
+        "SW1:Gi0/2",
+        "SW2:Gi0/2"
+      ]
+    ],
+    "startingConfigs": {
+      "SW1": "hostname SW1",
+      "SW2": "hostname SW2"
+    },
+    "solutionConfigs": {
+      "SW1": "interface Gi0/1\n channel-group 1 mode active\n switchport mode trunk\n switchport trunk native vlan 99\ninterface Gi0/2\n channel-group 1 mode active\n switchport mode trunk\n switchport trunk native vlan 99",
+      "SW2": "interface Gi0/1\n channel-group 1 mode active\n switchport mode trunk\n switchport trunk native vlan 99\ninterface Gi0/2\n channel-group 1 mode active\n switchport mode trunk\n switchport trunk native vlan 99"
+    },
+    "expectedEndState": [
+      {
+        "device": "SW1",
+        "type": "channel-group",
+        "interface": "Gi0/1",
+        "group": 1,
+        "mode": "active"
+      },
+      {
+        "device": "SW1",
+        "type": "channel-group",
+        "interface": "Gi0/2",
+        "group": 1,
+        "mode": "active"
+      },
+      {
+        "device": "SW1",
+        "type": "switchport-mode",
+        "interface": "Gi0/1",
+        "mode": "trunk"
+      },
+      {
+        "device": "SW1",
+        "type": "switchport-mode",
+        "interface": "Gi0/2",
+        "mode": "trunk"
+      },
+      {
+        "device": "SW1",
+        "type": "native-vlan",
+        "interface": "Gi0/1",
+        "vlan": 99
+      },
+      {
+        "device": "SW1",
+        "type": "native-vlan",
+        "interface": "Gi0/2",
+        "vlan": 99
+      },
+      {
+        "device": "SW2",
+        "type": "channel-group",
+        "interface": "Gi0/1",
+        "group": 1,
+        "mode": "active"
+      },
+      {
+        "device": "SW2",
+        "type": "channel-group",
+        "interface": "Gi0/2",
+        "group": 1,
+        "mode": "active"
+      },
+      {
+        "device": "SW2",
+        "type": "switchport-mode",
+        "interface": "Gi0/1",
+        "mode": "trunk"
+      },
+      {
+        "device": "SW2",
+        "type": "switchport-mode",
+        "interface": "Gi0/2",
+        "mode": "trunk"
+      },
+      {
+        "device": "SW2",
+        "type": "native-vlan",
+        "interface": "Gi0/1",
+        "vlan": 99
+      },
+      {
+        "device": "SW2",
+        "type": "native-vlan",
+        "interface": "Gi0/2",
+        "vlan": 99
+      }
+    ],
+    "hints": [
+      "LACP active mode is written as: channel-group <number> mode active.",
+      "Repeat the same commands on both member interfaces of both switches. Then set the trunk mode and native VLAN on those same interfaces.",
+      "On SW1 and on SW2, start in global config (configure terminal):\ninterface Gi0/1\n channel-group 1 mode active\n switchport mode trunk\n switchport trunk native vlan 99\nexit\ninterface Gi0/2\n channel-group 1 mode active\n switchport mode trunk\n switchport trunk native vlan 99\nexit"
+    ],
+    "reviewed": false
+  }
+]

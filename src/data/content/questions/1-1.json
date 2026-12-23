@@ -1,0 +1,343 @@
+[
+  {
+    "id": "q-1.1-01",
+    "topicId": "1.1",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "Users on a 100 Mbps link report slow transfers. `show interfaces Gi0/1` on the switch shows many late collisions, while the connected router shows CRC errors but no late collisions. What is the most likely cause?",
+    "options": [
+      { "id": "a", "text": "The cable is longer than 100 meters" },
+      { "id": "b", "text": "A duplex mismatch between the switch port and the router" },
+      { "id": "c", "text": "The speed is set to auto on both ends" },
+      { "id": "d", "text": "The switch port is in the wrong VLAN" }
+    ],
+    "answer": "b",
+    "explanation": "A duplex mismatch makes the half-duplex side see collisions for frames sent by the full-duplex side. The full-duplex side sees CRC/FCS errors and does not count late collisions. Fix both ends to the same speed and duplex, or set both to auto.",
+    "whyWrong": {
+      "a": "An over-length cable causes CRC errors and signal loss on both sides, not late collisions on one side only.",
+      "c": "Auto-negotiation on both ends normally resolves to the same speed and duplex. It does not create this asymmetric pattern by itself.",
+      "d": "A wrong VLAN breaks connectivity but does not cause late collisions or CRC errors."
+    },
+    "tags": ["scenario", "duplex", "interface-counters"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.1-02",
+    "topicId": "1.1",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "Which interface counter most directly shows frames that arrived damaged on the wire?",
+    "options": [
+      { "id": "a", "text": "CRC errors" },
+      { "id": "b", "text": "Output queue drops" },
+      { "id": "c", "text": "Late collisions" },
+      { "id": "d", "text": "Spanning-tree topology changes" }
+    ],
+    "answer": "a",
+    "explanation": "A CRC error means the frame's checksum did not match the received bits. This points to a physical-layer problem such as a bad cable, connector, or interference.",
+    "whyWrong": {
+      "b": "Output queue drops mean the interface ran out of buffer space to send frames, not that frames were damaged.",
+      "c": "Late collisions usually point to a duplex mismatch, not directly to damaged frames.",
+      "d": "Topology changes are STP events, not an interface error counter for frame damage."
+    },
+    "tags": ["cabling", "interface-counters"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.1-03",
+    "topicId": "1.1",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "What is the maximum standard distance for a copper twisted-pair Ethernet link (Cat5e or Cat6) from a switch to a host?",
+    "options": [
+      { "id": "a", "text": "100 meters" },
+      { "id": "b", "text": "185 meters" },
+      { "id": "c", "text": "550 meters" },
+      { "id": "d", "text": "1 kilometer" }
+    ],
+    "answer": "a",
+    "explanation": "Standard copper Ethernet horizontal cabling is limited to about 100 meters end to end. Longer runs need fiber or an intermediate device.",
+    "whyWrong": {
+      "b": "185 meters is the old 10BASE5 thick coax limit, not twisted-pair Ethernet.",
+      "c": "550 meters is a multimode fiber distance for some optics, not copper twisted pair.",
+      "d": "1 kilometer is a single-mode fiber distance, far beyond copper Ethernet limits."
+    },
+    "tags": ["distance", "cabling"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.1-04",
+    "topicId": "1.1",
+    "type": "fillblank",
+    "difficulty": 1,
+    "stem": "Late collisions on a switched Ethernet link usually point to a ____ mismatch between the two ends.",
+    "options": [],
+    "answer": "duplex",
+    "acceptedAnswers": ["duplex mismatch"],
+    "explanation": "When one side is full duplex and the other is half duplex, the half-duplex side can transmit while it is receiving. It detects collisions for traffic that is already many frames long, which shows up as late collisions.",
+    "whyWrong": {},
+    "tags": ["duplex"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.1-05",
+    "topicId": "1.1",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "A server connected to Gi0/1 reports slow transfers. Based on this output, what is the most likely cause?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified show output",
+      "content": "SW1# show interfaces Gi0/1\nGigabitEthernet0/1 is up, line protocol is up\n  Hardware is iGbE, address is 000c.2900.0011 (bia 000c.2900.0011)\n  MTU 1500 bytes, BW 1000000 Kbit/sec, DLY 10 usec\n  Full-duplex, 1000Mb/s, link type is auto, media type is 10/100/1000BaseTX\n  Input queue: 0/2000/0/0 (size/max/drops/flushes); Total output drops: 0\n  Output queue: 0/1000 (size/max)\n  5 minute input rate 0 bits/sec, 0 packets/sec\n     4512 input errors, 4500 CRC, 0 frame, 0 overrun, 0 ignored\n     0 input packets with dribble condition detected\n     0 output errors, 0 collisions, 0 interface resets\n     0 unknown protocol drops"
+    },
+    "options": [
+      { "id": "a", "text": "A damaged copper cable, connector, or port is corrupting frames" },
+      { "id": "b", "text": "A duplex mismatch" },
+      { "id": "c", "text": "A spanning-tree loop" },
+      { "id": "d", "text": "An IP address conflict" }
+    ],
+    "answer": "a",
+    "explanation": "The port is full duplex and has zero collisions and zero late collisions, but many CRC errors. That pattern points to a physical-layer fault such as a bad cable, bad RJ-45 connector, or faulty port. Replace the patch cord and test another port.",
+    "whyWrong": {
+      "b": "A duplex mismatch usually shows late collisions on the half-duplex side and CRC errors on the full-duplex side. There are no collisions here.",
+      "c": "A loop causes MAC flapping and high CPU, not a steady count of CRC errors on one port.",
+      "d": "An IP conflict affects two hosts and appears in ARP/log messages, not in interface CRC counters."
+    },
+    "tags": ["exhibit", "cabling", "interface-counters"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.1-06",
+    "topicId": "1.1",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "A fiber uplink between two switches is up but slow. The optical levels show a receive alarm. What is the most likely cause?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified transceiver diagnostics",
+      "content": "SW1# show interfaces Gi0/49 transceiver details\n  Lane 0:\n    Temperature: 32.10 Celsius\n    Voltage: 3.30 Volts\n    Current: 6.20 mA\n    Tx Power: -2.05 dBm\n    Rx Power: -30.10 dBm  (Alarm: LOW)\n    Tx Bias: 6.00 mA\n  Fault: Rx power low alarm"
+    },
+    "options": [
+      { "id": "a", "text": "A dirty or damaged fiber connector or a damaged fiber strand" },
+      { "id": "b", "text": "A duplex mismatch on the fiber link" },
+      { "id": "c", "text": "The two switches use different native VLANs" },
+      { "id": "d", "text": "PortFast is enabled on the fiber port" }
+    ],
+    "answer": "a",
+    "explanation": "Transmit power is normal but receive power is far too low, which raises the Rx low alarm. Clean and inspect the fiber connectors, check for bends, and test with a known-good patch cord. A bad strand, dirty end face, or wrong optic can also cause this.",
+    "whyWrong": {
+      "b": "Fiber links are full duplex. Duplex mismatch is a copper issue and does not lower optical receive power.",
+      "c": "A native VLAN mismatch is a Layer 2 configuration error; it does not cause the optical Rx power to drop.",
+      "d": "PortFast changes STP behavior. It has no effect on fiber signal levels."
+    },
+    "tags": ["exhibit", "fiber", "signal-levels"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.1-07",
+    "topicId": "1.1",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "Which fiber type supports the longest distances with the correct optics?",
+    "options": [
+      { "id": "a", "text": "Single-mode fiber" },
+      { "id": "b", "text": "Multimode fiber" },
+      { "id": "c", "text": "Cat6a copper" },
+      { "id": "d", "text": "Shielded twisted pair" }
+    ],
+    "answer": "a",
+    "explanation": "Single-mode fiber has a small core and carries a single light path, so it suffers less dispersion. It supports campus and long-haul distances (often kilometers) with single-mode optics.",
+    "whyWrong": {
+      "b": "Multimode fiber is cheaper for short runs (data center, building) but has higher dispersion and shorter distance limits.",
+      "c": "Cat6a copper is limited to about 100 meters.",
+      "d": "Shielded twisted pair is copper and also limited to about 100 meters."
+    },
+    "tags": ["fiber", "cable-types"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.1-08",
+    "topicId": "1.1",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "A switch port connected to a new server shows `notconnect` in `show interfaces status` even though the server NIC is enabled. What should you check first?",
+    "options": [
+      { "id": "a", "text": "The cable, connector, and link lights on both ends" },
+      { "id": "b", "text": "The server's DNS server address" },
+      { "id": "c", "text": "The default gateway on the server" },
+      { "id": "d", "text": "The spanning-tree root priority" }
+    ],
+    "answer": "a",
+    "explanation": "`notconnect` means the port has no physical link. Start at Layer 1: check the cable, the RJ-45 connectors, the patch panel, and the link LEDs. Also confirm the port is not administratively shut down and the speed is supported.",
+    "whyWrong": {
+      "b": "DNS is a Layer 7 setting. It cannot be checked until the link is up and the host has an IP address.",
+      "c": "A missing default gateway does not stop the switch port from getting a physical link.",
+      "d": "STP root priority affects forwarding topology, not whether a port sees a carrier."
+    },
+    "tags": ["scenario", "cabling", "interface-status"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.1-09",
+    "topicId": "1.1",
+    "type": "multi",
+    "difficulty": 2,
+    "stem": "Which two symptoms together point to a duplex mismatch? (Choose two.)",
+    "options": [
+      { "id": "a", "text": "Late collisions on one end of the link" },
+      { "id": "b", "text": "CRC/FCS errors on the other end of the link" },
+      { "id": "c", "text": "Both ends report `line protocol is down`" },
+      { "id": "d", "text": "The link runs at a lower speed than expected" },
+      { "id": "e", "text": "The port shows `err-disabled` with BPDU guard" }
+    ],
+    "answer": ["a", "b"],
+    "explanation": "With a duplex mismatch, the half-duplex side sees late collisions and the full-duplex side sees CRC/FCS errors. The link stays up, so users notice slow traffic and drops rather than a dead link.",
+    "whyWrong": {
+      "c": "A duplex mismatch does not bring the line protocol down. The link comes up and passes traffic, but with errors.",
+      "d": "A speed mismatch usually stops the link from coming up at all. It is a separate fault from duplex mismatch.",
+      "e": "BPDU guard err-disables a port when it receives a BPDU, which is an STP protection issue."
+    },
+    "tags": ["duplex", "interface-counters"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.1-10",
+    "topicId": "1.1",
+    "type": "dragdrop",
+    "difficulty": 2,
+    "stem": "Order the steps to diagnose and fix a suspected bad copper cable, from first to last.",
+    "options": [
+      { "id": "a", "text": "Check the link light and interface status" },
+      { "id": "b", "text": "Read error counters with `show interfaces`" },
+      { "id": "c", "text": "Swap the cable or use another known-good port" },
+      { "id": "d", "text": "Clear counters and confirm the errors stop" }
+    ],
+    "answer": ["a", "b", "c", "d"],
+    "explanation": "Confirm the link state first, then measure the errors. Replace one variable at a time (cable, then port). Finally clear counters and watch for new errors to prove the fix.",
+    "whyWrong": {},
+    "tags": ["dragdrop", "cabling"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.1-11",
+    "topicId": "1.1",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "A fiber uplink between two switches is up, but throughput is low and both ends show growing input errors and CRC. The fiber patch cord looks dusty at the connector. What is the best first fix?",
+    "options": [
+      { "id": "a", "text": "Clean or replace the fiber patch cord and connectors" },
+      { "id": "b", "text": "Change the native VLAN on both switches" },
+      { "id": "c", "text": "Set the port to half duplex" },
+      { "id": "d", "text": "Raise the spanning-tree priority" }
+    ],
+    "answer": "a",
+    "explanation": "Dirt on a fiber end face scatters light and causes signal loss and CRC errors. Clean the connectors with a proper fiber cleaning tool, or replace the patch cord. Check optical levels again afterwards.",
+    "whyWrong": {
+      "b": "Native VLAN settings affect Layer 2 tagging; they do not cause CRC errors on a fiber link.",
+      "c": "Fiber Ethernet does not support half duplex. Forcing it can break the link.",
+      "d": "STP priority changes which switch is root; it does not fix physical-layer frame errors."
+    },
+    "tags": ["scenario", "fiber", "cabling"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.1-12",
+    "topicId": "1.1",
+    "type": "multi",
+    "difficulty": 1,
+    "stem": "Which of these are fiber-optic connector types? (Choose three.)",
+    "options": [
+      { "id": "a", "text": "LC" },
+      { "id": "b", "text": "SC" },
+      { "id": "c", "text": "ST" },
+      { "id": "d", "text": "RJ-45" },
+      { "id": "e", "text": "F-type" }
+    ],
+    "answer": ["a", "b", "c"],
+    "explanation": "LC, SC, and ST are common fiber connectors. LC is small and common on SFP optics; SC is square; ST uses a bayonet twist. RJ-45 and F-type are copper connectors.",
+    "whyWrong": {
+      "d": "RJ-45 is the 8-pin modular connector used for copper twisted-pair Ethernet.",
+      "e": "The F-type connector is a threaded coaxial connector used for cable TV and some WAN links."
+    },
+    "tags": ["fiber", "cable-types"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.1-13",
+    "topicId": "1.1",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "A lab connects two switches directly. Auto-MDIX is disabled. Which copper cable type is correct for this switch-to-switch link?",
+    "options": [
+      { "id": "a", "text": "Straight-through cable" },
+      { "id": "b", "text": "Crossover cable" },
+      { "id": "c", "text": "Rollover cable" },
+      { "id": "d", "text": "Console cable" }
+    ],
+    "answer": "b",
+    "explanation": "Without Auto-MDIX, like devices (switch to switch, host to host) connect with a crossover cable. Unlike devices (switch to host) connect with a straight-through cable.",
+    "whyWrong": {
+      "a": "A straight-through cable connects unlike devices, such as a switch port to a PC NIC.",
+      "c": "A rollover cable is used for console access, not Ethernet links.",
+      "d": "A console cable is a rollover cable used to manage a device through its console port."
+    },
+    "tags": ["scenario", "pinout", "cabling"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.1-14",
+    "topicId": "1.1",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "A switch links to a small branch router. Users report slow traffic. Based on these two outputs, what should you do?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified show output",
+      "content": "SW1# show interfaces status\nPort      Name   Status       Vlan   Duplex  Speed  Type\nGi0/1            connected    1      a-half  a-100 10/100/1000BaseTX\n\nSW1# show interfaces Gi0/1 | include collisions|duplex\n  Half-duplex, 100Mb/s, link type is auto, media type is 10/100/1000BaseTX\n     482 late collisions, 0 output errors, 0 interface resets"
+    },
+    "options": [
+      { "id": "a", "text": "Set both ends to the same speed and duplex (auto on both, or matching hard-coded values)" },
+      { "id": "b", "text": "Replace the switch with a faster model" },
+      { "id": "c", "text": "Change the access VLAN to 100" },
+      { "id": "d", "text": "Disable spanning-tree PortFast on the router port" }
+    ],
+    "answer": "a",
+    "explanation": "The switch port negotiated half duplex at 100 Mbps and shows late collisions. Make both ends use auto-negotiation, or hard-code the same speed and duplex on both sides. Then clear counters and check that new late collisions stop.",
+    "whyWrong": {
+      "b": "The switch is not overloaded; the port is running in the wrong duplex mode.",
+      "c": "The VLAN is not related to late collisions. Changing it would only break connectivity.",
+      "d": "PortFast is a Spanning Tree setting for access ports and does not fix duplex errors."
+    },
+    "tags": ["exhibit", "duplex", "speed", "interface-counters"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.1-15",
+    "topicId": "1.1",
+    "type": "fillblank",
+    "difficulty": 1,
+    "stem": "Which IOS command shows a one-line status table for every switch port, including status, VLAN, duplex, and speed?",
+    "options": [],
+    "answer": "show interfaces status",
+    "acceptedAnswers": ["show interface status"],
+    "explanation": "`show interfaces status` gives a quick per-port summary: the port name, status (connected/notconnect), VLAN, duplex, speed, and media type. It is a fast first check when a user reports a dead link.",
+    "whyWrong": {},
+    "tags": ["command", "verify"],
+    "source": "original",
+    "reviewed": false
+  }
+]

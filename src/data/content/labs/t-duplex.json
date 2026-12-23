@@ -1,0 +1,66 @@
+[
+  {
+    "id": "t-duplex",
+    "topicId": "1.1",
+    "title": "Slow transfers: find the duplex mismatch",
+    "type": "troubleshoot",
+    "difficulty": 1,
+    "summary": "Users report slow transfers and lost packets between R1 and SW1. Find and fix the duplex fault.",
+    "objective": "Users report slow transfers and lost packets on the link between R1 Fa0/0 and SW1 Fa0/1.\n\nRun show interfaces on both devices. Find the fault on the link and fix it so both ends use the same duplex and speed settings.\n\nDevices: R1 (Fa0/0 192.168.1.1/24) and SW1 (Fa0/1 in VLAN 10).",
+    "devices": [
+      {
+        "name": "R1",
+        "kind": "router",
+        "interfaces": [
+          "Fa0/0"
+        ]
+      },
+      {
+        "name": "SW1",
+        "kind": "switch",
+        "interfaces": [
+          "Fa0/1",
+          "Fa0/2"
+        ],
+        "vlans": [
+          {
+            "id": 10,
+            "name": "USERS"
+          }
+        ]
+      }
+    ],
+    "links": [
+      [
+        "R1:Fa0/0",
+        "SW1:Fa0/1"
+      ]
+    ],
+    "startingConfigs": {
+      "R1": "hostname R1\ninterface Fa0/0\n ip address 192.168.1.1 255.255.255.0",
+      "SW1": "hostname SW1\ninterface Fa0/1\n switchport mode access\n switchport access vlan 10\n duplex full\n speed 100"
+    },
+    "solutionConfigs": {
+      "R1": "interface Fa0/0\n duplex full\n speed 100"
+    },
+    "expectedEndState": [
+      {
+        "device": "R1",
+        "type": "duplex-match",
+        "interface": "Fa0/0"
+      },
+      {
+        "device": "SW1",
+        "type": "duplex-match",
+        "interface": "Fa0/1"
+      }
+    ],
+    "fault": "SW1 Fa0/1 is hard-coded to full duplex and 100 Mb/s. R1 Fa0/0 is left on auto, so it falls back to half duplex. The result is late collisions on R1 and CRC errors on SW1.",
+    "hints": [
+      "Compare show interfaces on both ends of the link. Look at the duplex and speed lines and the error counters.",
+      "SW1 Fa0/1 is fixed to full duplex at 100 Mb/s. R1 Fa0/0 auto-negotiates to half duplex and shows late collisions. Make both ends match (for example, set R1 to full duplex at 100 Mb/s).",
+      "On R1:\ninterface Fa0/0\n duplex full\n speed 100\n(Or set both ends back to auto: interface Fa0/0 on R1 and interface Fa0/1 on SW1, then no duplex and no speed.)"
+    ],
+    "reviewed": false
+  }
+]

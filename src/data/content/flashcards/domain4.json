@@ -1,0 +1,1752 @@
+[
+  {
+    "id": "fc-4.1-01",
+    "topicId": "4.1",
+    "type": "basic",
+    "front": "What does AAA stand for, and what are its three functions?",
+    "back": "Authentication (who are you?), Authorization (what are you allowed to do?), Accounting (what did you do, and when?).",
+    "tags": ["aaa"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.1-02",
+    "topicId": "4.1",
+    "type": "basic",
+    "front": "Compare TACACS+ and RADIUS: transport protocol and port numbers.",
+    "back": "TACACS+ uses TCP port 49. RADIUS uses UDP: 1812 for authentication and 1813 for accounting (legacy 1645 and 1646).",
+    "tags": ["aaa", "tacacs+", "radius"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.1-03",
+    "topicId": "4.1",
+    "type": "basic",
+    "front": "Which AAA protocol encrypts the full packet body between the client and the server?",
+    "back": "TACACS+ encrypts the entire body of the packet. RADIUS encrypts only the password inside an Access-Request.",
+    "tags": ["aaa", "tacacs+", "radius"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.1-04",
+    "topicId": "4.1",
+    "type": "basic",
+    "front": "Which AAA protocol separates authentication from authorization, and which one combines them?",
+    "back": "TACACS+ separates authentication, authorization, and accounting. RADIUS combines authentication and authorization in one step.",
+    "tags": ["aaa", "tacacs+", "radius"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.1-05",
+    "topicId": "4.1",
+    "type": "basic",
+    "front": "Which AAA protocol is an open standard and which one is Cisco proprietary?",
+    "back": "RADIUS is an open standard (RFC 2865). TACACS+ is a Cisco proprietary protocol.",
+    "tags": ["aaa", "tacacs+", "radius"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.1-06",
+    "topicId": "4.1",
+    "type": "basic",
+    "front": "In AAA, what is the AAA client (network access device)?",
+    "back": "The router or switch that receives the user credentials and sends them to the AAA server. The AAA server makes the decision and replies to the client.",
+    "tags": ["aaa"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.1-07",
+    "topicId": "4.1",
+    "type": "command",
+    "front": "aaa new-model",
+    "back": "Enables AAA on the router or switch. After this command, login authentication uses the AAA method lists instead of the plain line password.",
+    "tags": ["aaa", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.1-08",
+    "topicId": "4.1",
+    "type": "command",
+    "front": "username admin secret cisco123",
+    "back": "Creates a local user named admin with the hashed password cisco123. Used with login local or as the local fallback in an AAA method list.",
+    "tags": ["aaa", "local-users", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.1-09",
+    "topicId": "4.1",
+    "type": "basic",
+    "front": "What is the difference between username admin password cisco123 and username admin secret cisco123?",
+    "back": "password stores the password in clear text or with a weak reversible encryption. secret stores a one-way hash. Use secret for local users.",
+    "tags": ["aaa", "local-users"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.1-10",
+    "topicId": "4.1",
+    "type": "command",
+    "front": "aaa authentication login default group tacacs+ local",
+    "back": "Sets the default login method list: try the TACACS+ server group first, then the local user database if no server answers.",
+    "tags": ["aaa", "method-list", "tacacs+", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.1-11",
+    "topicId": "4.1",
+    "type": "basic",
+    "front": "In the method list group tacacs+ local, what happens if the TACACS+ server answers and rejects the user?",
+    "back": "Login fails. IOS falls back to the next method (local) only when the server does not respond (timeout or unreachable), not when it rejects the credentials.",
+    "tags": ["aaa", "method-list"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.1-12",
+    "topicId": "4.1",
+    "type": "command",
+    "front": "aaa authentication login CONSOLE local",
+    "back": "Creates a named login method list called CONSOLE that checks only the local username database. Apply it to a line with login authentication CONSOLE.",
+    "tags": ["aaa", "method-list", "local-users", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.1-13",
+    "topicId": "4.1",
+    "type": "command",
+    "front": "login authentication CONSOLE",
+    "back": "Line configuration command. Applies the named AAA login method list CONSOLE to this line (for example line console 0).",
+    "tags": ["aaa", "method-list", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.1-14",
+    "topicId": "4.1",
+    "type": "command",
+    "front": "login local",
+    "back": "Line configuration command. Uses the local username and secret database for line login, without an AAA method list.",
+    "tags": ["aaa", "local-users", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.1-15",
+    "topicId": "4.1",
+    "type": "command",
+    "front": "aaa authorization exec default group tacacs+ local",
+    "back": "Asks the AAA server which privilege level and EXEC permissions the user gets after login. Falls back to the local database if the server does not answer.",
+    "tags": ["aaa", "authorization", "tacacs+", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.1-16",
+    "topicId": "4.1",
+    "type": "command",
+    "front": "aaa accounting exec default start-stop group tacacs+ local",
+    "back": "Sends an accounting record when an EXEC session starts and when it ends: who logged in, when, and for how long.",
+    "tags": ["aaa", "accounting", "tacacs+", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.1-17",
+    "topicId": "4.1",
+    "type": "command",
+    "front": "aaa accounting commands 15 default start-stop group tacacs+",
+    "back": "Logs every command run at privilege level 15 to the TACACS+ server, with start and stop records.",
+    "tags": ["aaa", "accounting", "tacacs+", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.1-18",
+    "topicId": "4.1",
+    "type": "command",
+    "front": "tacacs server TAC1",
+    "back": "Creates a TACACS+ server object named TAC1. In its submode, set address ipv4 10.1.1.10 and key S3cret (the shared secret).",
+    "tags": ["aaa", "tacacs+", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.1-19",
+    "topicId": "4.1",
+    "type": "command",
+    "front": "radius server RAD1",
+    "back": "Creates a RADIUS server object named RAD1. In its submode, set address ipv4 10.1.1.20 auth-port 1812 acct-port 1813 and key S3cret.",
+    "tags": ["aaa", "radius", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.1-20",
+    "topicId": "4.1",
+    "type": "basic",
+    "front": "What must match between the router and the AAA server for the shared key?",
+    "back": "The key (secret) must be identical on both. If it differs, the server discards the requests and authentication fails.",
+    "tags": ["aaa", "tacacs+", "radius"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.1-21",
+    "topicId": "4.1",
+    "type": "basic",
+    "front": "How does a RADIUS server send a privilege level of 15 to a Cisco router?",
+    "back": "In an attribute-value pair in the Access-Accept, for example the Cisco AV pair shell:priv-lvl=15.",
+    "tags": ["aaa", "radius", "authorization"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.1-22",
+    "topicId": "4.1",
+    "type": "basic",
+    "front": "Which AAA protocol is preferred for device administration (command authorization and accounting), and why?",
+    "back": "TACACS+. It separates authentication, authorization, and accounting, and it supports command-level authorization and accounting.",
+    "tags": ["aaa", "tacacs+"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.1-23",
+    "topicId": "4.1",
+    "type": "basic",
+    "front": "Which AAA protocol is commonly used for network access (802.1X, VPN, wireless), and why?",
+    "back": "RADIUS. It is an open standard supported by many vendors and network access devices.",
+    "tags": ["aaa", "radius"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.1-24",
+    "topicId": "4.1",
+    "type": "cloze",
+    "front": "When AAA is enabled with aaa new-model, the login method list used by default is named {{c1::default}}.",
+    "back": "The default method list applies to all lines and interfaces that do not reference a named method list.",
+    "tags": ["aaa", "method-list"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.1-25",
+    "topicId": "4.1",
+    "type": "basic",
+    "front": "Why use a named AAA method list such as CONSOLE with login authentication CONSOLE?",
+    "back": "To apply a different login method to specific lines. For example, the console uses local users only, while vty lines use TACACS+ first and local second.",
+    "tags": ["aaa", "method-list"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.2-01",
+    "topicId": "4.2",
+    "type": "basic",
+    "front": "Which protocol do SFTP and SCP both use, and on which port?",
+    "back": "Both run over SSH (TCP port 22), so the transfer is encrypted and authenticated.",
+    "tags": ["file-transfer", "sftp", "scp"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.2-02",
+    "topicId": "4.2",
+    "type": "basic",
+    "front": "What is the main difference between SFTP and SCP?",
+    "back": "SFTP is a full file-transfer protocol (list folders, get, put, delete, rename, resume). SCP is a simple copy: it only copies files.",
+    "tags": ["file-transfer", "sftp", "scp"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.2-03",
+    "topicId": "4.2",
+    "type": "basic",
+    "front": "Why should you not use TFTP or FTP to back up a configuration file?",
+    "back": "Both send data in clear text. FTP sends the username and password in clear text too. TFTP has almost no authentication. Use SCP or SFTP instead.",
+    "tags": ["file-transfer", "ftp", "tftp"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.2-04",
+    "topicId": "4.2",
+    "type": "basic",
+    "front": "Give the ports for SSH, FTP, and TFTP.",
+    "back": "SSH: TCP 22. FTP: TCP 21 (control) and TCP 20 (data in active mode). TFTP: UDP 69.",
+    "tags": ["file-transfer", "ports"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.2-05",
+    "topicId": "4.2",
+    "type": "command",
+    "front": "copy running-config scp://admin@10.1.1.10/switch-cfg.txt",
+    "back": "Copies the running configuration to an SCP server at 10.1.1.10, logging in as user admin. Creates switch-cfg.txt on the server.",
+    "tags": ["file-transfer", "scp", "backup", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.2-06",
+    "topicId": "4.2",
+    "type": "command",
+    "front": "copy scp://admin@10.1.1.10/router-ios.bin flash:",
+    "back": "Downloads the IOS image router-ios.bin from an SCP server into the router's flash memory.",
+    "tags": ["file-transfer", "scp", "image", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.2-07",
+    "topicId": "4.2",
+    "type": "command",
+    "front": "ip scp server enable",
+    "back": "Lets the router or switch act as an SCP server, so another device can copy files from its flash or to its flash.",
+    "tags": ["file-transfer", "scp", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.2-08",
+    "topicId": "4.2",
+    "type": "basic",
+    "front": "What must be configured before SSH or SCP works on a Cisco router or switch?",
+    "back": "A hostname and domain name, RSA keys, a local user or AAA login, transport input ssh on the vty lines, and ideally ip ssh version 2.",
+    "tags": ["file-transfer", "ssh", "prerequisites"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.2-09",
+    "topicId": "4.2",
+    "type": "command",
+    "front": "crypto key generate rsa modulus 2048",
+    "back": "Generates an RSA key pair on the device. This enables the SSH server. 2048 is the recommended modulus size.",
+    "tags": ["file-transfer", "ssh", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.2-10",
+    "topicId": "4.2",
+    "type": "command",
+    "front": "ip domain-name example.com",
+    "back": "Sets the domain name. Together with the hostname it makes the FQDN, which is needed to generate RSA keys for SSH.",
+    "tags": ["file-transfer", "ssh", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.2-11",
+    "topicId": "4.2",
+    "type": "command",
+    "front": "transport input ssh",
+    "back": "Line configuration command (under line vty). Allows only SSH connections on the vty lines and blocks Telnet.",
+    "tags": ["file-transfer", "ssh", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.2-12",
+    "topicId": "4.2",
+    "type": "command",
+    "front": "ip ssh version 2",
+    "back": "Forces the SSH server to use SSH version 2 only. SSH version 1 has known security weaknesses.",
+    "tags": ["file-transfer", "ssh", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.2-13",
+    "topicId": "4.2",
+    "type": "command",
+    "front": "show ip ssh",
+    "back": "Shows if SSH is enabled, the version, the authentication timeout, and the number of authentication retries.",
+    "tags": ["file-transfer", "ssh", "verify", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.2-14",
+    "topicId": "4.2",
+    "type": "command",
+    "front": "verify /md5 flash:c2960-lanbasek9-mz.122-55.SE.bin",
+    "back": "Calculates the MD5 hash of the IOS image in flash. Compare it with the checksum published by Cisco to confirm the file is intact.",
+    "tags": ["file-transfer", "image", "verify", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.2-15",
+    "topicId": "4.2",
+    "type": "basic",
+    "front": "Why verify the MD5 checksum of an IOS image after a file transfer?",
+    "back": "To confirm the image was not corrupted or changed during the transfer. Compare the local hash with the official Cisco checksum.",
+    "tags": ["file-transfer", "image", "verify"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.2-16",
+    "topicId": "4.2",
+    "type": "basic",
+    "front": "Which privilege level must the local user have to use SCP to or from a router acting as an SCP server?",
+    "back": "Privilege level 15. A lower-level user cannot copy files to or from the device.",
+    "tags": ["file-transfer", "scp"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.2-17",
+    "topicId": "4.2",
+    "type": "command",
+    "front": "copy flash:c2960-lanbasek9-mz.122-55.SE.bin scp://admin@10.1.1.10/",
+    "back": "Backs up the IOS image from flash to the SCP server at 10.1.1.10.",
+    "tags": ["file-transfer", "scp", "image", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.2-18",
+    "topicId": "4.2",
+    "type": "command",
+    "front": "copy running-config startup-config",
+    "back": "Saves the running configuration to NVRAM on the same device. This is a local save, not a secure remote backup. Use SCP or SFTP for an off-device backup.",
+    "tags": ["file-transfer", "backup", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.2-19",
+    "topicId": "4.2",
+    "type": "basic",
+    "front": "How does a user authenticate to SCP and SFTP on a router?",
+    "back": "With SSH authentication: a username and password (local or AAA) or SSH keys. The copy command prompts for the remote credentials when needed.",
+    "tags": ["file-transfer", "scp", "sftp", "ssh"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.2-20",
+    "topicId": "4.2",
+    "type": "basic",
+    "front": "What does the general copy command format look like for a secure remote transfer?",
+    "back": "copy <source> <destination>. For example: copy running-config scp://admin@10.1.1.10/cfg.txt or copy scp://admin@10.1.1.10/ios.bin flash:.",
+    "tags": ["file-transfer", "scp", "sftp"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.2-21",
+    "topicId": "4.2",
+    "type": "basic",
+    "front": "A user can only use Telnet on the vty lines. Which single command change blocks Telnet and allows SSH only?",
+    "back": "Under line vty 0 4, set transport input ssh. Save the configuration and confirm that SSH keys exist.",
+    "tags": ["file-transfer", "ssh", "troubleshoot"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.2-22",
+    "topicId": "4.2",
+    "type": "cloze",
+    "front": "SSH uses TCP port {{c1::22}} for secure remote management and file transfer.",
+    "back": "SCP and SFTP run over SSH, so they use the same TCP port 22.",
+    "tags": ["file-transfer", "ports", "ssh"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.2-23",
+    "topicId": "4.2",
+    "type": "cloze",
+    "front": "SCP and SFTP both encrypt the file transfer because they run over the {{c1::SSH}} protocol.",
+    "back": "FTP and TFTP do not encrypt the transfer.",
+    "tags": ["file-transfer", "scp", "sftp"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.2-24",
+    "topicId": "4.2",
+    "type": "cloze",
+    "front": "Under line vty 0 4, use transport input {{c1::ssh}} to allow only encrypted management sessions.",
+    "back": "The default is transport input all (Telnet and SSH). Restrict it to ssh.",
+    "tags": ["file-transfer", "ssh"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.2-25",
+    "topicId": "4.2",
+    "type": "command",
+    "front": "show flash:",
+    "back": "Lists the files in flash memory with their sizes. Use it to check that an IOS image is present before you copy it or boot from it.",
+    "tags": ["file-transfer", "verify", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.3-01",
+    "topicId": "4.3",
+    "type": "basic",
+    "front": "What does NAT do?",
+    "back": "Translates private IPv4 addresses to public addresses (and back) at the edge of a network. It hides internal addressing from outside networks and conserves public IPv4 addresses.",
+    "tags": ["nat"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.3-02",
+    "topicId": "4.3",
+    "type": "basic",
+    "front": "What is PAT (NAT overload)?",
+    "back": "Port Address Translation: many inside hosts share one public IP address. The router tells the flows apart by translating the source port number.",
+    "tags": ["nat", "pat"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.3-03",
+    "topicId": "4.3",
+    "type": "basic",
+    "front": "Name the four NAT address terms and define each one.",
+    "back": "Inside local: private IP of an internal host as seen inside. Inside global: public IP that represents the internal host to the outside. Outside local: IP of an external host as seen from inside. Outside global: public IP of the external host.",
+    "tags": ["nat", "terms"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.3-04",
+    "topicId": "4.3",
+    "type": "basic",
+    "front": "Which NAT term is the private IP address of an internal host?",
+    "back": "Inside local.",
+    "tags": ["nat", "terms"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.3-05",
+    "topicId": "4.3",
+    "type": "basic",
+    "front": "Which NAT term is the public IP address that represents an internal host to the outside world?",
+    "back": "Inside global.",
+    "tags": ["nat", "terms"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.3-06",
+    "topicId": "4.3",
+    "type": "command",
+    "front": "ip nat inside",
+    "back": "Interface configuration command. Marks the interface as connected to the inside (private) network. NAT translates traffic that enters an inside interface.",
+    "tags": ["nat", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.3-07",
+    "topicId": "4.3",
+    "type": "command",
+    "front": "ip nat outside",
+    "back": "Interface configuration command. Marks the interface as connected to the outside (public) network. NAT translates traffic that leaves an outside interface.",
+    "tags": ["nat", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.3-08",
+    "topicId": "4.3",
+    "type": "basic",
+    "front": "Why must you set ip nat inside and ip nat outside on the interfaces?",
+    "back": "NAT only translates packets that enter an inside interface and leave an outside interface (and return traffic in the other direction). Without both, nothing is translated.",
+    "tags": ["nat", "troubleshoot"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.3-09",
+    "topicId": "4.3",
+    "type": "command",
+    "front": "ip nat inside source static 10.1.1.5 203.0.113.5",
+    "back": "Static NAT: creates a permanent one-to-one mapping from inside local 10.1.1.5 to inside global 203.0.113.5. Common for publishing an internal server.",
+    "tags": ["nat", "static-nat", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.3-10",
+    "topicId": "4.3",
+    "type": "command",
+    "front": "ip nat inside source list 1 interface gi0/1 overload",
+    "back": "PAT using the outside interface address: translates inside hosts permitted by ACL 1 to the IP address of gi0/1 and uses port numbers to share that address.",
+    "tags": ["nat", "pat", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.3-11",
+    "topicId": "4.3",
+    "type": "command",
+    "front": "access-list 1 permit 10.1.1.0 0.0.0.255",
+    "back": "Defines the ACL that matches inside local addresses. In the NAT command, list 1 selects which internal hosts are translated.",
+    "tags": ["nat", "acl", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.3-12",
+    "topicId": "4.3",
+    "type": "command",
+    "front": "ip nat pool PUBLIC 203.0.113.10 203.0.113.20 netmask 255.255.255.0",
+    "back": "Defines a pool of public addresses named PUBLIC (203.0.113.10 to 203.0.113.20) for dynamic NAT or PAT.",
+    "tags": ["nat", "dynamic-nat", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.3-13",
+    "topicId": "4.3",
+    "type": "command",
+    "front": "ip nat inside source list 1 pool PUBLIC",
+    "back": "Dynamic NAT: translates sources permitted by ACL 1 to one-to-one addresses from pool PUBLIC. No port sharing.",
+    "tags": ["nat", "dynamic-nat", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.3-14",
+    "topicId": "4.3",
+    "type": "command",
+    "front": "ip nat inside source list 1 pool PUBLIC overload",
+    "back": "PAT with a pool: addresses from pool PUBLIC are shared by many inside hosts, using port translation.",
+    "tags": ["nat", "pat", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.3-15",
+    "topicId": "4.3",
+    "type": "command",
+    "front": "show ip nat translations",
+    "back": "Lists the active NAT translation table: inside local, inside global, outside local, outside global, and port numbers.",
+    "tags": ["nat", "verify", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.3-16",
+    "topicId": "4.3",
+    "type": "command",
+    "front": "show ip nat statistics",
+    "back": "Shows which interfaces are inside and outside, the number of active translations, hits and misses, and which pools or ACLs are used.",
+    "tags": ["nat", "verify", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.3-17",
+    "topicId": "4.3",
+    "type": "command",
+    "front": "clear ip nat translation *",
+    "back": "Deletes all dynamic NAT translations from the translation table. Static NAT entries stay.",
+    "tags": ["nat", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.3-18",
+    "topicId": "4.3",
+    "type": "basic",
+    "front": "Compare static NAT, dynamic NAT, and PAT.",
+    "back": "Static NAT: permanent one-to-one mapping. Dynamic NAT: one-to-one mapping from a pool, first come first served. PAT: many inside hosts share one or more public addresses, told apart by port numbers.",
+    "tags": ["nat", "pat", "dynamic-nat"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.3-19",
+    "topicId": "4.3",
+    "type": "basic",
+    "front": "Why is static NAT used for an internal web server?",
+    "back": "It gives the server a fixed public address, so outside users always reach it at the same address. Dynamic NAT and PAT without a static entry do not allow outside hosts to start a connection.",
+    "tags": ["nat", "static-nat"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.3-20",
+    "topicId": "4.3",
+    "type": "basic",
+    "front": "An internal host sends a packet to 198.51.100.10 on the internet. Which NAT term describes 198.51.100.10?",
+    "back": "Outside global (the public address of the external host). From the inside host point of view, it is usually also the outside local address.",
+    "tags": ["nat", "terms"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.3-21",
+    "topicId": "4.3",
+    "type": "basic",
+    "front": "How many NAT interfaces does a router need, and what types?",
+    "back": "At least one inside interface and one outside interface.",
+    "tags": ["nat"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.3-22",
+    "topicId": "4.3",
+    "type": "cloze",
+    "front": "NAT that translates many inside hosts to one public IP address using port numbers is called {{c1::PAT}} (Port Address Translation).",
+    "back": "PAT is also called NAT overload. It is the most common type in home and branch networks.",
+    "tags": ["nat", "pat"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.3-23",
+    "topicId": "4.3",
+    "type": "cloze",
+    "front": "The command ip nat inside source list 1 interface gi0/1 {{c1::overload}} enables port translation (PAT).",
+    "back": "Without overload, the interface address can support only one inside host at a time.",
+    "tags": ["nat", "pat"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.3-24",
+    "topicId": "4.3",
+    "type": "cloze",
+    "front": "The command show ip nat {{c1::translations}} displays the active NAT entries.",
+    "back": "Add the verbose keyword to show timers and more detail for each entry.",
+    "tags": ["nat", "verify"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.3-25",
+    "topicId": "4.3",
+    "type": "basic",
+    "front": "A host inside cannot reach the internet, but show ip nat statistics shows 0 active translations and no hits. What should you check first?",
+    "back": "Check that ip nat inside and ip nat outside are set on the correct interfaces, and that the NAT ACL permits the host's inside local address.",
+    "tags": ["nat", "troubleshoot"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.4-01",
+    "topicId": "4.4",
+    "type": "basic",
+    "front": "What does an A record map?",
+    "back": "A hostname (FQDN) to an IPv4 address. Example: www.example.com to 203.0.113.10.",
+    "tags": ["dns", "records"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.4-02",
+    "topicId": "4.4",
+    "type": "basic",
+    "front": "What does an AAAA record map?",
+    "back": "A hostname to an IPv6 address.",
+    "tags": ["dns", "records"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.4-03",
+    "topicId": "4.4",
+    "type": "basic",
+    "front": "What does a CNAME record do?",
+    "back": "Creates an alias: it maps one hostname to another hostname (the canonical name), not to an IP address.",
+    "tags": ["dns", "records"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.4-04",
+    "topicId": "4.4",
+    "type": "basic",
+    "front": "What does an MX record identify?",
+    "back": "The mail server or servers for a domain, each with a preference number. A lower preference value is tried first.",
+    "tags": ["dns", "records"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.4-05",
+    "topicId": "4.4",
+    "type": "basic",
+    "front": "What does an NS record identify?",
+    "back": "The authoritative name servers for a domain (which servers hold the official records for the zone).",
+    "tags": ["dns", "records"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.4-06",
+    "topicId": "4.4",
+    "type": "basic",
+    "front": "What does a PTR record do?",
+    "back": "Reverse DNS: maps an IP address to a hostname. PTR records live in the reverse zones in-addr.arpa (IPv4) and ip6.arpa (IPv6).",
+    "tags": ["dns", "records"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.4-07",
+    "topicId": "4.4",
+    "type": "basic",
+    "front": "Which record type resolves www.example.com to an IPv4 address?",
+    "back": "An A record.",
+    "tags": ["dns", "records"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.4-08",
+    "topicId": "4.4",
+    "type": "basic",
+    "front": "Which record type resolves www.example.com to an IPv6 address?",
+    "back": "An AAAA record.",
+    "tags": ["dns", "records"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.4-09",
+    "topicId": "4.4",
+    "type": "basic",
+    "front": "Which record type is used for reverse lookups, such as finding the hostname for 203.0.113.10?",
+    "back": "A PTR record.",
+    "tags": ["dns", "records"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.4-10",
+    "topicId": "4.4",
+    "type": "basic",
+    "front": "You want ftp.example.com to use the same server as www.example.com, without repeating the IP address. Which record do you add?",
+    "back": "A CNAME record: ftp.example.com as an alias of www.example.com.",
+    "tags": ["dns", "records"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.4-11",
+    "topicId": "4.4",
+    "type": "basic",
+    "front": "In an MX record, does a lower or higher preference number mean the server is preferred?",
+    "back": "Lower preference is preferred (for example, 10 is tried before 20).",
+    "tags": ["dns", "records", "mx"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.4-12",
+    "topicId": "4.4",
+    "type": "basic",
+    "front": "Can a CNAME record point directly to an IP address?",
+    "back": "No. A CNAME points to another hostname. The A or AAAA record of that hostname holds the IP address.",
+    "tags": ["dns", "records", "cname"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.4-13",
+    "topicId": "4.4",
+    "type": "basic",
+    "front": "Users report that mail to example.com is not delivered, but the web site works. Which DNS record should you check first?",
+    "back": "The MX records for example.com. Web traffic uses A or AAAA records, so the web site can work while mail records are wrong.",
+    "tags": ["dns", "diagnose", "mx"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.4-14",
+    "topicId": "4.4",
+    "type": "basic",
+    "front": "Which DNS record type must be correct for other DNS servers to find the authoritative servers for your domain?",
+    "back": "NS records, which name the authoritative name servers for the domain.",
+    "tags": ["dns", "records", "ns"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.4-15",
+    "topicId": "4.4",
+    "type": "command",
+    "front": "nslookup www.example.com",
+    "back": "Queries DNS for www.example.com. By default it asks for the A record and returns the IPv4 address.",
+    "tags": ["dns", "verify", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.4-16",
+    "topicId": "4.4",
+    "type": "command",
+    "front": "nslookup -type=mx example.com",
+    "back": "Asks DNS for the MX records of example.com and shows the mail servers with their preference values.",
+    "tags": ["dns", "verify", "mx", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.4-17",
+    "topicId": "4.4",
+    "type": "command",
+    "front": "nslookup -type=ns example.com",
+    "back": "Asks DNS for the NS records of example.com and shows the authoritative name servers.",
+    "tags": ["dns", "verify", "ns", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.4-18",
+    "topicId": "4.4",
+    "type": "command",
+    "front": "nslookup -type=ptr 203.0.113.10",
+    "back": "Reverse lookup: asks DNS for the PTR record of 203.0.113.10 to find its hostname.",
+    "tags": ["dns", "verify", "ptr", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.4-19",
+    "topicId": "4.4",
+    "type": "command",
+    "front": "ipconfig /all",
+    "back": "Windows command. Shows the host's IPv4 and IPv6 addresses, MAC address, default gateway, and the DNS servers it uses.",
+    "tags": ["dns", "verify", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.4-20",
+    "topicId": "4.4",
+    "type": "command",
+    "front": "ipconfig /displaydns",
+    "back": "Windows command. Shows the local DNS resolver cache: hostnames the PC has resolved recently.",
+    "tags": ["dns", "verify", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.4-21",
+    "topicId": "4.4",
+    "type": "basic",
+    "front": "Which transport protocol and port does DNS use?",
+    "back": "UDP port 53 for normal queries and responses. TCP port 53 for zone transfers, large responses, and DNSSEC.",
+    "tags": ["dns", "ports"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.4-22",
+    "topicId": "4.4",
+    "type": "cloze",
+    "front": "An AAAA record maps a hostname to an {{c1::IPv6}} address.",
+    "back": "An A record maps a hostname to an IPv4 address.",
+    "tags": ["dns", "records"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.4-23",
+    "topicId": "4.4",
+    "type": "cloze",
+    "front": "A {{c1::CNAME}} record maps one hostname to another hostname (an alias).",
+    "back": "A and AAAA records point to IP addresses; CNAME points to a name.",
+    "tags": ["dns", "records"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.4-24",
+    "topicId": "4.4",
+    "type": "cloze",
+    "front": "A {{c1::PTR}} record maps an IP address back to a hostname (reverse DNS).",
+    "back": "PTR records are stored in reverse zones such as in-addr.arpa.",
+    "tags": ["dns", "records"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.4-25",
+    "topicId": "4.4",
+    "type": "basic",
+    "front": "A PC can ping an IP address on the internet, but it cannot open a web site by name. What is the most likely DNS problem to check?",
+    "back": "Check the DNS server address configured on the PC (ipconfig /all), then test resolution with nslookup. Also check the A record for the web site name.",
+    "tags": ["dns", "diagnose"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.5-01",
+    "topicId": "4.5",
+    "type": "basic",
+    "front": "What does IPsec provide for VPN traffic?",
+    "back": "Confidentiality (encryption), integrity (data was not changed), authentication of the peers, and anti-replay protection for IP packets.",
+    "tags": ["vpn", "ipsec"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.5-02",
+    "topicId": "4.5",
+    "type": "basic",
+    "front": "Which IPsec protocol provides encryption, and what IP protocol number does it use?",
+    "back": "ESP (Encapsulating Security Payload), IP protocol 50. It can also provide integrity and authentication.",
+    "tags": ["vpn", "ipsec", "esp"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.5-03",
+    "topicId": "4.5",
+    "type": "basic",
+    "front": "Which IPsec protocol provides integrity and authentication but NO encryption?",
+    "back": "AH (Authentication Header), IP protocol 51.",
+    "tags": ["vpn", "ipsec", "ah"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.5-04",
+    "topicId": "4.5",
+    "type": "basic",
+    "front": "Why is ESP used more often than AH?",
+    "back": "ESP can encrypt traffic and also authenticate it. AH cannot encrypt, and AH also has problems when NAT is in the path.",
+    "tags": ["vpn", "ipsec", "esp", "ah"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.5-05",
+    "topicId": "4.5",
+    "type": "basic",
+    "front": "Compare IPsec tunnel mode and transport mode.",
+    "back": "Tunnel mode adds a new IP header and protects the whole original packet. It is used between gateways (site-to-site). Transport mode keeps the original IP header and protects only the payload. It is used between hosts.",
+    "tags": ["vpn", "ipsec"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.5-06",
+    "topicId": "4.5",
+    "type": "basic",
+    "front": "Which IPsec mode does a site-to-site VPN use?",
+    "back": "Tunnel mode. The gateways encapsulate the full original packet in a new IP packet.",
+    "tags": ["vpn", "ipsec", "site-to-site"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.5-07",
+    "topicId": "4.5",
+    "type": "basic",
+    "front": "Compare a site-to-site VPN with a remote-access VPN.",
+    "back": "Site-to-site VPN: connects two networks through VPN gateways (for example two branch routers). Remote-access VPN: connects one client device to the network (for example a laptop with a VPN client).",
+    "tags": ["vpn"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.5-08",
+    "topicId": "4.5",
+    "type": "basic",
+    "front": "Which protocol and UDP ports does IKE use?",
+    "back": "UDP port 500 for IKE negotiation. UDP port 4500 for NAT traversal (NAT-T).",
+    "tags": ["vpn", "ipsec", "ike"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.5-09",
+    "topicId": "4.5",
+    "type": "basic",
+    "front": "What is the purpose of IKE in IPsec?",
+    "back": "IKE negotiates the security parameters (encryption, hash, DH group, authentication), exchanges keys, and establishes the IPsec security associations.",
+    "tags": ["vpn", "ipsec", "ike"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.5-10",
+    "topicId": "4.5",
+    "type": "basic",
+    "front": "In IKEv1, what does Phase 1 establish?",
+    "back": "A secure management channel between the two peers, called the IKE SA (ISAKMP SA).",
+    "tags": ["vpn", "ipsec", "ike"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.5-11",
+    "topicId": "4.5",
+    "type": "basic",
+    "front": "In IKEv1, what does Phase 2 establish?",
+    "back": "The IPsec SAs for the data traffic (ESP or AH keys), inside the protected Phase 1 channel.",
+    "tags": ["vpn", "ipsec", "ike"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.5-12",
+    "topicId": "4.5",
+    "type": "basic",
+    "front": "Which is the newer and more secure IKE version: IKEv1 or IKEv2?",
+    "back": "IKEv2. It uses fewer messages, has built-in NAT traversal and keepalives, and supports mobility (MOBIKE).",
+    "tags": ["vpn", "ipsec", "ike"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.5-13",
+    "topicId": "4.5",
+    "type": "basic",
+    "front": "What is NAT-T (NAT traversal) and why is it needed for IPsec?",
+    "back": "NAT-T puts ESP inside UDP port 4500 so NAT devices can track the flow, because ESP itself has no port numbers.",
+    "tags": ["vpn", "ipsec", "nat"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.5-14",
+    "topicId": "4.5",
+    "type": "basic",
+    "front": "Which encryption algorithm should you choose for IPsec today?",
+    "back": "AES (for example AES-256). Avoid DES and 3DES because they are weak and old.",
+    "tags": ["vpn", "ipsec"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.5-15",
+    "topicId": "4.5",
+    "type": "basic",
+    "front": "What is a pre-shared key (PSK) in an IPsec VPN?",
+    "back": "A secret text key configured on both VPN peers. They use it to authenticate each other during the IKE exchange.",
+    "tags": ["vpn", "ipsec", "ike"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.5-16",
+    "topicId": "4.5",
+    "type": "command",
+    "front": "show crypto ipsec sa",
+    "back": "Shows the active IPsec security associations: SPIs, transform, and how many packets were encrypted and decrypted (check for zero counters).",
+    "tags": ["vpn", "ipsec", "verify", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.5-17",
+    "topicId": "4.5",
+    "type": "command",
+    "front": "show crypto ikev2 sa",
+    "back": "Shows IKEv2 security associations between the peers. If no SA appears, IKE negotiation failed. For IKEv1 use show crypto isakmp sa (QM_IDLE means established).",
+    "tags": ["vpn", "ipsec", "verify", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.5-18",
+    "topicId": "4.5",
+    "type": "command",
+    "front": "crypto isakmp policy 10",
+    "back": "Creates an IKEv1 ISAKMP policy with priority 10 (lower number = higher priority). Under it, set encryption, hash, authentication, DH group, and lifetime.",
+    "tags": ["vpn", "ipsec", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.5-19",
+    "topicId": "4.5",
+    "type": "command",
+    "front": "crypto isakmp key SECRET address 203.0.113.2",
+    "back": "Sets the pre-shared key SECRET for the IKEv1 peer at 203.0.113.2. Both peers must use the same key.",
+    "tags": ["vpn", "ipsec", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.5-20",
+    "topicId": "4.5",
+    "type": "command",
+    "front": "crypto ipsec transform-set TS esp-aes 256 esp-sha-hmac",
+    "back": "Defines a transform set named TS: ESP encryption with AES-256 and ESP integrity with HMAC-SHA.",
+    "tags": ["vpn", "ipsec", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.5-21",
+    "topicId": "4.5",
+    "type": "cloze",
+    "front": "ESP is IP protocol number {{c1::50}}, and AH is IP protocol number {{c1::51}}.",
+    "back": "Both are protected by IPsec. ESP can encrypt; AH cannot.",
+    "tags": ["vpn", "ipsec"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.5-22",
+    "topicId": "4.5",
+    "type": "cloze",
+    "front": "IKE negotiates on UDP port {{c1::500}}. When NAT is in the path, NAT-T uses UDP port {{c1::4500}}.",
+    "back": "Both ports must be allowed through firewalls for IPsec to come up.",
+    "tags": ["vpn", "ipsec", "ports"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.5-23",
+    "topicId": "4.5",
+    "type": "basic",
+    "front": "Which remote-access VPN type uses TLS and TCP port 443?",
+    "back": "An SSL/TLS VPN (for example Cisco AnyConnect). It uses TCP 443, so it passes through firewalls easily.",
+    "tags": ["vpn", "remote-access"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.5-24",
+    "topicId": "4.5",
+    "type": "cloze",
+    "front": "In tunnel mode, IPsec adds a new {{c1::IP header}} in front of the original packet.",
+    "back": "Transport mode keeps the original IP header and protects only the payload.",
+    "tags": ["vpn", "ipsec"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.5-25",
+    "topicId": "4.5",
+    "type": "basic",
+    "front": "What is an IPsec security association (SA)?",
+    "back": "A one-way agreement between two peers about the protocol, keys, algorithms, and SPI (Security Parameter Index). Each VPN direction has its own SA.",
+    "tags": ["vpn", "ipsec"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.6-01",
+    "topicId": "4.6",
+    "type": "basic",
+    "front": "What can a standard IPv4 ACL filter?",
+    "back": "Only the source IPv4 address. It cannot match destination, protocol, or port.",
+    "tags": ["acl", "standard-acl"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.6-02",
+    "topicId": "4.6",
+    "type": "basic",
+    "front": "What can an extended IPv4 ACL filter?",
+    "back": "Source and destination IP addresses, protocol (IP, TCP, UDP, ICMP), and port numbers. It filters at Layer 3 and Layer 4.",
+    "tags": ["acl", "extended-acl"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.6-03",
+    "topicId": "4.6",
+    "type": "basic",
+    "front": "Give the number ranges for numbered standard and extended IPv4 ACLs.",
+    "back": "Standard: 1 to 99 and 1300 to 1999. Extended: 100 to 199 and 2000 to 2699.",
+    "tags": ["acl"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.6-04",
+    "topicId": "4.6",
+    "type": "basic",
+    "front": "What is the implicit statement at the end of every IPv4 ACL?",
+    "back": "deny ip any any (deny all other traffic). It is not shown in the running config, but it is shown with match counters in show access-lists.",
+    "tags": ["acl"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.6-05",
+    "topicId": "4.6",
+    "type": "basic",
+    "front": "What is a wildcard mask?",
+    "back": "The inverse of a subnet mask, used in ACLs. A 0 bit means the address bit must match; a 1 bit means it is ignored. Example: 0.0.0.255 matches any address in the /24 network.",
+    "tags": ["acl", "wildcard"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.6-06",
+    "topicId": "4.6",
+    "type": "basic",
+    "front": "What wildcard mask does the keyword host 10.0.0.5 stand for?",
+    "back": "10.0.0.5 0.0.0.0. All bits must match, so only that one address matches.",
+    "tags": ["acl", "wildcard"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.6-07",
+    "topicId": "4.6",
+    "type": "basic",
+    "front": "What address and wildcard mask does the keyword any stand for?",
+    "back": "0.0.0.0 255.255.255.255. Every address matches.",
+    "tags": ["acl", "wildcard"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.6-08",
+    "topicId": "4.6",
+    "type": "basic",
+    "front": "How does a router process the lines in an ACL?",
+    "back": "Top to bottom. The first line that matches is applied and processing stops. The order of lines matters.",
+    "tags": ["acl"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.6-09",
+    "topicId": "4.6",
+    "type": "basic",
+    "front": "You must permit HTTP from subnet 10.1.1.0/24 to one server on port 80. What ACL type do you need?",
+    "back": "An extended ACL, because it must match source, destination, protocol (TCP), and port (80).",
+    "tags": ["acl", "extended-acl"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.6-10",
+    "topicId": "4.6",
+    "type": "basic",
+    "front": "Where should you place a standard ACL, and where should you place an extended ACL?",
+    "back": "Standard ACL: as close to the destination as possible. Extended ACL: as close to the source as possible.",
+    "tags": ["acl", "placement"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.6-11",
+    "topicId": "4.6",
+    "type": "basic",
+    "front": "Why place a standard ACL near the destination?",
+    "back": "It matches only the source. If you place it near the source, you may block that host's traffic to all destinations, not only the one you want to protect.",
+    "tags": ["acl", "placement"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.6-12",
+    "topicId": "4.6",
+    "type": "basic",
+    "front": "What does the established keyword match in an extended ACL?",
+    "back": "TCP segments with the ACK or RST flag set. It matches return traffic from connections that started inside the network.",
+    "tags": ["acl", "extended-acl"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.6-13",
+    "topicId": "4.6",
+    "type": "basic",
+    "front": "What does the interface command ip access-group WEB in do?",
+    "back": "Applies the ACL named WEB to incoming traffic on that interface.",
+    "tags": ["acl", "apply"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.6-14",
+    "topicId": "4.6",
+    "type": "basic",
+    "front": "In ip access-group NAME in, what does in mean compared with out?",
+    "back": "in: packets arriving at the interface from the attached network. out: packets leaving the interface toward the attached network. Both are from the router's point of view.",
+    "tags": ["acl", "apply"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.6-15",
+    "topicId": "4.6",
+    "type": "command",
+    "front": "access-list 10 permit 192.168.1.0 0.0.0.255",
+    "back": "Standard numbered ACL 10: permits source addresses in 192.168.1.0/24. Remember the implicit deny ip any any at the end.",
+    "tags": ["acl", "standard-acl", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.6-16",
+    "topicId": "4.6",
+    "type": "command",
+    "front": "access-list 100 deny ip 10.1.1.0 0.0.0.255 any",
+    "back": "Extended numbered ACL 100: denies all IP traffic from 10.1.1.0/24 to any destination.",
+    "tags": ["acl", "extended-acl", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.6-17",
+    "topicId": "4.6",
+    "type": "command",
+    "front": "access-list 100 permit tcp any host 198.51.100.10 eq 443",
+    "back": "Extended numbered ACL 100: permits HTTPS (TCP port 443) from any source to the server 198.51.100.10.",
+    "tags": ["acl", "extended-acl", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.6-18",
+    "topicId": "4.6",
+    "type": "command",
+    "front": "ip access-list extended WEB-IN",
+    "back": "Creates a named extended ACL called WEB-IN and enters ACL configuration mode, where you can add permit and deny lines with optional sequence numbers.",
+    "tags": ["acl", "named-acl", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.6-19",
+    "topicId": "4.6",
+    "type": "command",
+    "front": "ip access-list standard MGMT",
+    "back": "Creates a named standard ACL called MGMT and enters ACL configuration mode. Same idea as numbered standard ACLs, but you can edit lines by sequence number.",
+    "tags": ["acl", "named-acl", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.6-20",
+    "topicId": "4.6",
+    "type": "command",
+    "front": "ip access-group WEB-IN in",
+    "back": "Interface configuration command. Applies the named ACL WEB-IN to inbound traffic on the interface.",
+    "tags": ["acl", "apply", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.6-21",
+    "topicId": "4.6",
+    "type": "command",
+    "front": "show access-lists",
+    "back": "Shows all ACLs with sequence numbers and match counters for each line. Use the counters to find where traffic matches.",
+    "tags": ["acl", "verify", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.6-22",
+    "topicId": "4.6",
+    "type": "command",
+    "front": "show ip interface gi0/0",
+    "back": "Shows interface details, including which inbound and outbound ACLs are applied to it.",
+    "tags": ["acl", "verify", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.6-23",
+    "topicId": "4.6",
+    "type": "basic",
+    "front": "How do you remove one line from a named ACL while keeping the other lines?",
+    "back": "Use the sequence number: enter ip access-list extended NAME, then no <sequence-number> for the line you want to delete.",
+    "tags": ["acl", "named-acl"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.6-24",
+    "topicId": "4.6",
+    "type": "basic",
+    "front": "What is the remark keyword used for in an ACL?",
+    "back": "It adds a comment line to the ACL for documentation. It has no effect on filtering.",
+    "tags": ["acl", "named-acl"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.6-25",
+    "topicId": "4.6",
+    "type": "cloze",
+    "front": "An extended ACL should be placed as close as possible to the {{c1::source}}.",
+    "back": "A standard ACL should be placed as close as possible to the destination.",
+    "tags": ["acl", "placement"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.7-01",
+    "topicId": "4.7",
+    "type": "basic",
+    "front": "What does DHCP snooping protect against?",
+    "back": "Rogue DHCP servers (an attacker handing out wrong gateway or DNS settings) and DHCP starvation. It filters DHCP messages on untrusted ports.",
+    "tags": ["l2-security", "dhcp-snooping"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.7-02",
+    "topicId": "4.7",
+    "type": "basic",
+    "front": "Compare trusted and untrusted ports in DHCP snooping.",
+    "back": "Trusted ports connect to the DHCP server or the uplink toward it and allow server messages (OFFER, ACK). Untrusted ports face clients and drop DHCP server messages.",
+    "tags": ["l2-security", "dhcp-snooping"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.7-03",
+    "topicId": "4.7",
+    "type": "basic",
+    "front": "What is the DHCP snooping binding database?",
+    "back": "A table of MAC address, IP address, lease time, VLAN, and interface for each DHCP client on untrusted ports. Dynamic ARP Inspection uses it.",
+    "tags": ["l2-security", "dhcp-snooping"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.7-04",
+    "topicId": "4.7",
+    "type": "command",
+    "front": "ip dhcp snooping",
+    "back": "Global configuration command. Enables DHCP snooping on the switch.",
+    "tags": ["l2-security", "dhcp-snooping", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.7-05",
+    "topicId": "4.7",
+    "type": "command",
+    "front": "ip dhcp snooping vlan 10",
+    "back": "Global configuration command. Enables DHCP snooping on VLAN 10 only.",
+    "tags": ["l2-security", "dhcp-snooping", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.7-06",
+    "topicId": "4.7",
+    "type": "command",
+    "front": "ip dhcp snooping trust",
+    "back": "Interface configuration command. Marks the port as trusted, for example the port toward the DHCP server or the uplink.",
+    "tags": ["l2-security", "dhcp-snooping", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.7-07",
+    "topicId": "4.7",
+    "type": "command",
+    "front": "show ip dhcp snooping binding",
+    "back": "Displays the DHCP snooping binding table: MAC, IP, lease, VLAN, and interface for each learned client.",
+    "tags": ["l2-security", "dhcp-snooping", "verify", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.7-08",
+    "topicId": "4.7",
+    "type": "basic",
+    "front": "What does Dynamic ARP Inspection (DAI) protect against?",
+    "back": "ARP spoofing and ARP poisoning. An attacker claims another host's IP address with its own MAC address to become a man-in-the-middle.",
+    "tags": ["l2-security", "dai"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.7-09",
+    "topicId": "4.7",
+    "type": "basic",
+    "front": "How does DAI decide if an ARP packet is valid?",
+    "back": "It inspects ARP packets on untrusted ports and compares the sender IP-to-MAC mapping with the DHCP snooping binding table. Invalid packets are dropped and logged.",
+    "tags": ["l2-security", "dai"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.7-10",
+    "topicId": "4.7",
+    "type": "basic",
+    "front": "Which prerequisite does DAI need to validate ARP packets?",
+    "back": "DHCP snooping, to build the binding table (or you can add static ARP ACLs for hosts with static IP addresses).",
+    "tags": ["l2-security", "dai"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.7-11",
+    "topicId": "4.7",
+    "type": "command",
+    "front": "ip arp inspection vlan 10",
+    "back": "Global configuration command. Enables Dynamic ARP Inspection on VLAN 10.",
+    "tags": ["l2-security", "dai", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.7-12",
+    "topicId": "4.7",
+    "type": "command",
+    "front": "ip arp inspection trust",
+    "back": "Interface configuration command. Marks the port as trusted for DAI, so its ARP packets are not inspected. Use it for uplinks and server ports.",
+    "tags": ["l2-security", "dai", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.7-13",
+    "topicId": "4.7",
+    "type": "command",
+    "front": "show ip arp inspection",
+    "back": "Shows the DAI status for each VLAN and statistics about inspected and dropped ARP packets.",
+    "tags": ["l2-security", "dai", "verify", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.7-14",
+    "topicId": "4.7",
+    "type": "basic",
+    "front": "What is the purpose of port security?",
+    "back": "It limits which source MAC addresses (and how many) can be learned on an access port. This stops MAC flooding and unauthorized devices.",
+    "tags": ["l2-security", "port-security"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.7-15",
+    "topicId": "4.7",
+    "type": "command",
+    "front": "switchport port-security",
+    "back": "Interface configuration command. Enables port security on an access port. Default maximum is 1 MAC, default violation is shutdown.",
+    "tags": ["l2-security", "port-security", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.7-16",
+    "topicId": "4.7",
+    "type": "command",
+    "front": "switchport port-security maximum 2",
+    "back": "Interface configuration command. Allows up to 2 secure MAC addresses on the port, for example a phone and a PC.",
+    "tags": ["l2-security", "port-security", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.7-17",
+    "topicId": "4.7",
+    "type": "command",
+    "front": "switchport port-security mac-address sticky",
+    "back": "Interface configuration command. Dynamically learned MAC addresses are converted to sticky secure MAC addresses and stored in the running config.",
+    "tags": ["l2-security", "port-security", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.7-18",
+    "topicId": "4.7",
+    "type": "basic",
+    "front": "Compare the three port security violation modes: protect, restrict, and shutdown.",
+    "back": "protect: drops frames from unknown MACs, no log or counter. restrict: drops and logs, increments the violation counter. shutdown: default; puts the port in err-disabled state and drops all traffic.",
+    "tags": ["l2-security", "port-security"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.7-19",
+    "topicId": "4.7",
+    "type": "basic",
+    "front": "A port with port security in shutdown mode has no connectivity after a violation. What happened, and how do you recover the port?",
+    "back": "The port is err-disabled. Fix the cause, then shut down and re-enable the interface (or configure errdisable recovery cause psecure-violation).",
+    "tags": ["l2-security", "port-security", "troubleshoot"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.7-20",
+    "topicId": "4.7",
+    "type": "command",
+    "front": "show port-security interface gi0/1",
+    "back": "Shows port security status, maximum and current MAC count, violation mode, and violation count for the interface.",
+    "tags": ["l2-security", "port-security", "verify", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.7-21",
+    "topicId": "4.7",
+    "type": "basic",
+    "front": "What does storm control do?",
+    "back": "Limits broadcast, multicast, and unknown unicast flood traffic on a port by a threshold (percent of bandwidth, bps, or pps) to protect the network from broadcast storms.",
+    "tags": ["l2-security", "storm-control"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.7-22",
+    "topicId": "4.7",
+    "type": "command",
+    "front": "storm-control broadcast level 20",
+    "back": "Interface configuration command. Limits broadcast traffic to 20 percent of the interface bandwidth. Traffic above the level is dropped or triggers the action.",
+    "tags": ["l2-security", "storm-control", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.7-23",
+    "topicId": "4.7",
+    "type": "basic",
+    "front": "What does IPv6 RA guard do?",
+    "back": "Blocks rogue IPv6 Router Advertisement (RA) messages on untrusted ports. This stops an attacker from acting as a fake IPv6 default router or sending wrong prefixes.",
+    "tags": ["l2-security", "ra-guard", "ipv6"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.7-24",
+    "topicId": "4.7",
+    "type": "command",
+    "front": "ipv6 nd raguard policy HOST",
+    "back": "Global configuration command. Creates an RA guard policy named HOST. In the policy, set device-role host, then attach it to client ports with ipv6 nd raguard attach-policy HOST.",
+    "tags": ["l2-security", "ra-guard", "ipv6", "command"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "fc-4.7-25",
+    "topicId": "4.7",
+    "type": "cloze",
+    "front": "DAI drops ARP packets on untrusted ports when the IP-to-{{c1::MAC}} mapping does not match the DHCP snooping binding table.",
+    "back": "DAI protects against ARP spoofing. Trusted ports (uplinks) are not inspected.",
+    "tags": ["l2-security", "dai"],
+    "source": "original",
+    "reviewed": false
+  }
+]

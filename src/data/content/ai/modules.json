@@ -1,0 +1,324 @@
+[
+  {
+    "kind": "flash",
+    "id": "mod-snmp",
+    "topicId": "5.4",
+    "title": "SNMP in one screen",
+    "summary": "SNMP monitors and manages devices. Know the manager and agent roles, the three versions, and the difference between polling and traps.",
+    "cards": [
+      {
+        "id": "snmp-c1",
+        "front": "SNMP manager and agent",
+        "back": "The manager (NMS) collects data and sends changes. The agent runs on the managed device and answers requests. The MIB is the tree of variables that the agent exposes."
+      },
+      {
+        "id": "snmp-c2",
+        "front": "SNMPv1 and SNMPv2c security",
+        "back": "Both use community strings in clear text: read-only (ro) and read-write (rw). There is no encryption and no per-user authentication. SNMPv2c adds 64-bit counters and GETBULK, but the security model is the same."
+      },
+      {
+        "id": "snmp-c3",
+        "front": "SNMPv3",
+        "back": "Adds a username and two security services: authentication (the message comes from a trusted user) and privacy or encryption (the data is hidden). noAuthNoPriv, authNoPriv, authPriv. For management across an untrusted network, use authPriv."
+      },
+      {
+        "id": "snmp-c4",
+        "front": "Polling, trap, and inform",
+        "back": "Polling: the manager asks the agent (GET). Trap: the agent sends an unsolicited alert to the manager on UDP 162 and gets no acknowledgement. Inform: like a trap, but the manager acknowledges it."
+      },
+      {
+        "id": "snmp-c5",
+        "front": "SNMP ports",
+        "back": "The agent listens on UDP 161 for requests from the manager. The manager listens on UDP 162 for traps and informs from agents."
+      }
+    ],
+    "checks": [
+      {
+        "id": "snmp-q1",
+        "prompt": "Which SNMP version adds authentication and encryption (privacy) and uses a username instead of a community string?",
+        "options": [
+          { "id": "a", "text": "SNMPv1" },
+          { "id": "b", "text": "SNMPv2c" },
+          { "id": "c", "text": "SNMPv3" },
+          { "id": "d", "text": "SNMP over HTTPS" }
+        ],
+        "answerId": "c",
+        "explanation": "SNMPv3 adds the user-based security model with authentication and privacy (authPriv). SNMPv1 and SNMPv2c use clear-text community strings."
+      },
+      {
+        "id": "snmp-q2",
+        "prompt": "An agent sends an unsolicited alert to the manager on UDP port 162. The manager does not acknowledge it. What is this message?",
+        "options": [
+          { "id": "a", "text": "GET request" },
+          { "id": "b", "text": "Trap" },
+          { "id": "c", "text": "Inform" },
+          { "id": "d", "text": "Response" }
+        ],
+        "answerId": "b",
+        "explanation": "A trap is unacknowledged and goes to UDP 162. An inform is also sent to UDP 162 but the manager acknowledges it. GET and Response use UDP 161."
+      },
+      {
+        "id": "snmp-q3",
+        "prompt": "Which message does an SNMP manager send to ask an agent for one value in the MIB?",
+        "options": [
+          { "id": "a", "text": "GET" },
+          { "id": "b", "text": "SET" },
+          { "id": "c", "text": "TRAP" },
+          { "id": "d", "text": "RESPONSE" }
+        ],
+        "answerId": "a",
+        "explanation": "GET asks the agent for a value. SET writes a value. A trap is an alert from the agent. A response answers a request."
+      },
+      {
+        "id": "snmp-q4",
+        "prompt": "What is the main security weakness of SNMPv2c with a community string?",
+        "options": [
+          { "id": "a", "text": "Community strings are sent in clear text and act like a shared password" },
+          { "id": "b", "text": "It cannot read the MIB" },
+          { "id": "c", "text": "It uses TCP port 443" },
+          { "id": "d", "text": "It encrypts data with AES, which is too slow" }
+        ],
+        "answerId": "a",
+        "explanation": "A community string is a shared secret in clear text. Anyone who captures it can read or write, depending on ro or rw. SNMPv2c also uses UDP 161 and 162, not TCP 443."
+      },
+      {
+        "id": "snmp-q5",
+        "prompt": "On which UDP port does the SNMP agent listen for requests from the manager?",
+        "options": [
+          { "id": "a", "text": "UDP 161" },
+          { "id": "b", "text": "UDP 162" },
+          { "id": "c", "text": "TCP 161" },
+          { "id": "d", "text": "TCP 22" }
+        ],
+        "answerId": "a",
+        "explanation": "The agent listens on UDP 161 for GET, SET, and other requests. The manager listens on UDP 162 for traps and informs. SNMP uses UDP, not TCP."
+      }
+    ],
+    "reviewed": false
+  },
+  {
+    "kind": "flash",
+    "id": "mod-management",
+    "topicId": "5.3",
+    "title": "Network management approaches",
+    "summary": "Five ways to manage a network: device-based, cloud-based, controller-based, automation-based, and infrastructure as code. Know what each one means and what changes with it.",
+    "cards": [
+      {
+        "id": "mgmt-c1",
+        "front": "Device-based management",
+        "back": "You configure and monitor each device on its own: SSH, CLI, and per-device tools. Simple to start, but slow and easy to get wrong when there are many devices."
+      },
+      {
+        "id": "mgmt-c2",
+        "front": "Cloud-based management",
+        "back": "A management platform runs in the cloud or is hosted by a provider. You reach it and the devices over the Internet or WAN. It scales well, but it depends on the WAN and the provider, and the management path needs strong security."
+      },
+      {
+        "id": "mgmt-c3",
+        "front": "Controller-based management",
+        "back": "A central controller (for example, a wireless LAN controller or an SDN controller) pushes policy to devices. It has a northbound API for apps and southbound links to the devices. The devices keep forwarding traffic (the data plane); the controller centralizes control and management."
+      },
+      {
+        "id": "mgmt-c4",
+        "front": "Automation-based management",
+        "back": "Scripts and tools (Python, Ansible, NETCONF, RESTCONF) run repeatable tasks across many devices. Changes are fast and consistent. You need version control, testing, and safe credentials."
+      },
+      {
+        "id": "mgmt-c5",
+        "front": "Infrastructure as code (IaC)",
+        "back": "The desired network state is written in files and kept in version control. A tool applies those files to the network. Changes go through review and testing like software code."
+      }
+    ],
+    "checks": [
+      {
+        "id": "mgmt-q1",
+        "prompt": "A central controller pushes SSID and security policy to 100 access points. Which management approach is this?",
+        "options": [
+          { "id": "a", "text": "Device-based" },
+          { "id": "b", "text": "Controller-based" },
+          { "id": "c", "text": "Infrastructure as code" },
+          { "id": "d", "text": "Manual CLI on each AP" }
+        ],
+        "answerId": "b",
+        "explanation": "A controller sends the same policy to many devices from one place. That is controller-based (or cloud-based) management. Manual CLI on each AP is device-based."
+      },
+      {
+        "id": "mgmt-q2",
+        "prompt": "Which approach keeps the intended network state in version-controlled files and applies it through an automated pipeline?",
+        "options": [
+          { "id": "a", "text": "Device-based management" },
+          { "id": "b", "text": "SNMP polling" },
+          { "id": "c", "text": "Infrastructure as code" },
+          { "id": "d", "text": "Cloud-based dashboards" }
+        ],
+        "answerId": "c",
+        "explanation": "Infrastructure as code stores the desired state in files (for example, playbooks or declarative templates) in version control and applies them with a tool. Changes are reviewed like code."
+      },
+      {
+        "id": "mgmt-q3",
+        "prompt": "What is a main benefit of automation-based management over logging in to each device by hand?",
+        "options": [
+          { "id": "a", "text": "Repeatable, consistent changes with fewer typos" },
+          { "id": "b", "text": "It removes the need for device credentials" },
+          { "id": "c", "text": "It removes the need to test changes" },
+          { "id": "d", "text": "It works only for wireless devices" }
+        ],
+        "answerId": "a",
+        "explanation": "Automation runs the same steps every time on every device. You still need credentials (kept safely), and you still test and check changes."
+      },
+      {
+        "id": "mgmt-q4",
+        "prompt": "A company uses a vendor's cloud dashboard to monitor and manage branch devices over the Internet. What is one risk to remember?",
+        "options": [
+          { "id": "a", "text": "It depends on WAN/Internet reachability and the provider, so secure the management path" },
+          { "id": "b", "text": "Cloud management cannot monitor branch devices" },
+          { "id": "c", "text": "It removes the need for authentication" },
+          { "id": "d", "text": "Branch devices must run OSPF" }
+        ],
+        "answerId": "a",
+        "explanation": "Cloud-based management needs a working path to the cloud and the provider's service. Use encryption, strong authentication, and a plan for when the WAN is down."
+      }
+    ],
+    "reviewed": false
+  },
+  {
+    "kind": "ansible",
+    "id": "mod-ansible",
+    "topicId": "5.5",
+    "title": "Mini Ansible lab: read, predict, fix",
+    "summary": "Read each playbook, predict what it does, then fix a broken task.",
+    "intro": "Ansible runs playbooks from a control node. A play maps a group of hosts to a list of tasks. Each task calls a module with arguments. Ansible is agentless: no software is installed on the managed device. For Cisco IOS devices it opens a CLI session over SSH with a network CLI connection.",
+    "tip": "Read a playbook in this order: hosts, connection, then each task's module and arguments. ios_command runs show commands and does not change the device. ios_config changes configuration lines. Modules are idempotent: a task that finds the device already in the wanted state reports ok with no change.",
+    "tasks": [
+      {
+        "id": "ans-1",
+        "mode": "predict",
+        "title": "Read-only playbook on switches",
+        "playbook": "- name: Check interface status on branch switches\n  hosts: switches\n  gather_facts: false\n  tasks:\n    - name: Show ip interface brief\n      cisco.ios.ios_command:\n        commands:\n          - show ip interface brief\n      register: output\n    - name: Print the output\n      ansible.builtin.debug:\n        var: output.stdout_lines",
+        "question": "What happens when you run this playbook against the inventory group 'switches'?",
+        "options": [
+          {
+            "id": "read-only",
+            "text": "Ansible connects to each switch in the 'switches' group, runs show ip interface brief, and prints the output lines. Nothing on the switches is changed.",
+            "explanation": "Correct. ios_command runs show commands only. register saves the result, and debug prints stdout_lines. The play is read-only."
+          },
+          {
+            "id": "agent",
+            "text": "Ansible installs an agent on each switch and copies the output to the control node.",
+            "explanation": "Ansible is agentless. It uses SSH to reach the device; nothing is installed on the switch."
+          },
+          {
+            "id": "changes-ip",
+            "text": "Ansible changes the IP addresses on each interface to match the inventory.",
+            "explanation": "ios_command does not change configuration. It only runs show commands."
+          },
+          {
+            "id": "fails",
+            "text": "The play fails because Ansible cannot run show commands on network devices.",
+            "explanation": "Ansible can run show commands on network devices with modules such as cisco.ios.ios_command."
+          }
+        ],
+        "answerId": "read-only",
+        "explanation": "This play is read-only. It runs one show command on every switch and prints the captured output.",
+        "reviewed": false
+      },
+      {
+        "id": "ans-2",
+        "mode": "predict",
+        "title": "Run the banner play twice",
+        "playbook": "- name: Set the login banner on access switches\n  hosts: switches\n  gather_facts: false\n  tasks:\n    - name: Configure MOTD banner\n      cisco.ios.ios_banner:\n        banner: motd\n        text: |\n          Authorized access only\n        state: present",
+        "question": "The playbook runs on 20 switches now, and you run it again one hour later. What happens?",
+        "options": [
+          {
+            "id": "duplicate",
+            "text": "Each run adds a second copy of the banner to the device.",
+            "explanation": "No. The module is declarative. It compares the device with the wanted state and does not add a second banner."
+          },
+          {
+            "id": "idempotent",
+            "text": "The first run adds or updates the MOTD banner on all 20 switches. The second run reports no change because the banner already matches.",
+            "explanation": "Correct. state: present means the banner must exist with this text. When the device already matches, the task reports ok with no change."
+          },
+          {
+            "id": "first-only",
+            "text": "Only the first switch in the group is changed.",
+            "explanation": "A play runs its tasks on every host in the target group, not only on the first host."
+          },
+          {
+            "id": "needs-agent",
+            "text": "The play needs a Python agent on each switch before it can run.",
+            "explanation": "Ansible is agentless. It connects over SSH and installs nothing on the switch."
+          }
+        ],
+        "answerId": "idempotent",
+        "explanation": "The module is declarative and idempotent. state: present means 'the banner exists with this text'. After the first run the device matches, so the second run reports ok with no change. The play targets every host in 'switches', and Ansible is agentless.",
+        "reviewed": false
+      },
+      {
+        "id": "ans-3",
+        "mode": "fix",
+        "title": "Back up a running config to a file",
+        "playbook": "- name: Save running config to the backup server\n  hosts: routers\n  gather_facts: false\n  tasks:\n    - name: Back up configuration\n      cisco.ios.ios_config:\n        commands:\n          - show running-config\n      register: backup",
+        "question": "The goal is to READ the running configuration and save the text to a file on the control node. The playbook above is broken. Which change fixes it?",
+        "options": [
+          {
+            "id": "ios-command-copy",
+            "text": "- name: Read the running configuration\n  hosts: routers\n  gather_facts: false\n  tasks:\n    - name: Read config\n      cisco.ios.ios_command:\n        commands:\n          - show running-config\n      register: backup\n    - name: Write backup file on the control node\n      ansible.builtin.copy:\n        content: \"{{ backup.stdout[0] }}\"\n        dest: \"/backups/{{ inventory_hostname }}.cfg\"",
+            "explanation": "Correct. ios_command runs show commands and does not change the device. register stores the output, and ansible.builtin.copy writes it to a file on the control node."
+          },
+          {
+            "id": "save-when",
+            "text": "cisco.ios.ios_config:\n  commands:\n    - show running-config\n  save_when: always",
+            "explanation": "ios_config is for configuration changes. save_when: always saves the running config to the device startup-config. It does not create a backup file on the control node."
+          },
+          {
+            "id": "shell-local",
+            "text": "ansible.builtin.shell: show running-config > /backups/{{ inventory_hostname }}.cfg",
+            "explanation": "shell runs on the control node (or on a Linux host), not inside the IOS CLI. The router has no shell like this, so the task fails. Use cisco.ios.ios_command for device show commands."
+          },
+          {
+            "id": "flash-copy",
+            "text": "cisco.ios.ios_command:\n  commands:\n    - show running-config\n    - copy running-config flash:backup.cfg",
+            "explanation": "The copy command saves to the router flash, not to the control node. The play still has no task that writes the captured text to a backup file."
+          }
+        ],
+        "answerId": "ios-command-copy",
+        "explanation": "Use the right module for the job: ios_command to read, register to keep the result, then a second task to write the file on the control node.",
+        "reviewed": false
+      },
+      {
+        "id": "ans-4",
+        "mode": "fix",
+        "title": "Cannot connect to IOS routers",
+        "playbook": "- name: Add a description to Gi0/1 on branch routers\n  hosts: routers\n  gather_facts: false\n  connection: ssh\n  tasks:\n    - name: Set interface description\n      cisco.ios.ios_config:\n        parents: interface GigabitEthernet0/1\n        lines:\n          - description Link to ISP",
+        "question": "The play fails to connect or cannot run IOS commands. The inventory lists only hostnames and credentials. What change fixes the play?",
+        "options": [
+          {
+            "id": "network-cli",
+            "text": "Change connection: ssh to connection: ansible.netcommon.network_cli (or set ansible_connection: network_cli in the inventory) so Ansible opens a CLI session to each IOS device over SSH.",
+            "explanation": "Correct. Network modules such as cisco.ios.ios_config use a network CLI connection. connection: ssh is for Linux hosts and cannot speak the IOS CLI."
+          },
+          {
+            "id": "gather-facts",
+            "text": "Set gather_facts: true so Ansible collects IOS facts before the task.",
+            "explanation": "Fact collection for network devices also needs the network connection. Turning it on does not fix the connection error."
+          },
+          {
+            "id": "pip-on-router",
+            "text": "Run pip install ansible on each router so the module exists on the device.",
+            "explanation": "Ansible is agentless. Nothing is installed on the routers. Collections are installed on the control node with ansible-galaxy."
+          },
+          {
+            "id": "localhost",
+            "text": "Change hosts: routers to hosts: localhost so the commands run locally.",
+            "explanation": "Then the task runs on the control node and never touches the routers."
+          }
+        ],
+        "answerId": "network-cli",
+        "explanation": "For Cisco IOS devices, Ansible needs a network CLI connection over SSH. The cisco.ios collection is installed on the control node, not on the routers.",
+        "reviewed": false
+      }
+    ],
+    "reviewed": false
+  }
+]

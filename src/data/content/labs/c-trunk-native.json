@@ -1,0 +1,112 @@
+[
+  {
+    "id": "c-trunk-native",
+    "topicId": "2.1",
+    "title": "Trunk, native VLAN, and access ports",
+    "type": "configure",
+    "difficulty": 2,
+    "summary": "Configure an 802.1Q trunk with native VLAN 99 on SW1, and put two access ports in VLANs 10 and 20.",
+    "objective": "SW1 (Gi0/1) connects to SW2 (Gi0/1). SW2 already uses a trunk with native VLAN 99. VLANs 10 (USERS), 20 (SERVERS), and 99 (MGMT) exist on both switches.\n\nOn SW1:\n1. Make Gi0/1 an 802.1Q trunk with native VLAN 99.\n2. Put Gi0/2 in VLAN 10 and Gi0/3 in VLAN 20 as access ports.\n\nType in the terminal below. Use show vlan brief, show interfaces trunk, and show running-config to check your work.",
+    "devices": [
+      {
+        "name": "SW1",
+        "kind": "switch",
+        "interfaces": [
+          "Gi0/1",
+          "Gi0/2",
+          "Gi0/3"
+        ],
+        "vlans": [
+          {
+            "id": 10,
+            "name": "USERS"
+          },
+          {
+            "id": 20,
+            "name": "SERVERS"
+          },
+          {
+            "id": 99,
+            "name": "MGMT"
+          }
+        ]
+      },
+      {
+        "name": "SW2",
+        "kind": "switch",
+        "interfaces": [
+          "Gi0/1",
+          "Gi0/2",
+          "Gi0/3"
+        ],
+        "vlans": [
+          {
+            "id": 10,
+            "name": "USERS"
+          },
+          {
+            "id": 20,
+            "name": "SERVERS"
+          },
+          {
+            "id": 99,
+            "name": "MGMT"
+          }
+        ]
+      }
+    ],
+    "links": [
+      [
+        "SW1:Gi0/1",
+        "SW2:Gi0/1"
+      ],
+      [
+        "SW1:Gi0/2",
+        "SW2:Gi0/2"
+      ],
+      [
+        "SW1:Gi0/3",
+        "SW2:Gi0/3"
+      ]
+    ],
+    "startingConfigs": {
+      "SW1": "hostname SW1",
+      "SW2": "hostname SW2\ninterface Gi0/1\n switchport mode trunk\n switchport trunk native vlan 99"
+    },
+    "solutionConfigs": {
+      "SW1": "interface Gi0/1\n switchport mode trunk\n switchport trunk native vlan 99\ninterface Gi0/2\n switchport access vlan 10\ninterface Gi0/3\n switchport access vlan 20"
+    },
+    "expectedEndState": [
+      {
+        "device": "SW1",
+        "type": "switchport-mode",
+        "interface": "Gi0/1",
+        "mode": "trunk"
+      },
+      {
+        "device": "SW1",
+        "type": "native-vlan",
+        "interface": "Gi0/1",
+        "vlan": 99
+      },
+      {
+        "device": "SW1",
+        "type": "access-vlan",
+        "interface": "Gi0/2",
+        "vlan": 10
+      },
+      {
+        "device": "SW1",
+        "type": "access-vlan",
+        "interface": "Gi0/3",
+        "vlan": 20
+      }
+    ],
+    "hints": [
+      "Use global config mode, then enter each interface.",
+      "Trunk: switchport mode trunk, then switchport trunk native vlan 99. Access: switchport access vlan 10 (and vlan 20).",
+      "configure terminal\ninterface Gi0/1\n switchport mode trunk\n switchport trunk native vlan 99\nexit\ninterface Gi0/2\n switchport access vlan 10\nexit\ninterface Gi0/3\n switchport access vlan 20\nend"
+    ],
+    "reviewed": false
+  }
+]

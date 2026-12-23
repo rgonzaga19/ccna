@@ -1,0 +1,98 @@
+[
+  {
+    "id": "t-acl-relay",
+    "topicId": "4.6",
+    "title": "No DHCP and no web page: ACL order, direction, and DHCP relay",
+    "type": "troubleshoot",
+    "difficulty": 3,
+    "summary": "Hosts on the R1 LAN get no DHCP address and cannot open the web page on the server. Fix the ACL and the DHCP relay on R1.",
+    "objective": "The LAN 192.168.1.0/24 is on R1 Gi0/0. The server 10.1.0.10 is reachable through R2. The server provides DHCP and a web page (TCP port 80).\n\nSymptom: hosts on 192.168.1.0/24 get no DHCP address and cannot open the web page on 10.1.0.10.\n\nFix R1 so that:\n1. ACL 100 permits TCP port 80 from 192.168.1.0/24 to host 10.1.0.10.\n2. ACL 100 denies other IP traffic from 192.168.1.0/24 to host 10.1.0.10.\n3. ACL 100 permits all other IP traffic.\n4. ACL 100 is applied inbound on Gi0/0 (not outbound).\n5. R1 forwards DHCP broadcasts from the LAN to the DHCP server 10.1.0.10.\n\nUse show access-lists, show running-config, and show ip interface brief on R1.",
+    "devices": [
+      {
+        "name": "R1",
+        "kind": "router",
+        "interfaces": [
+          "Gi0/0",
+          "Gi0/1"
+        ]
+      },
+      {
+        "name": "R2",
+        "kind": "router",
+        "interfaces": [
+          "Gi0/0",
+          "Gi0/1"
+        ]
+      },
+      {
+        "name": "SW1",
+        "kind": "switch",
+        "interfaces": [
+          "Gi0/1",
+          "Gi0/2"
+        ]
+      }
+    ],
+    "links": [
+      [
+        "R1:Gi0/0",
+        "SW1:Gi0/1"
+      ],
+      [
+        "R1:Gi0/1",
+        "R2:Gi0/1"
+      ]
+    ],
+    "startingConfigs": {
+      "R1": "hostname R1\ninterface Gi0/0\n ip address 192.168.1.1 255.255.255.0\n ip access-group 100 out\ninterface Gi0/1\n ip address 10.0.0.1 255.255.255.252\naccess-list 100 deny ip 192.168.1.0 0.0.0.255 host 10.1.0.10\naccess-list 100 permit ip any any",
+      "R2": "hostname R2\ninterface Gi0/0\n ip address 10.1.0.1 255.255.255.0\ninterface Gi0/1\n ip address 10.0.0.2 255.255.255.252\nip route 192.168.1.0 255.255.255.0 10.0.0.1",
+      "SW1": "hostname SW1"
+    },
+    "solutionConfigs": {
+      "R1": "no access-list 100\naccess-list 100 permit tcp 192.168.1.0 0.0.0.255 host 10.1.0.10 eq www\naccess-list 100 deny ip 192.168.1.0 0.0.0.255 host 10.1.0.10\naccess-list 100 permit ip any any\ninterface Gi0/0\n no ip access-group 100 out\n ip access-group 100 in\n ip helper-address 10.1.0.10"
+    },
+    "expectedEndState": [
+      {
+        "device": "R1",
+        "type": "acl-entry",
+        "acl": "100",
+        "index": 0,
+        "entry": "permit tcp 192.168.1.0 0.0.0.255 host 10.1.0.10 eq www"
+      },
+      {
+        "device": "R1",
+        "type": "acl-entry",
+        "acl": "100",
+        "index": 1,
+        "entry": "deny ip 192.168.1.0 0.0.0.255 host 10.1.0.10"
+      },
+      {
+        "device": "R1",
+        "type": "acl-entry",
+        "acl": "100",
+        "index": 2,
+        "entry": "permit ip any any"
+      },
+      {
+        "device": "R1",
+        "type": "acl-direction",
+        "interface": "Gi0/0",
+        "acl": "100",
+        "direction": "in"
+      },
+      {
+        "device": "R1",
+        "type": "helper-address",
+        "interface": "Gi0/0",
+        "helper": "10.1.0.10"
+      }
+    ],
+    "fault": "Three faults on R1: ACL 100 has no permit for TCP port 80 and its deny entry blocks the server before any web permit (order), the ACL is applied outbound on Gi0/0 instead of inbound, and Gi0/0 has no ip helper-address for the DHCP server 10.1.0.10.",
+    "hints": [
+      "Check the ACL entries in order, where the ACL is applied, and the interface config for DHCP relay.",
+      "The ACL needs a TCP port 80 permit line before the deny line. Remove and rebuild ACL 100 in the right order. Apply it inbound on Gi0/0. Add ip helper-address 10.1.0.10 on Gi0/0.",
+      "On R1:\nno access-list 100\naccess-list 100 permit tcp 192.168.1.0 0.0.0.255 host 10.1.0.10 eq www\naccess-list 100 deny ip 192.168.1.0 0.0.0.255 host 10.1.0.10\naccess-list 100 permit ip any any\ninterface Gi0/0\n no ip access-group 100 out\n ip access-group 100 in\n ip helper-address 10.1.0.10"
+    ],
+    "reviewed": false
+  }
+]

@@ -1,0 +1,486 @@
+[
+  {
+    "id": "q-2.4-01",
+    "topicId": "2.4",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "Which command shows which MAC address the switch has learned on each port?",
+    "options": [
+      { "id": "a", "text": "`show mac address-table`" },
+      { "id": "b", "text": "`show arp`" },
+      { "id": "c", "text": "`show ip route`" },
+      { "id": "d", "text": "`show vlan brief`" }
+    ],
+    "answer": "a",
+    "explanation": "`show mac address-table` lists the learned MAC addresses, the VLAN, the type (dynamic/static), and the port. On older IOS the command is `show mac-address-table`.",
+    "whyWrong": {
+      "b": "`show arp` lists IP-to-MAC mappings from ARP, not switch port learning.",
+      "c": "`show ip route` lists routes on a router or multilayer switch.",
+      "d": "`show vlan brief` lists VLANs and their access ports."
+    },
+    "tags": ["command", "mac-table", "l2"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.4-02",
+    "topicId": "2.4",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "A PC at 192.168.1.10 cannot ping its gateway. This Wireshark capture shows repeated packets. What is the most likely cause?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified packet capture list",
+      "content": "No.   Time       Source          Destination       Protocol  Info\n1     0.000000   192.168.1.10    Broadcast         ARP       Who has 192.168.1.1? Tell 192.168.1.10\n2     1.002000   192.168.1.10    Broadcast         ARP       Who has 192.168.1.1? Tell 192.168.1.10\n3     2.004000   192.168.1.10    Broadcast         ARP       Who has 192.168.1.1? Tell 192.168.1.10\n4     3.006000   192.168.1.10    Broadcast         ARP       Who has 192.168.1.1? Tell 192.168.1.10\n\n(No ARP replies are present.)"
+    },
+    "options": [
+      { "id": "a", "text": "No device on that segment is answering ARP for 192.168.1.1" },
+      { "id": "b", "text": "DNS is failing" },
+      { "id": "c", "text": "The PC has the wrong subnet mask" },
+      { "id": "d", "text": "A spanning-tree loop is flooding frames" }
+    ],
+    "answer": "a",
+    "explanation": "The PC repeatedly asks who has 192.168.1.1 and gets no reply. Check that the gateway IP is correct, that the gateway interface is up in that VLAN, and that the PC is in the same VLAN as the gateway. An ACL does not stop local ARP replies.",
+    "whyWrong": {
+      "b": "DNS is used for names, not for reaching an IP gateway. The PC has not even resolved the gateway's MAC address.",
+      "c": "A wrong mask could send traffic to the wrong place, but the ARP request would still be answered if .1 were on this segment.",
+      "d": "A loop would show duplicates and broadcast storms, not a clean repeated ARP request with no reply."
+    },
+    "tags": ["exhibit", "arp", "l2", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.4-03",
+    "topicId": "2.4",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "Users in VLAN 30 on SW2 cannot reach the VLAN 30 gateway on SW1. VLAN 10 and VLAN 20 work across the same link. Based on this output, what is the cause?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified show output",
+      "content": "SW1# show interfaces trunk\nPort        Mode         Encapsulation  Status      Native vlan\nGi0/1       on           802.1q         trunking    1\n\nPort        Vlans allowed on trunk\nGi0/1       1,10,20,30\n\nSW2# show interfaces trunk\nPort        Mode         Encapsulation  Status      Native vlan\nGi0/1       on           802.1q         trunking    1\n\nPort        Vlans allowed on trunk\nGi0/1       1,10,20\n\nSW2# show vlan brief\nVLAN 10  DATA10   active\nVLAN 20  DATA20   active\nVLAN 30  DATA30   active"
+    },
+    "options": [
+      { "id": "a", "text": "SW2's trunk does not allow VLAN 30" },
+      { "id": "b", "text": "VLAN 30 does not exist on SW2" },
+      { "id": "c", "text": "The native VLAN differs between the switches" },
+      { "id": "d", "text": "802.1Q encapsulation is not supported" }
+    ],
+    "answer": "a",
+    "explanation": "SW1 allows VLAN 30, but SW2's trunk allowed list is 1,10,20. VLAN 30 frames are dropped at SW2. Add VLAN 30 on SW2 with `switchport trunk allowed vlan add 30`.",
+    "whyWrong": {
+      "b": "`show vlan brief` shows VLAN 30 active on SW2.",
+      "c": "Both outputs show native VLAN 1, so there is no mismatch.",
+      "d": "Both trunks are 802.1q and trunking, and VLAN 10/20 work across the link."
+    },
+    "tags": ["exhibit", "trunk", "vlan", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.4-04",
+    "topicId": "2.4",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "Which command shows the path packets take to a destination?",
+    "options": [
+      { "id": "a", "text": "`traceroute` on IOS/Linux and `tracert` on Windows" },
+      { "id": "b", "text": "`ping`" },
+      { "id": "c", "text": "`show arp`" },
+      { "id": "d", "text": "`show mac address-table`" }
+    ],
+    "answer": "a",
+    "explanation": "Traceroute sends probes with increasing TTL values and lists each router that replies, so you can see where traffic goes and where it stops. Cisco IOS/Linux/macOS use `traceroute`; Windows uses `tracert`.",
+    "whyWrong": {
+      "b": "`ping` tests whether a destination answers, not the full path.",
+      "c": "`show arp` shows the local ARP cache.",
+      "d": "`show mac address-table` shows MAC learning on a switch."
+    },
+    "tags": ["command", "traceroute"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.4-05",
+    "topicId": "2.4",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "On a Windows PC, `tracert 8.8.8.8` shows `* * *` for hops 2 to 4, then replies from hop 5 to the destination. What does this usually mean?",
+    "options": [
+      { "id": "a", "text": "The path works; routers at hops 2 to 4 just do not send ICMP time-exceeded replies" },
+      { "id": "b", "text": "The destination is unreachable" },
+      { "id": "c", "text": "The PC has a bad cable" },
+      { "id": "d", "text": "The default gateway is missing" }
+    ],
+    "answer": "a",
+    "explanation": "Many routers rate-limit or block ICMP time-exceeded messages. If later hops and the destination reply, packets are getting through. Use the replies that do arrive and check application behavior to confirm.",
+    "whyWrong": {
+      "b": "The destination (hop 5 onward) replied, so it is reachable.",
+      "c": "A bad cable would stop all traffic, including the replies that did arrive.",
+      "d": "A missing default gateway would fail at hop 1 with a local error, not show later hops."
+    },
+    "tags": ["scenario", "traceroute", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.4-06",
+    "topicId": "2.4",
+    "type": "multi",
+    "difficulty": 2,
+    "stem": "Which three options does the IOS extended ping command add that a simple ping does not? (Choose three.)",
+    "options": [
+      { "id": "a", "text": "Source interface or source IP address" },
+      { "id": "b", "text": "Repeat count (number of packets)" },
+      { "id": "c", "text": "Packet size and the DF bit" },
+      { "id": "d", "text": "It assigns a DHCP address to the router" },
+      { "id": "e", "text": "It moves the port to another VLAN" }
+    ],
+    "answer": ["a", "b", "c"],
+    "explanation": "Extended ping (type `ping` with no destination, or use the `ping ... source ...` one-line form) lets you choose the source interface/IP, repeat count, packet size, DF bit, timeout, and more. This helps test routing from a specific VLAN or find MTU problems.",
+    "whyWrong": {
+      "d": "Ping does not change IP address configuration.",
+      "e": "Ping does not change VLAN settings."
+    },
+    "tags": ["command", "ping", "verify"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.4-07",
+    "topicId": "2.4",
+    "type": "fillblank",
+    "difficulty": 1,
+    "stem": "Which IOS command displays the switch's MAC address table?",
+    "options": [],
+    "answer": "show mac address-table",
+    "acceptedAnswers": ["show mac-address-table"],
+    "explanation": "`show mac address-table` lists MAC addresses, VLANs, types, and ports. Use it to confirm a host is learned on the expected port and VLAN.",
+    "whyWrong": {},
+    "tags": ["command", "mac-table", "verify"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.4-08",
+    "topicId": "2.4",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "Users on Gi0/1 report slow transfers. Based on this syslog output, what is the problem?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified show logging output",
+      "content": "SW1# show logging\n*Dec 18 09:14:02.113: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/1, changed state to down\n*Dec 18 09:14:09.882: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/1, changed state to up\n*Dec 18 09:15:44.201: %CDP-4-DUPLEX_MISMATCH: duplex mismatch discovered on GigabitEthernet0/1 (full duplex), with SW2 GigabitEthernet0/1 (half duplex)\n*Dec 18 09:15:44.245: %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on GigabitEthernet0/1 (1), with SW2 GigabitEthernet0/1 (99)"
+    },
+    "options": [
+      { "id": "a", "text": "Gi0/1 has a duplex mismatch, and the trunk also has a native VLAN mismatch with SW2" },
+      { "id": "b", "text": "Gi0/1 is administratively down" },
+      { "id": "c", "text": "SW2 is running a different IOS version only" },
+      { "id": "d", "text": "The link is a fiber cable that is too long" }
+    ],
+    "answer": "a",
+    "explanation": "The log reports a duplex mismatch (SW1 full, SW2 half) and a native VLAN mismatch (VLAN 1 vs VLAN 99). Fix the duplex setting to match on both ends, and set the same native VLAN on both trunks.",
+    "whyWrong": {
+      "b": "The interface came up and is passing traffic with errors; it is not administratively down.",
+      "c": "The log messages identify mismatches on the link, not a software version problem.",
+      "d": "Nothing in the log points to fiber distance or signal level."
+    },
+    "tags": ["exhibit", "syslog", "duplex", "native-vlan", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.4-09",
+    "topicId": "2.4",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "A host can ping its default gateway but not a host in a remote subnet. The router has no route to that remote subnet and no default route. What is the cause?",
+    "options": [
+      { "id": "a", "text": "The router has no path to the remote subnet" },
+      { "id": "b", "text": "The host has the wrong MAC address" },
+      { "id": "c", "text": "The switch is blocking the gateway port with STP" },
+      { "id": "d", "text": "The host's DNS server is down" }
+    ],
+    "answer": "a",
+    "explanation": "Local communication works through the gateway, but the router drops packets for networks it does not know. Add a static route, a dynamic routing protocol entry, or a default route that points to the correct next hop.",
+    "whyWrong": {
+      "b": "The host can already ping the gateway, so local L2 delivery and MAC resolution work.",
+      "c": "STP blocking would also stop pings to the gateway.",
+      "d": "DNS is not needed for pings by IP address."
+    },
+    "tags": ["scenario", "routing", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.4-10",
+    "topicId": "2.4",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "A switch logs `%SW_MATM-4-MACFLAP_NOTIF` for the same MAC address moving between two ports. What does this most likely indicate?",
+    "options": [
+      { "id": "a", "text": "A Layer 2 loop or a miswired redundant path; check STP and cabling" },
+      { "id": "b", "text": "A wrong DNS server on one host" },
+      { "id": "c", "text": "A DHCP scope that is too small" },
+      { "id": "d", "text": "A duplex mismatch on the trunk only" }
+    ],
+    "answer": "a",
+    "explanation": "MAC flapping means one MAC appears on two ports back and forth. Common causes are a Layer 2 loop, a misconnected cable that creates a redundant path, or a device moving between ports. Check STP topology and err-disabled ports, then find and remove the loop.",
+    "whyWrong": {
+      "b": "DNS settings do not cause MAC address learning changes.",
+      "c": "DHCP pool size affects address assignment, not the MAC table.",
+      "d": "A duplex mismatch causes errors and late collisions, not a MAC moving between ports."
+    },
+    "tags": ["scenario", "mac-table", "loop", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.4-11",
+    "topicId": "2.4",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "Documentation says the file server with MAC 0050.56aa.bb01 is on Gi0/24, but pinging the server fails. Based on this MAC table output, what should you check?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified show output",
+      "content": "SW1# show mac address-table | include 0050.56aa.bb01\nVlan    Mac Address       Type        Ports\n 10     0050.56aa.bb01    DYNAMIC     Gi0/10\n\nSW1# show interfaces status | include Gi0/10|Gi0/24\nGi0/10   connected    10   a-full  a-1000 10/100/1000BaseTX\nGi0/24   connected    10   a-full  a-1000 10/100/1000BaseTX"
+    },
+    "options": [
+      { "id": "a", "text": "The server's MAC is learned on Gi0/10, not Gi0/24; check what is plugged into those ports" },
+      { "id": "b", "text": "The server's MAC address is wrong in the documentation only" },
+      { "id": "c", "text": "VLAN 10 is not allowed on the switch" },
+      { "id": "d", "text": "The switch needs a default gateway" }
+    ],
+    "answer": "a",
+    "explanation": "The MAC table shows the server's MAC on Gi0/10 in VLAN 10, while docs say Gi0/24. Either the server was moved/cabled to Gi0/10, a device is spoofing that MAC, or a loop is moving it. Check the physical connections at both ports and update the documentation after you confirm.",
+    "whyWrong": {
+      "b": "The MAC table is live data. You cannot assume only the docs are wrong; check the physical ports first.",
+      "c": "The MAC is learned in VLAN 10, so the VLAN exists and the port is forwarding.",
+      "d": "A missing default gateway affects off-subnet traffic. The MAC table entry shows a local L2 issue."
+    },
+    "tags": ["exhibit", "mac-table", "validate", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.4-12",
+    "topicId": "2.4",
+    "type": "dragdrop",
+    "difficulty": 2,
+    "stem": "Order the troubleshooting steps from the bottom layer (Layer 1) to higher layers.",
+    "options": [
+      { "id": "a", "text": "Check interface status and link (`show interfaces status`)" },
+      { "id": "b", "text": "Check VLAN membership and trunk allowed lists" },
+      { "id": "c", "text": "Check the MAC address table and ARP" },
+      { "id": "d", "text": "Check IP addresses, default gateway, and routes" },
+      { "id": "e", "text": "Check ACLs and upper-layer services such as DNS" }
+    ],
+    "answer": ["a", "b", "c", "d", "e"],
+    "explanation": "Build from the bottom up: physical link, then Layer 2 VLAN/trunk, then MAC/ARP, then Layer 3 addressing and routing, then ACLs and services. This stops you from chasing a DNS problem when the cable is simply unplugged.",
+    "whyWrong": {},
+    "tags": ["dragdrop", "troubleshooting", "method"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.4-13",
+    "topicId": "2.4",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "You need to test from router R1 whether a host at 10.0.0.20 answers a ping that comes from R1's 10.0.0.1 interface. Which IOS command does this?",
+    "options": [
+      { "id": "a", "text": "`ping 10.0.0.20 source 10.0.0.1`" },
+      { "id": "b", "text": "`ping 10.0.0.1`" },
+      { "id": "c", "text": "`traceroute 10.0.0.20`" },
+      { "id": "d", "text": "`show ip route 10.0.0.20`" }
+    ],
+    "answer": "a",
+    "explanation": "The `source` keyword sets the source IP of the ping packets. This tests whether the host can reply to 10.0.0.1 and helps verify return routes and ACLs. The extended ping prompt also lets you choose the source interface.",
+    "whyWrong": {
+      "b": "`ping 10.0.0.1` pings R1's own address, not the remote host.",
+      "c": "`traceroute` shows the path, but it does not let you test with a specific source in the one-line form. Use it after basic ping works.",
+      "d": "`show ip route 10.0.0.20` only shows the route; it sends no packets."
+    },
+    "tags": ["command", "ping", "verify"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.4-14",
+    "topicId": "2.4",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "Users report a slow network. Two switches show high CPU, broadcast counters rise fast, and the MAC table changes often. Which step should you take next?",
+    "options": [
+      { "id": "a", "text": "Check for a Layer 2 loop: inspect STP, err-disabled ports, and redundant cabling" },
+      { "id": "b", "text": "Change all hosts to a new DNS server" },
+      { "id": "c", "text": "Increase the DHCP lease time" },
+      { "id": "d", "text": "Set all access ports to trunk mode" }
+    ],
+    "answer": "a",
+    "explanation": "A broadcast storm and MAC flapping with high CPU is the classic sign of a Layer 2 loop. Check STP (`show spanning-tree`), look for err-disabled ports (BPDU guard often catches loops), and trace redundant links. Enable PortFast and BPDU guard on all edge ports.",
+    "whyWrong": {
+      "b": "DNS does not cause broadcast storms or MAC table churn.",
+      "c": "Lease time does not affect broadcast storms.",
+      "d": "Trunking access ports would spread broadcasts to more VLANs and make the problem worse."
+    },
+    "tags": ["scenario", "loop", "stp", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.4-15",
+    "topicId": "2.4",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "Hosts in 192.168.1.0/24 can reach servers in 192.168.2.0/24 across this router but cannot reach the internet. Based on this output, what is missing?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified show output",
+      "content": "R1# show ip route\nCodes: L - local, C - connected, S - static, R - RIP, O - OSPF\n\nGateway of last resort is not set\n\n      192.168.1.0/24 is variably subnetted, 2 subnets, 2 masks\nC        192.168.1.0/24 is directly connected, GigabitEthernet0/0\nL        192.168.1.1/32 is directly connected, GigabitEthernet0/0\n      192.168.2.0/24 is variably subnetted, 2 subnets, 2 masks\nC        192.168.2.0/24 is directly connected, GigabitEthernet0/1\nL        192.168.2.1/32 is directly connected, GigabitEthernet0/1"
+    },
+    "options": [
+      { "id": "a", "text": "A default route (gateway of last resort) is missing" },
+      { "id": "b", "text": "The connected routes to 192.168.1.0/24 and 192.168.2.0/24 are missing" },
+      { "id": "c", "text": "The interfaces need IP addresses" },
+      { "id": "d", "text": "The router needs an ARP entry for every internet host" }
+    ],
+    "answer": "a",
+    "explanation": "The router knows only its two directly connected LANs, and `Gateway of last resort is not set`. Internet traffic has no matching route. Add a default route such as `ip route 0.0.0.0 0.0.0.0 <next-hop>` or learn one from a routing protocol.",
+    "whyWrong": {
+      "b": "Both LAN connected routes appear with C in the table.",
+      "c": "Both interfaces have addresses and connected routes, so they are configured.",
+      "d": "Hosts do not need ARP entries on the router beyond the next hop; a route is what is missing."
+    },
+    "tags": ["exhibit", "routing", "default-route", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.4-16",
+    "topicId": "2.4",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "Which command resets the interface counters on GigabitEthernet0/1 so you can measure new errors?",
+    "options": [
+      { "id": "a", "text": "`clear counters GigabitEthernet0/1`" },
+      { "id": "b", "text": "`clear ip interface GigabitEthernet0/1`" },
+      { "id": "c", "text": "`reset interface GigabitEthernet0/1`" },
+      { "id": "d", "text": "`no counters GigabitEthernet0/1`" }
+    ],
+    "answer": "a",
+    "explanation": "`clear counters GigabitEthernet0/1` sets the interface counters to zero. Then check `show interfaces GigabitEthernet0/1` again and compare the new error count with the traffic volume.",
+    "whyWrong": {
+      "b": "There is no `clear ip interface` command for counters.",
+      "c": "`reset` is not an IOS command for clearing counters.",
+      "d": "`no counters` is not a valid command."
+    },
+    "tags": ["command", "interfaces", "troubleshoot"],
+    "source": "original",
+    "sourceRefs": ["Cisco Catalyst 9400 Command Reference, show interfaces: https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9400/software/release/26-x/command_reference/b_26x_9400_cr/interface_and_hardware_commands.html"],
+    "reviewed": false
+  },
+  {
+    "id": "q-2.4-17",
+    "topicId": "2.4",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "Which IOS XE feature captures packets on the router itself so you can export a capture file for analysis?",
+    "options": [
+      { "id": "a", "text": "Embedded Packet Capture (EPC)" },
+      { "id": "b", "text": "SPAN destination port" },
+      { "id": "c", "text": "CDP detail output" },
+      { "id": "d", "text": "`show logging` buffer" }
+    ],
+    "answer": "a",
+    "explanation": "Embedded Packet Capture lets you define a capture point on an interface, start and stop capture, view the buffer and export a pcap file for Wireshark. SPAN mirrors traffic on a switch to an external analyzer port.",
+    "whyWrong": {
+      "b": "SPAN mirrors traffic to another port for an external analyzer; it does not capture packets on the router itself.",
+      "c": "CDP detail shows neighbor information, not packet contents.",
+      "d": "`show logging` shows syslog messages, not packet headers."
+    },
+    "tags": ["packet-capture"],
+    "source": "original",
+    "sourceRefs": ["Cisco IOS XE Embedded Packet Capture Overview: https://www.cisco.com/c/en/us/td/docs/routers/ios-xe/network-services/network-services/m_nm-packet-capture-xe.html"],
+    "reviewed": false
+  },
+  {
+    "id": "q-2.4-18",
+    "topicId": "2.4",
+    "type": "exhibit",
+    "difficulty": 3,
+    "stem": "A capture was taken on the switch port of host 10.0.0.10. Based on this simplified capture, what does it show?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Packet list from a port capture",
+      "content": "No.  Time    Source      Destination        Protocol  Info\n1    0.000   10.0.0.10   ff:ff:ff:ff:ff:ff  ARP       Who has 10.0.0.50? Tell 10.0.0.10\n2    1.001   10.0.0.10   ff:ff:ff:ff:ff:ff  ARP       Who has 10.0.0.50? Tell 10.0.0.10\n3    2.002   10.0.0.10   ff:ff:ff:ff:ff:ff  ARP       Who has 10.0.0.50? Tell 10.0.0.10"
+    },
+    "options": [
+      { "id": "a", "text": "Host 10.0.0.10 sends ARP requests for 10.0.0.50 but no reply appears; check that 10.0.0.50 is up, in the right VLAN and able to answer ARP." },
+      { "id": "b", "text": "The switch is dropping all frames from 10.0.0.10 because of port security." },
+      { "id": "c", "text": "Host 10.0.0.10 is sending a broadcast storm." },
+      { "id": "d", "text": "The ARP reply is present, so the problem is DNS." }
+    ],
+    "answer": "a",
+    "explanation": "The capture shows only broadcast ARP requests from 10.0.0.10 for 10.0.0.50, and no ARP reply. The next step is to check that the target host exists, has the right IP/VLAN, and its replies are not blocked.",
+    "whyWrong": {
+      "b": "ARP requests from 10.0.0.10 are present in the capture, so the switch is forwarding its frames.",
+      "c": "Three ARP requests for one address are normal retries, not a broadcast storm.",
+      "d": "No ARP reply appears in the capture, so the issue is at ARP, not DNS."
+    },
+    "tags": ["exhibit", "packet-capture", "troubleshoot"],
+    "source": "original",
+    "sourceRefs": ["Cisco IOS XE Embedded Packet Capture Overview: https://www.cisco.com/c/en/us/td/docs/routers/ios-xe/network-services/network-services/m_nm-packet-capture-xe.html"],
+    "reviewed": false
+  },
+  {
+    "id": "q-2.4-19",
+    "topicId": "2.4",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "You configure SPAN with `monitor session 1 source interface Gi0/1 both` and destination interface Gi0/24, but the analyzer on Gi0/24 sees no traffic. What should you check first?",
+    "options": [
+      { "id": "a", "text": "That Gi0/24 is up and is not itself configured as a SPAN source or in a channel" },
+      { "id": "b", "text": "That CDP is disabled on Gi0/1" },
+      { "id": "c", "text": "That the analyzer has the same MAC address as Gi0/1" },
+      { "id": "d", "text": "That the router has a default route" }
+    ],
+    "answer": "a",
+    "explanation": "A SPAN destination port must be up and must not also be a source port. A destination port also stops normal forwarding while it is a SPAN destination, so it should connect only to the analyzer. Check `show monitor session 1` and the destination port status.",
+    "whyWrong": {
+      "b": "CDP on the source port does not affect SPAN mirroring.",
+      "c": "The analyzer does not need the source MAC address. SPAN copies frames to the destination port.",
+      "d": "A default route is a Layer 3 setting and is unrelated to local SPAN traffic mirroring."
+    },
+    "tags": ["scenario", "packet-capture", "troubleshoot"],
+    "source": "original",
+    "sourceRefs": ["Cisco IOS XE Embedded Packet Capture Overview: https://www.cisco.com/c/en/us/td/docs/routers/ios-xe/network-services/network-services/m_nm-packet-capture-xe.html"],
+    "reviewed": false
+  },
+  {
+    "id": "q-2.4-20",
+    "topicId": "2.4",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "A switch logs `%SW_MATM-4-MACFLAP_NOTIF` repeatedly for one MAC address. Which three steps are useful next? (Choose three.)",
+    "options": [
+      { "id": "a", "text": "Check the spanning-tree topology and confirm the root bridge and port roles" },
+      { "id": "b", "text": "Inspect the cabling and ports for a miswired link or a loop" },
+      { "id": "c", "text": "Look for an unauthorized switch or hub on an edge port and check BPDU guard" },
+      { "id": "d", "text": "Disable every VLAN on the switch" },
+      { "id": "e", "text": "Replace all switches in the building" }
+    ],
+    "answer": ["a", "b", "c"],
+    "explanation": "A MAC flap means the same MAC is learned on two ports. Find the loop: check STP topology, inspect cabling for miswired links, and look for a rogue switch or hub on an edge port (BPDU guard prevents that).",
+    "whyWrong": {
+      "d": "Disabling all VLANs would stop the network. Find the specific loop instead.",
+      "e": "Replacing all hardware is not a troubleshooting step; the cause is usually a cable or an edge port."
+    },
+    "tags": ["logs", "troubleshoot"],
+    "source": "original",
+    "sourceRefs": ["Cisco Troubleshooting Tools: https://www.cisco.com/en/US/docs/internetworking/troubleshooting/guide/tr1902.html"],
+    "reviewed": false
+  }
+]

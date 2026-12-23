@@ -1,0 +1,342 @@
+[
+  {
+    "id": "q-1.7-01",
+    "topicId": "1.7",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "In what order does a DHCPv4 client and server exchange messages?",
+    "options": [
+      { "id": "a", "text": "Offer, Discover, Acknowledge, Request" },
+      { "id": "b", "text": "Discover, Offer, Request, Acknowledge" },
+      { "id": "c", "text": "Discover, Request, Offer, Acknowledge" },
+      { "id": "d", "text": "Request, Discover, Offer, Acknowledge" }
+    ],
+    "answer": "b",
+    "explanation": "The client broadcasts Discover, the server sends Offer, the client sends Request for the offered address, and the server sends Acknowledge. The first letters make DORA.",
+    "whyWrong": {
+      "a": "The server cannot Offer before the client sends Discover.",
+      "c": "The client sends Request only after it receives an Offer.",
+      "d": "Request comes after Discover and Offer, not first."
+    },
+    "tags": ["dhcp"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.7-02",
+    "topicId": "1.7",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "Which UDP ports does DHCPv4 use for the client and the server?",
+    "options": [
+      { "id": "a", "text": "Client 68, server 67" },
+      { "id": "b", "text": "Client 67, server 68" },
+      { "id": "c", "text": "Client 53, server 54" },
+      { "id": "d", "text": "Both use TCP 67" }
+    ],
+    "answer": "a",
+    "explanation": "DHCPv4 uses UDP: the client listens on port 68 and the server listens on port 67. It uses UDP because the client may not have an IP address yet.",
+    "whyWrong": {
+      "b": "The ports are reversed. Server is 67, client is 68.",
+      "c": "Port 53 is DNS. Ports 53/54 are not DHCP ports.",
+      "d": "DHCPv4 does not use TCP. It uses UDP 67 and 68."
+    },
+    "tags": ["dhcp", "ports"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.7-03",
+    "topicId": "1.7",
+    "type": "multi",
+    "difficulty": 2,
+    "stem": "Which three statements about DHCP relay on IOS are true? (Choose three.)",
+    "options": [
+      { "id": "a", "text": "`ip helper-address` is configured on the client-facing interface" },
+      { "id": "b", "text": "The relay converts the client's broadcast into a unicast to the DHCP server" },
+      { "id": "c", "text": "Relay is needed when the client and server are in different subnets" },
+      { "id": "d", "text": "The DHCP server must be in the same subnet as the client" },
+      { "id": "e", "text": "The relay sends DHCP messages over TCP port 67" }
+    ],
+    "answer": ["a", "b", "c"],
+    "explanation": "Routers do not forward local broadcasts by default. `ip helper-address <server>` on the client-facing interface (or SVI) makes the router relay DHCP broadcasts as unicast to the server, which is required for clients and servers in different subnets.",
+    "whyWrong": {
+      "d": "A DHCP server in every client subnet is not required. Relay is the standard solution for a central server.",
+      "e": "DHCP relay still uses UDP ports 67 and 68, not TCP."
+    },
+    "tags": ["dhcp", "relay"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.7-04",
+    "topicId": "1.7",
+    "type": "fillblank",
+    "difficulty": 2,
+    "stem": "Which router interface command forwards local DHCP broadcasts to the DHCP server at 10.0.0.5?",
+    "options": [],
+    "answer": "ip helper-address 10.0.0.5",
+    "acceptedAnswers": [],
+    "explanation": "`ip helper-address 10.0.0.5` on the client-facing interface or SVI makes the router relay DHCP broadcasts to 10.0.0.5 as unicast. Place it on each client VLAN's interface, not on the server-facing interface.",
+    "whyWrong": {},
+    "tags": ["command", "dhcp", "relay"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.7-05",
+    "topicId": "1.7",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "Clients in VLAN 10 (192.168.10.0/24) cannot get DHCP addresses from the server at 10.0.0.5. Other VLANs use the same server and work. Based on this output, what is missing?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified show output",
+      "content": "R1# show ip interface GigabitEthernet0/0\nGigabitEthernet0/0 is up, line protocol is up\n  Internet address is 192.168.10.1/24\n  Broadcast address is 255.255.255.255\n  Helper address is not set\n  Directed broadcast forwarding is disabled\n\nR1# show running-config interface GigabitEthernet0/0\ninterface GigabitEthernet0/0\n ip address 192.168.10.1 255.255.255.0\n!\n(no other commands under this interface)"
+    },
+    "options": [
+      { "id": "a", "text": "`ip helper-address 10.0.0.5` is missing on GigabitEthernet0/0" },
+      { "id": "b", "text": "The interface needs `ip address dhcp`" },
+      { "id": "c", "text": "The DHCP server needs to be in VLAN 10" },
+      { "id": "d", "text": "The interface needs `no shutdown`" }
+    ],
+    "answer": "a",
+    "explanation": "The interface is up and has the correct address, but the Helper address line says none. Without `ip helper-address 10.0.0.5`, the router drops the client's local DHCP broadcast. Add the helper address on Gi0/0.",
+    "whyWrong": {
+      "b": "The router interface needs its static address 192.168.10.1. `ip address dhcp` would make it a DHCP client, which is wrong here.",
+      "c": "Relay exists so the DHCP server does not need to be in every VLAN.",
+      "d": "The interface is already up/up."
+    },
+    "tags": ["exhibit", "dhcp", "relay", "config"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.7-06",
+    "topicId": "1.7",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "A new VLAN 20 gets no DHCP addresses. The DHCP server is 172.16.5.10 in another subnet. The VLAN 20 SVI is up but has no `ip helper-address`. What is the cause?",
+    "options": [
+      { "id": "a", "text": "The router does not forward the clients' DHCP broadcast to the server without a helper address" },
+      { "id": "b", "text": "DHCP does not work across VLANs at all" },
+      { "id": "c", "text": "The DHCP server has too few addresses" },
+      { "id": "d", "text": "Clients need static addresses when using VLANs" }
+    ],
+    "answer": "a",
+    "explanation": "DHCP Discover is a local broadcast. Routers drop it unless `ip helper-address` is set on the client gateway interface. Add `ip helper-address 172.16.5.10` on the VLAN 20 SVI and confirm the server has a pool for 192.168.20.0/24 with a default router of the SVI address.",
+    "whyWrong": {
+      "b": "DHCP works across VLANs when relay is configured.",
+      "c": "We have no evidence of address exhaustion. The missing relay is the direct cause shown.",
+      "d": "VLANs do not prevent DHCP. Static addressing is not required."
+    },
+    "tags": ["scenario", "dhcp", "relay"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.7-07",
+    "topicId": "1.7",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "A user with MAC 00:0C:29:1A:2B:3C says the PC has no IP lease. Based on this DHCP binding output, what is true?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified show output",
+      "content": "R1# show ip dhcp binding\nBindings from all pools not associated with VRF:\nIP address      Client-ID/              Lease expiration        Type\n                Hardware address/       User name\n192.168.10.11   0100.0c29.1a2b.3c       Dec 19 2026 10:00 AM    Automatic\n192.168.10.12   0100.0c29.1a2b.99       Dec 19 2026 10:05 AM    Automatic"
+    },
+    "options": [
+      { "id": "a", "text": "The server has a valid lease for this client at 192.168.10.11" },
+      { "id": "b", "text": "The server has no record of this client" },
+      { "id": "c", "text": "The DHCP pool is exhausted" },
+      { "id": "d", "text": "The client was assigned a conflict address" }
+    ],
+    "answer": "a",
+    "explanation": "The client ID `0100.0c29.1a2b.3c` is the Ethernet hardware type (01) plus MAC 00:0C:29:1A:2B:3C. A binding exists for 192.168.10.11 with a lease until Dec 19 10:00 AM. The client should now release and renew, or check why it is not using the lease (for example, a static IP or NIC issue).",
+    "whyWrong": {
+      "b": "The first binding row matches this client's MAC address.",
+      "c": "The output shows two bindings and no pool statistics; it does not show exhaustion.",
+      "d": "Conflict addresses appear in `show ip dhcp conflict`, not in the bindings list."
+    },
+    "tags": ["exhibit", "dhcp", "verify"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.7-08",
+    "topicId": "1.7",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "What is the default DHCP lease time on a Cisco IOS DHCP server?",
+    "options": [
+      { "id": "a", "text": "1 hour" },
+      { "id": "b", "text": "12 hours" },
+      { "id": "c", "text": "1 day" },
+      { "id": "d", "text": "7 days" }
+    ],
+    "answer": "c",
+    "explanation": "The default lease is 1 day (24 hours), shown as `lease 0 1 0` (days, hours, minutes). The client tries to renew at 50% of the lease time (T1) and rebind at 87.5% (T2).",
+    "whyWrong": {
+      "a": "1 hour is a common short lease you can configure, but it is not the default.",
+      "b": "12 hours is configurable but not the default.",
+      "d": "7 days is configurable but not the default."
+    },
+    "tags": ["dhcp"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.7-09",
+    "topicId": "1.7",
+    "type": "multi",
+    "difficulty": 2,
+    "stem": "Which three IOS commands help troubleshoot a DHCPv4 server? (Choose three.)",
+    "options": [
+      { "id": "a", "text": "`show ip dhcp binding`" },
+      { "id": "b", "text": "`show ip dhcp pool`" },
+      { "id": "c", "text": "`debug ip dhcp server events`" },
+      { "id": "d", "text": "`show vlan brief`" },
+      { "id": "e", "text": "`show interfaces status`" }
+    ],
+    "answer": ["a", "b", "c"],
+    "explanation": "`show ip dhcp binding` lists active leases, `show ip dhcp pool` shows pool settings and utilization, and `debug ip dhcp server events` shows message processing in real time. Use debug with care because it can create a lot of output.",
+    "whyWrong": {
+      "d": "`show vlan brief` shows VLAN-to-port membership, not DHCP server state.",
+      "e": "`show interfaces status` shows port link status, not DHCP leases or pool settings."
+    },
+    "tags": ["command", "dhcp", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.7-10",
+    "topicId": "1.7",
+    "type": "fillblank",
+    "difficulty": 1,
+    "stem": "A DHCPv4 client sends its messages from UDP port ____.",
+    "options": [],
+    "answer": "68",
+    "acceptedAnswers": ["udp 68"],
+    "explanation": "The DHCPv4 client uses UDP port 68. The server listens on UDP port 67. The client can broadcast before it has an IP address.",
+    "whyWrong": {},
+    "tags": ["dhcp", "ports"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.7-11",
+    "topicId": "1.7",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "Hosts in VLAN 30 get addresses from 192.168.30.0/24 but cannot reach the internet. The real router address is 192.168.30.1, but the DHCP pool is configured with `default-router 192.168.30.254`. What should you fix?",
+    "options": [
+      { "id": "a", "text": "Change the pool's default-router to 192.168.30.1" },
+      { "id": "b", "text": "Change the subnet mask to /25" },
+      { "id": "c", "text": "Add a second `ip helper-address`" },
+      { "id": "d", "text": "Set the DHCP lease time to 0" }
+    ],
+    "answer": "a",
+    "explanation": "DHCP tells each host which default gateway to use. The clients are told to use 192.168.30.254, which is not the router, so off-subnet traffic has nowhere to go. Set `default-router 192.168.30.1` in the pool, then renew the clients' leases.",
+    "whyWrong": {
+      "b": "Changing the mask does not fix a wrong gateway address and would create subnetting errors.",
+      "c": "Relay is used when the DHCP server is in another subnet. Here the clients already receive addresses.",
+      "d": "A lease time of 0 is not valid and does not fix the gateway."
+    },
+    "tags": ["scenario", "dhcp", "gateway"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.7-12",
+    "topicId": "1.7",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "A DHCP pool uses 192.168.20.0/24 and has `ip dhcp excluded-address 192.168.20.1 192.168.20.50` for routers and printers. How many addresses remain for dynamic clients?",
+    "options": [
+      { "id": "a", "text": "204" },
+      { "id": "b", "text": "254" },
+      { "id": "c", "text": "200" },
+      { "id": "d", "text": "50" }
+    ],
+    "answer": "a",
+    "explanation": "A /24 has 254 usable addresses (.1 to .254). The excluded range .1 to .50 removes 50 addresses, leaving .51 to .254, which is 204 addresses. The network and broadcast addresses are never usable for hosts.",
+    "whyWrong": {
+      "b": "254 is the full usable count before exclusions.",
+      "c": "200 is a common mistake when counting the range .51 to .254 as 200; it is 254 - 51 + 1 = 204.",
+      "d": "50 is the number of excluded addresses, not the number remaining."
+    },
+    "tags": ["scenario", "dhcp", "calculation"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.7-13",
+    "topicId": "1.7",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "A client reports that the server will not give it the address 192.168.10.25. Based on this output, why does the DHCP server skip this address?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified show output",
+      "content": "R1# show ip dhcp conflict\nIP address      Detection method   Detection time\n192.168.10.25   Ping               Dec 18 2026 09:15 AM\n192.168.10.40   Gratuitous ARP     Dec 18 2026 09:16 AM"
+    },
+    "options": [
+      { "id": "a", "text": "The server detected the address in use and marked it as a conflict" },
+      { "id": "b", "text": "The address is outside the DHCP pool" },
+      { "id": "c", "text": "The client sent the wrong DHCP message order" },
+      { "id": "d", "text": "The lease time for .25 expired" }
+    ],
+    "answer": "a",
+    "explanation": "Before offering an address, the IOS DHCP server can ping it or send a gratuitous ARP. If a reply arrives, the address is marked as a conflict and is not leased until an admin clears it or the conflict ages out. Find the device that uses .25 statically and either exclude it or move that device.",
+    "whyWrong": {
+      "b": "The conflict list contains addresses from the pool; the server checked them and found them in use.",
+      "c": "The conflict table is about address use, not message order.",
+      "d": "The lease expiry would appear in the binding list, not as a conflict with detection method Ping."
+    },
+    "tags": ["exhibit", "dhcp", "conflict", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.7-14",
+    "topicId": "1.7",
+    "type": "dragdrop",
+    "difficulty": 1,
+    "stem": "Order the four DHCPv4 messages from first to last for a new client.",
+    "options": [
+      { "id": "a", "text": "Discover" },
+      { "id": "b", "text": "Offer" },
+      { "id": "c", "text": "Request" },
+      { "id": "d", "text": "Acknowledge" }
+    ],
+    "answer": ["a", "b", "c", "d"],
+    "explanation": "The client broadcasts Discover, the server sends Offer, the client sends Request to accept the offer, and the server sends Acknowledge to confirm the lease.",
+    "whyWrong": {},
+    "tags": ["dragdrop", "dhcp"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-1.7-15",
+    "topicId": "1.7",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "A client on a LAN has no IP address yet and starts DHCP. What destination address does it use for the Discover message?",
+    "options": [
+      { "id": "a", "text": "255.255.255.255 (limited broadcast)" },
+      { "id": "b", "text": "224.0.0.1 (all hosts multicast)" },
+      { "id": "c", "text": "The DHCP server's unicast address" },
+      { "id": "d", "text": "127.0.0.1 (loopback)" }
+    ],
+    "answer": "a",
+    "explanation": "The client has no IP address and does not know the server address, so it broadcasts Discover to 255.255.255.255 from source 0.0.0.0. A relay or DHCP server on the local segment receives it.",
+    "whyWrong": {
+      "b": "224.0.0.1 is the all-hosts multicast address, not used for DHCP Discover.",
+      "c": "The client does not know the server's address before it receives an Offer, and it has no unicast route yet.",
+      "d": "127.0.0.1 is loopback and never leaves the host."
+    },
+    "tags": ["scenario", "dhcp"],
+    "source": "original",
+    "reviewed": false
+  }
+]

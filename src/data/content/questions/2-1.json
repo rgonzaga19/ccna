@@ -1,0 +1,459 @@
+[
+  {
+    "id": "q-2.1-01",
+    "topicId": "2.1",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "Which interface command turns a switch port into a routed Layer 3 port that can take an IP address?",
+    "options": [
+      { "id": "a", "text": "`switchport mode access`" },
+      { "id": "b", "text": "`no switchport`" },
+      { "id": "c", "text": "`switchport mode trunk`" },
+      { "id": "d", "text": "`ip routing`" }
+    ],
+    "answer": "b",
+    "explanation": "On a multilayer switch, `no switchport` disables Layer 2 switching on the port so it becomes a routed port. You can then assign `ip address` and `no shutdown`.",
+    "whyWrong": {
+      "a": "`switchport mode access` makes the port a Layer 2 access port.",
+      "c": "`switchport mode trunk` makes the port a Layer 2 trunk port.",
+      "d": "`ip routing` is a global command that enables routing between VLANs. It does not convert one port to routed mode."
+    },
+    "tags": ["config", "l3-ports"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.1-02",
+    "topicId": "2.1",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "Which interface command places a port into permanent 802.1Q trunk mode?",
+    "options": [
+      { "id": "a", "text": "`switchport mode access`" },
+      { "id": "b", "text": "`switchport mode trunk`" },
+      { "id": "c", "text": "`switchport mode dynamic auto`" },
+      { "id": "d", "text": "`switchport nonegotiate`" }
+    ],
+    "answer": "b",
+    "explanation": "`switchport mode trunk` sets the port to trunk permanently. It does not wait for DTP negotiation. Add `switchport nonegotiate` to stop DTP frames, and set the allowed VLAN list as needed.",
+    "whyWrong": {
+      "a": "Access mode carries a single VLAN and does not tag frames.",
+      "c": "Dynamic auto trunking waits for the other side to ask for a trunk. If both sides are auto, the link stays an access port.",
+      "d": "`switchport nonegotiate` only disables DTP negotiation. It does not set trunk mode by itself."
+    },
+    "tags": ["config", "trunk"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.1-03",
+    "topicId": "2.1",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "On a router-on-a-stick subinterface Gi0/0.10, which command makes the interface handle VLAN 10 frames?",
+    "options": [
+      { "id": "a", "text": "`encapsulation dot1Q 10`" },
+      { "id": "b", "text": "`switchport access vlan 10`" },
+      { "id": "c", "text": "`switchport trunk native vlan 10`" },
+      { "id": "d", "text": "`ip address 10.0.0.1 255.255.255.0`" }
+    ],
+    "answer": "a",
+    "explanation": "`encapsulation dot1Q 10` tells the subinterface to accept 802.1Q frames tagged with VLAN 10 and to tag outgoing frames with VLAN 10. Then assign the VLAN's gateway IP address to the subinterface.",
+    "whyWrong": {
+      "b": "`switchport access vlan 10` is a switch-port command, not a router subinterface command.",
+      "c": "`switchport trunk native vlan 10` is for switch trunk ports and does not tag VLAN 10 traffic.",
+      "d": "An IP address alone does not tell the subinterface which VLAN tag to use."
+    },
+    "tags": ["config", "trunk", "router-on-a-stick"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.1-04",
+    "topicId": "2.1",
+    "type": "fillblank",
+    "difficulty": 1,
+    "stem": "Which subinterface command sets the 802.1Q VLAN tag to 20 on interface Gi0/0.20?",
+    "options": [],
+    "answer": "encapsulation dot1Q 20",
+    "acceptedAnswers": ["encapsulation dot1q 20"],
+    "explanation": "`encapsulation dot1Q 20` binds the subinterface to VLAN 20. The physical interface Gi0/0 carries the tagged frames, and each subinterface handles one VLAN.",
+    "whyWrong": {},
+    "tags": ["command", "trunk", "config"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.1-05",
+    "topicId": "2.1",
+    "type": "fillblank",
+    "difficulty": 1,
+    "stem": "Which interface command converts a Layer 2 switch port into a routed port so it can take an IP address?",
+    "options": [],
+    "answer": "no switchport",
+    "acceptedAnswers": [],
+    "explanation": "`no switchport` on a multilayer switch port disables Layer 2 mode and enables Layer 3 mode. You can then configure `ip address` and `no shutdown`.",
+    "whyWrong": {},
+    "tags": ["command", "config", "l3-ports"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.1-06",
+    "topicId": "2.1",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "Switch ports Gi0/1 and Gi0/2 are both supposed to be trunks that carry VLANs 10 and 20. Based on this output on SW1, why is VLAN 20 traffic not crossing Gi0/1?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified show output",
+      "content": "SW1# show interfaces trunk\n\nPort        Mode         Encapsulation  Status        Native vlan\nGi0/1       on           802.1q         trunking      1\n\nPort        Vlans allowed on trunk\nGi0/1       1,10,20\n\nPort        Vlans allowed and active in management domain\nGi0/1       1,10\n\nPort        Vlans in spanning tree forwarding state and not pruned\nGi0/1       1,10"
+    },
+    "options": [
+      { "id": "a", "text": "VLAN 20 does not exist (or is not active) on SW1" },
+      { "id": "b", "text": "The trunk is using the wrong encapsulation type" },
+      { "id": "c", "text": "The native VLAN is misconfigured" },
+      { "id": "d", "text": "VLAN 20 is blocked by an ACL" }
+    ],
+    "answer": "a",
+    "explanation": "VLAN 20 is in the allowed list, but it is missing from `Vlans allowed and active in management domain`. That means VLAN 20 is not created or is not active on the switch. Create it (`vlan 20`) and make sure at least one access port or the SVI is up in that VLAN.",
+    "whyWrong": {
+      "b": "The output shows 802.1q encapsulation and trunking status, which is correct.",
+      "c": "The native VLAN is 1 on this trunk and is not the reason VLAN 20 is missing from active VLANs.",
+      "d": "ACLs do not remove a VLAN from the active VLAN list in `show interfaces trunk`."
+    },
+    "tags": ["exhibit", "trunk", "vlan", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.1-07",
+    "topicId": "2.1",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "An EtherChannel between two switches uses LACP. Based on this summary, why is Gi0/2 not forwarding in the bundle?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified show output",
+      "content": "SW1# show etherchannel summary\nFlags:  D - down        P - bundled in port-channel\n        I - stand-alone   S - suspended\n        U - in use        M - not in use\n\nGroup  Port-channel  Protocol    Ports\n------+-------------+-----------+------------------------------------\n1      Po1(SU)       LACP        Gi0/1(P) Gi0/2(S) Gi0/3(P)\n\nSW1# show running-config interface Gi0/2\ninterface GigabitEthernet0/2\n switchport mode access\n switchport access vlan 20\n channel-group 1 mode active\n!\nSW1# show running-config interface Gi0/1\ninterface GigabitEthernet0/1\n switchport mode trunk\n switchport trunk allowed vlan 10,20\n channel-group 1 mode active\n!"
+    },
+    "options": [
+      { "id": "a", "text": "Gi0/2 has different switchport settings from the other member ports, so LACP suspended it" },
+      { "id": "b", "text": "LACP cannot bundle three ports" },
+      { "id": "c", "text": "The port-channel needs an IP address" },
+      { "id": "d", "text": "Gi0/2 is administratively down" }
+    ],
+    "answer": "a",
+    "explanation": "All member ports of an EtherChannel must have matching speed, duplex, and switchport configuration (mode and allowed VLANs here). Gi0/2 is an access port in VLAN 20 while Gi0/1 is a trunk, so the port is suspended (S). Match Gi0/2 to the trunk configuration.",
+    "whyWrong": {
+      "b": "LACP supports up to 8 active links in a bundle (with 16 max in some platforms). Three ports is fine.",
+      "c": "An EtherChannel port-channel is a Layer 2 interface here and does not need an IP address.",
+      "d": "The flag S means suspended for configuration mismatch, not down (D) from an admin shutdown."
+    },
+    "tags": ["exhibit", "etherchannel", "lacp", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.1-08",
+    "topicId": "2.1",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "An admin wants to build an LACP EtherChannel between two Cisco switches. Which mode pair brings the bundle up?",
+    "options": [
+      { "id": "a", "text": "active / active" },
+      { "id": "b", "text": "passive / passive" },
+      { "id": "c", "text": "desirable / auto" },
+      { "id": "d", "text": "auto / auto" }
+    ],
+    "answer": "a",
+    "explanation": "LACP uses active and passive modes. At least one side must be active. Active/active and active/passive both work; passive/passive does not.",
+    "whyWrong": {
+      "b": "Two passive sides never send LACP requests, so the bundle does not form.",
+      "c": "Desirable and auto are PAgP modes, not LACP.",
+      "d": "Auto is a PAgP mode. Two auto sides do not form an EtherChannel."
+    },
+    "tags": ["scenario", "etherchannel", "lacp"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.1-09",
+    "topicId": "2.1",
+    "type": "multi",
+    "difficulty": 2,
+    "stem": "Which three settings must match on all member ports of an EtherChannel? (Choose three.)",
+    "options": [
+      { "id": "a", "text": "Speed and duplex" },
+      { "id": "b", "text": "Switchport mode (access or trunk)" },
+      { "id": "c", "text": "Allowed VLAN list on trunks" },
+      { "id": "d", "text": "Port description text" },
+      { "id": "e", "text": "Interface IP address" }
+    ],
+    "answer": ["a", "b", "c"],
+    "explanation": "Member ports must have the same speed, duplex, and Layer 2 settings, including mode and allowed VLANs. If they do not match, the port is suspended from the bundle.",
+    "whyWrong": {
+      "d": "The description is a label and does not affect EtherChannel negotiation.",
+      "e": "Physical member ports in a Layer 2 EtherChannel do not have their own IP addresses."
+    },
+    "tags": ["etherchannel", "config"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.1-10",
+    "topicId": "2.1",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "A multilayer switch has `ip routing` enabled. Hosts in VLAN 10 cannot reach VLAN 20. `show ip interface brief` shows Vlan10 up/up and Vlan20 down/down. `show vlan brief` lists only VLAN 1 and VLAN 10. What is the cause?",
+    "options": [
+      { "id": "a", "text": "VLAN 20 was never created on the switch" },
+      { "id": "b", "text": "The switch needs a default route" },
+      { "id": "c", "text": "Spanning tree is blocking Vlan20" },
+      { "id": "d", "text": "The trunk to the router is down" }
+    ],
+    "answer": "a",
+    "explanation": "An SVI stays down until its VLAN exists and is active. VLAN 20 is missing from `show vlan brief`, so create it with `vlan 20` and confirm at least one port or the SVI is up. The SVI should then come up.",
+    "whyWrong": {
+      "b": "A default route is for off-site traffic, not for routing between local VLANs.",
+      "c": "STP runs on ports in a VLAN; it cannot block a VLAN that does not exist.",
+      "d": "Inter-VLAN routing here happens on the multilayer switch itself, not through an external router trunk."
+    },
+    "tags": ["scenario", "svi", "vlan", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.1-11",
+    "topicId": "2.1",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "Two switches connect with trunks. One end uses native VLAN 1 and the other uses native VLAN 99. What is the main problem?",
+    "options": [
+      { "id": "a", "text": "Native VLAN mismatch: untagged frames are placed in different VLANs on each side" },
+      { "id": "b", "text": "The trunk will not pass tagged VLAN traffic at all" },
+      { "id": "c", "text": "VTP will delete all VLANs on both switches" },
+      { "id": "d", "text": "EtherChannel negotiation will fail" }
+    ],
+    "answer": "a",
+    "explanation": "802.1Q sends native VLAN traffic untagged. If the two ends disagree, frames from VLAN 1 on one switch enter VLAN 99 on the other. CDP also logs a native VLAN mismatch. Set the same native VLAN on both ends of every trunk.",
+    "whyWrong": {
+      "b": "Tagged VLAN traffic still passes. The problem is untagged (native VLAN) traffic crossing VLAN boundaries.",
+      "c": "VTP is a separate VLAN database protocol and does not delete VLANs because of a native VLAN mismatch.",
+      "d": "A native VLAN mismatch does not stop LACP or PAgP negotiation."
+    },
+    "tags": ["scenario", "trunk", "native-vlan", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.1-12",
+    "topicId": "2.1",
+    "type": "exhibit",
+    "difficulty": 2,
+    "stem": "Two switches are connected on Gi0/1. The admin expected a trunk, but `show interfaces trunk` shows no trunk ports. Based on the configs, why did the trunk not form?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified show output",
+      "content": "SW1# show running-config interface Gi0/1\ninterface GigabitEthernet0/1\n switchport mode dynamic auto\n!\n\nSW2# show running-config interface Gi0/1\ninterface GigabitEthernet0/1\n switchport mode dynamic auto\n!\n\nSW1# show interfaces trunk\n(no output)"
+    },
+    "options": [
+      { "id": "a", "text": "Both ends are dynamic auto, so neither side asks to form a trunk" },
+      { "id": "b", "text": "The trunk encapsulation must be ISL" },
+      { "id": "c", "text": "DTP is disabled on both switches" },
+      { "id": "d", "text": "Gi0/1 is administratively down" }
+    ],
+    "answer": "a",
+    "explanation": "Dynamic auto waits for the other side to request trunking. Auto + auto stays an access link. Set at least one side to trunk or dynamic desirable, or set both sides to `switchport mode trunk` for a permanent trunk.",
+    "whyWrong": {
+      "b": "Modern switches use 802.1Q. ISL is not required for a trunk.",
+      "c": "Dynamic auto means DTP is enabled and waiting. It is not disabled.",
+      "d": "The interfaces are not shown as down. The issue is DTP mode, not link state."
+    },
+    "tags": ["exhibit", "trunk", "dtp", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.1-13",
+    "topicId": "2.1",
+    "type": "dragdrop",
+    "difficulty": 2,
+    "stem": "Order the steps to configure a router-on-a-stick subinterface for VLAN 10.",
+    "options": [
+      { "id": "a", "text": "Create subinterface GigabitEthernet0/0.10" },
+      { "id": "b", "text": "Set `encapsulation dot1Q 10`" },
+      { "id": "c", "text": "Assign the VLAN 10 gateway IP address" },
+      { "id": "d", "text": "Confirm the physical interface is `no shutdown`" }
+    ],
+    "answer": ["a", "b", "c", "d"],
+    "explanation": "Create the subinterface, set its 802.1Q tag, and give it the VLAN gateway address. The physical parent interface must be up for any subinterface to work. On the switch side, the port toward the router must be a trunk that carries VLAN 10.",
+    "whyWrong": {},
+    "tags": ["dragdrop", "router-on-a-stick", "config"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.1-14",
+    "topicId": "2.1",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "A trunk between two switches is up, but VLAN 30 traffic fails across the link. Both ends are configured with `switchport trunk allowed vlan 10,20`. What is the fix?",
+    "options": [
+      { "id": "a", "text": "Add 30 to the allowed VLAN list on both trunk ends" },
+      { "id": "b", "text": "Change the native VLAN to 30" },
+      { "id": "c", "text": "Change the trunk encapsulation to ISL" },
+      { "id": "d", "text": "Disable DTP on both ends" }
+    ],
+    "answer": "a",
+    "explanation": "`switchport trunk allowed vlan` limits which VLANs can cross the trunk. VLAN 30 is not in the list, so its frames are dropped. Use `switchport trunk allowed vlan add 30` on both ends.",
+    "whyWrong": {
+      "b": "Changing the native VLAN would affect untagged traffic and could create a mismatch. It does not allow VLAN 30.",
+      "c": "Encapsulation type must match on both ends. 802.1Q is the standard; ISL is not the fix.",
+      "d": "DTP controls whether the link becomes a trunk. It does not control which VLANs are allowed."
+    },
+    "tags": ["scenario", "trunk", "vlan", "troubleshooting"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.1-15",
+    "topicId": "2.1",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "Which command shows all EtherChannels and the status of each member port?",
+    "options": [
+      { "id": "a", "text": "`show etherchannel summary`" },
+      { "id": "b", "text": "`show interfaces trunk`" },
+      { "id": "c", "text": "`show vlan brief`" },
+      { "id": "d", "text": "`show ip interface brief`" }
+    ],
+    "answer": "a",
+    "explanation": "`show etherchannel summary` lists each channel group, the port-channel interface, the protocol (LACP/PAgP), and flags for each member port such as P (bundled), S (suspended), or D (down).",
+    "whyWrong": {
+      "b": "`show interfaces trunk` shows trunk status and allowed VLANs, not EtherChannel members.",
+      "c": "`show vlan brief` shows VLANs and access port membership.",
+      "d": "`show ip interface brief` shows IP addresses and interface status."
+    },
+    "tags": ["command", "etherchannel", "verify"],
+    "source": "original",
+    "reviewed": false
+  },
+  {
+    "id": "q-2.1-16",
+    "topicId": "2.1",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "Which interface command sets the untagged native VLAN on a trunk to VLAN 99?",
+    "options": [
+      { "id": "a", "text": "`switchport trunk native vlan 99`" },
+      { "id": "b", "text": "`switchport access vlan 99`" },
+      { "id": "c", "text": "`switchport trunk allowed vlan 99`" },
+      { "id": "d", "text": "`switchport mode trunk 99`" }
+    ],
+    "answer": "a",
+    "explanation": "`switchport trunk native vlan 99` sets VLAN 99 as the native VLAN, so its frames cross the trunk untagged. Set the same native VLAN on both ends.",
+    "whyWrong": {
+      "b": "`switchport access vlan 99` sets the access VLAN, not the trunk native VLAN.",
+      "c": "`switchport trunk allowed vlan 99` only permits VLAN 99 on the trunk; it does not change the native VLAN.",
+      "d": "`switchport mode trunk` takes no VLAN number."
+    },
+    "tags": ["trunk", "command"],
+    "source": "original",
+    "sourceRefs": ["Cisco Catalyst 9300 VLAN Configuration Guide (trunks): https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/26-x/configuration_guide/vlan/b_26x_vlan_9300_cg/configuring_vlan_trunks.html"],
+    "reviewed": false
+  },
+  {
+    "id": "q-2.1-17",
+    "topicId": "2.1",
+    "type": "exhibit",
+    "difficulty": 3,
+    "stem": "Based on this `show etherchannel summary` output on SW1, why is Gi0/3 not forwarding in the bundle?",
+    "exhibit": {
+      "kind": "text",
+      "caption": "Simplified show etherchannel summary output",
+      "content": "SW1# show etherchannel summary\nFlags:  D - down        P - bundled in port-channel\n        I - stand-alone s - suspended\n        H - Hot-standby (LACP only)\n\nGroup  Port-channel  Protocol    Ports\n1      Po1(SU)         LACP        Gi0/2(P) Gi0/3(s) Gi0/4(P)\n\nSW1# show interfaces GigabitEthernet0/3 switchport\nName: Gi0/3\nSwitchport: Enabled\nAdministrative Mode: static access\nAccess Mode VLAN: 1 (default)"
+    },
+    "options": [
+      { "id": "a", "text": "Gi0/3 is still an access port in VLAN 1, while the other members are trunk ports; make its mode and VLAN settings match the channel." },
+      { "id": "b", "text": "LACP needs 10 active links before any port can bundle." },
+      { "id": "c", "text": "Gi0/3 is down, so the whole EtherChannel is down." },
+      { "id": "d", "text": "The port-channel Po1 uses PAgP, so LACP member ports are suspended." }
+    ],
+    "answer": "a",
+    "explanation": "Flag s means suspended. `show interfaces Gi0/3 switchport` shows the port is an access port in VLAN 1, so its config does not match the trunk members Gi0/2 and Gi0/4. Fix Gi0/3 to use the same trunk settings as the bundle.",
+    "whyWrong": {
+      "b": "LACP bundles up to 8 active links; it does not need 10.",
+      "c": "Flag d means down. Gi0/3 shows s (suspended), and Po1(SU) is up and bundled with two ports.",
+      "d": "The summary shows Protocol LACP for the group."
+    },
+    "tags": ["exhibit", "etherchannel", "troubleshoot"],
+    "source": "original",
+    "sourceRefs": ["Cisco Catalyst 9300 Layer 2 Configuration Guide (EtherChannels): https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/26-x/configuration_guide/lyr2/b_26x_lyr2_9300_cg/configuring_etherchannels.html"],
+    "reviewed": false
+  },
+  {
+    "id": "q-2.1-18",
+    "topicId": "2.1",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "A multilayer switch has SVI 10 (10.10.0.1/24) and SVI 20 (10.20.0.1/24), both up/up. Hosts can ping their own gateway but not the other VLAN. What is the missing configuration?",
+    "options": [
+      { "id": "a", "text": "`ip routing` in global configuration" },
+      { "id": "b", "text": "`switchport trunk native vlan 1` on both VLANs" },
+      { "id": "c", "text": "A routed port for each host VLAN" },
+      { "id": "d", "text": "`channel-group 1 mode active` on the uplinks" }
+    ],
+    "answer": "a",
+    "explanation": "SVIs give the switch Layer 3 interfaces, but the switch routes between them only when global `ip routing` is enabled. Without it, hosts reach their own gateway but not another VLAN.",
+    "whyWrong": {
+      "b": "The native VLAN is a trunk setting and does not enable inter-VLAN routing.",
+      "c": "SVIs are the correct interfaces here; routed ports are another design option, not a missing requirement.",
+      "d": "EtherChannel is for link bundling and has no effect on inter-VLAN routing."
+    },
+    "tags": ["scenario", "svi", "troubleshoot"],
+    "source": "original",
+    "sourceRefs": ["Cisco Catalyst 9200 Interface Characteristics Guide: https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9200/software/release/26-x/configuration_guide/int_hw/b_26x_int_and_hw_9200_cg/configuring_interface_characteristics.html"],
+    "reviewed": false
+  },
+  {
+    "id": "q-2.1-19",
+    "topicId": "2.1",
+    "type": "fillblank",
+    "difficulty": 2,
+    "stem": "Which interface configuration command adds a port to EtherChannel 1 using LACP active mode?",
+    "options": [],
+    "answer": "channel-group 1 mode active",
+    "acceptedAnswers": [],
+    "explanation": "`channel-group 1 mode active` assigns the port to channel group 1 and uses LACP active mode, which starts LACP negotiation with the neighbor.",
+    "whyWrong": {},
+    "tags": ["etherchannel", "lacp", "command"],
+    "source": "original",
+    "sourceRefs": ["Cisco Catalyst 9300 Layer 2 Configuration Guide (EtherChannels): https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/26-x/configuration_guide/lyr2/b_26x_lyr2_9300_cg/configuring_etherchannels.html"],
+    "reviewed": false
+  },
+  {
+    "id": "q-2.1-20",
+    "topicId": "2.1",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "Which three steps help to bring up a working LACP EtherChannel between two switches? (Choose three.)",
+    "options": [
+      { "id": "a", "text": "Use `channel-group 1 mode active` on at least one side" },
+      { "id": "b", "text": "Match speed and duplex on all member ports" },
+      { "id": "c", "text": "Use the same access/trunk mode, allowed VLANs and native VLAN on all members" },
+      { "id": "d", "text": "Use LACP passive mode on both sides" },
+      { "id": "e", "text": "Configure a different native VLAN on each side for load balancing" }
+    ],
+    "answer": ["a", "b", "c"],
+    "explanation": "An LACP bundle needs at least one active side, and every member must have matching speed, duplex, trunk/access mode, allowed VLANs and native VLAN. Configure the same settings on the port-channel interface too.",
+    "whyWrong": {
+      "d": "Two passive sides never start negotiation, so no bundle forms.",
+      "e": "Native VLANs must match across the link. A mismatch breaks untagged traffic and STP consistency."
+    },
+    "tags": ["etherchannel", "lacp"],
+    "source": "original",
+    "sourceRefs": ["Cisco Catalyst 9300 Layer 2 Configuration Guide (EtherChannels): https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/26-x/configuration_guide/lyr2/b_26x_lyr2_9300_cg/configuring_etherchannels.html"],
+    "reviewed": false
+  }
+]
